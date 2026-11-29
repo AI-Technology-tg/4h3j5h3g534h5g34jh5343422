@@ -641,8 +641,8 @@ function createAnimeCard(anime, clickHandler) {
         : `background:${gradient};`;
     
     const seoHref = anime.isAnime4k
-        ? reminkoContentViewUrl('anime4k', anime.id)
-        : reminkoContentViewUrl('anime', anime.id);
+        ? reminkoContentViewUrl('anime4k', anime.id, anime)
+        : (typeof getAnimeCleanUrl === 'function' ? getAnimeCleanUrl(anime) : reminkoContentViewUrl('anime', anime.id, anime));
 
     const needsCountdown =
         typeof reminkoAnimeNeedsEpisodeCountdown === 'function'
@@ -711,7 +711,9 @@ function createAnimeCard(anime, clickHandler) {
                 return;
             }
         }
-        if (typeof openAnimePage === 'function') {
+        if (typeof navigateToAnime === 'function') {
+            navigateToAnime(anime);
+        } else if (typeof openAnimePage === 'function') {
             openAnimePage(anime.id);
         } else {
             sessionStorage.setItem('viewAnimeId', String(anime.id));
@@ -974,19 +976,33 @@ function loadAnimePosterLazy(card, title, fallbackGradient) {
 }
 
 /** URL страницы тайтла с ?id= для SEO и навигации */
-function reminkoContentViewUrl(kind, contentId) {
+function reminkoContentViewUrl(kind, contentId, anime) {
     const prefix = typeof reminkoGetHtmlBasePath === 'function' ? reminkoGetHtmlBasePath() : '';
     const id = contentId != null && String(contentId).trim() !== '' ? String(contentId) : '';
+    
+    // Если передан объект anime, используем чистый URL
+    if (anime && anime.title && typeof getAnimeCleanUrl === 'function') {
+        const cleanPath = getAnimeCleanUrl(anime);
+        return `${prefix}${cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath}`;
+    }
+    
+    // Fallback: старый формат
     const page = 'anime/view.html';
     return id ? `${prefix}${page}?id=${encodeURIComponent(id)}` : `${prefix}${page}`;
 }
 
 // Открыть страницу аниме
-function openAnimePage(animeId) {
+function openAnimePage(animeId, anime) {
     sessionStorage.setItem('viewAnimeId', String(animeId));
     sessionStorage.setItem('previousUrl', window.location.href);
     sessionStorage.setItem('scrollPosition', window.scrollY.toString());
-    window.location.href = reminkoContentViewUrl('anime', animeId);
+    
+    // Если передан объект anime, используем чистый URL
+    if (anime && typeof navigateToAnime === 'function') {
+        navigateToAnime(anime);
+    } else {
+        window.location.href = reminkoContentViewUrl('anime', animeId, anime);
+    }
 }
 
 // Получить параметры из URL
