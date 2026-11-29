@@ -4,8 +4,9 @@
  * Запуск: node scripts/build/generate-sitemap.js
  *
  * В карту попадают только публичные страницы текущего сайта:
- * главная, каталог аниме, страницы тайтлов с чистыми URL /anime/<slug>/
- * Не включаем: admin, reset-password, удалённые разделы.
+ * главная, каталог аниме, страницы тайтлов с плеером.
+ * Не включаем: admin, reset-password, legal, удалённые разделы
+ * (профиль, календарь, 4K, манга, избранное и т.д.).
  */
 'use strict';
 
@@ -15,7 +16,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const OUT = path.join(ROOT, 'sitemap.xml');
 const SITE = 'https://re-minko-anime.com';
-const MAX_URLS = 50000;
+const MAX_URLS = 45000;
 
 function readJson(rel) {
     const p = path.join(ROOT, rel);
@@ -44,25 +45,14 @@ function urlEntry(loc, priority, changefreq, lastmod) {
     );
 }
 
-function createSlug(title, id) {
-    const clean = String(title || '')
-        .toLowerCase()
-        .replace(/[^\u0400-\u04FFa-z0-9]+/gi, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 60);
-    return `${clean || 'anime'}-${id}`;
-}
-
 function main() {
     const urls = [];
     const stamp = todayStamp();
 
-    /** Публичные indexable-страницы: главная, каталог, legal pages */
+    /** Публичные indexable-страницы: главная и каталог. Тайтлы — из kodik JSON. */
     const staticPages = [
         ['/', '1.0', 'daily'],
-        ['/catalog/anime.html', '0.95', 'daily'],
-        ['/privacy-policy.html', '0.3', 'monthly'],
-        ['/terms-of-service.html', '0.3', 'monthly']
+        ['/catalog/anime.html', '0.95', 'daily']
     ];
 
     staticPages.forEach(([p, pr, cf]) => {
@@ -76,13 +66,11 @@ function main() {
             String(kodik.generatedAt || kodik.updatedAt || kodik.updated_at).slice(0, 10)) ||
         stamp;
 
-    // Генерируем чистые URL /anime/<slug>/ вместо /anime/view.html?id=
     animeItems.slice(0, MAX_URLS - urls.length).forEach((a) => {
         if (!a || a.id == null) return;
-        const slug = createSlug(a.title, a.id);
         urls.push(
             urlEntry(
-                `${SITE}/anime/${slug}/`,
+                `${SITE}/anime/view.html?id=${encodeURIComponent(String(a.id))}`,
                 '0.8',
                 'weekly',
                 catalogStamp
@@ -97,7 +85,7 @@ function main() {
         '\n</urlset>\n';
 
     fs.writeFileSync(OUT, xml, 'utf8');
-    console.log(`[sitemap] Сгенерирован: ${OUT} (${urls.length} URL, lastmod=${stamp})`);
+    console.log(`Sitemap: ${OUT} (${urls.length} URL, lastmod=${stamp})`);
 }
 
 main();

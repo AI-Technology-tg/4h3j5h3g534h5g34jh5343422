@@ -54,24 +54,17 @@ function applyAnimeViewSeo(anime, extra) {
         anime.description ||
         `Смотреть «${title}» онлайн на Re-Minko — каталог аниме и плеер Kodik.`;
     const poster = extra?.poster || anime.posterUrl || anime.poster || null;
-    
-    // Используем чистый URL для canonical и JSON-LD
-    const cleanUrl = typeof getAnimeCleanUrl === 'function' 
-        ? getAnimeCleanUrl(anime) 
-        : `/anime/view.html?id=${id}`;
-    const fullUrl = `https://re-minko-anime.com${cleanUrl}`;
-    
     reminkoUpdatePageSeo({
         title: `${title} — смотреть онлайн | Re-Minko`,
         description: String(desc).replace(/\s+/g, ' ').trim().slice(0, 300),
-        path: cleanUrl,
+        path: `/anime/view.html?id=${encodeURIComponent(String(id))}`,
         image: poster || undefined,
         ogType: 'video.tv_show',
         jsonLd: {
             '@context': 'https://schema.org',
             '@type': anime.type === 'Фильм' ? 'Movie' : 'TVSeries',
             name: title,
-            url: fullUrl,
+            url: `https://re-minko-anime.com/anime/view.html?id=${id}`,
             ...(poster ? { image: poster } : {}),
             ...(anime.year ? { datePublished: String(anime.year) } : {})
         }
@@ -98,24 +91,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const urlParams = new URLSearchParams(window.location.search);
     const malId = urlParams.get('mal_id');
-    
-    // Используем универсальную функцию для получения ID (работает и со старым ?id=, и с новым /slug/)
-    let animeId = typeof getAnimeIdFromUrl === 'function' ? getAnimeIdFromUrl() : null;
-    
-    // Если не нашли ID, пробуем старым способом
-    if (!animeId) {
-        const idFromUrl = urlParams.get('id');
-        if (idFromUrl != null && idFromUrl !== '' && String(idFromUrl).trim() !== '') {
-            const parsed = parseInt(idFromUrl, 10);
-            if (!Number.isNaN(parsed)) {
-                animeId = String(parsed);
-                sessionStorage.setItem('viewAnimeId', animeId);
-            }
+    const idFromUrl = urlParams.get('id');
+
+    // ID из URL (?id=) — приоритет (поиск в шапке, прямые ссылки). Иначе sessionStorage.
+    let animeId = null;
+    if (idFromUrl != null && idFromUrl !== '' && String(idFromUrl).trim() !== '') {
+        const parsed = parseInt(idFromUrl, 10);
+        if (!Number.isNaN(parsed)) {
+            animeId = String(parsed);
+            sessionStorage.setItem('viewAnimeId', animeId);
         }
-        // ?mal_id= без ?id= — явная ссылка (календарь и т.п.), не подставлять старый viewAnimeId
-        if (!animeId && !malId) {
-            animeId = sessionStorage.getItem('viewAnimeId');
-        }
+    }
+    // ?mal_id= без ?id= — явная ссылка (календарь и т.п.), не подставлять старый viewAnimeId
+    if (!animeId && !malId) {
+        animeId = sessionStorage.getItem('viewAnimeId');
     }
 
     if (animeId) {
@@ -150,14 +139,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                         } catch (_) {
                             /* ignore */
                         }
-                        // Используем чистый URL для редиректа
-                        if (typeof navigateToAnime === 'function') {
-                            navigateToAnime(catalogHit, true);
-                        } else {
-                            window.location.replace(
-                                `../anime/view.html?id=${encodeURIComponent(String(catalogHit.id))}`
-                            );
-                        }
+                        window.location.replace(
+                            `../anime/view.html?id=${encodeURIComponent(String(catalogHit.id))}`
+                        );
                         return;
                     }
                 }
