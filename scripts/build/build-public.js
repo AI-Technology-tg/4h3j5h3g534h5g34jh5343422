@@ -15,6 +15,7 @@ const PUBLIC_DATA_FILES = [
 ];
 const ROOT_PUBLIC_FILES = [
     '_headers',
+    '_redirects',
     'ads.txt',
     'assetlinks.json',
     '.well-known/assetlinks.json',
@@ -208,7 +209,11 @@ function main() {
     ROOT_PUBLIC_FILES.forEach(copyFile);
     PUBLIC_DATA_FILES.forEach((name) => copyFile(path.join('data', name)));
 
-    copyTree('anime', (source) => path.extname(source).toLowerCase() === '.html');
+    // Копируем pre-rendered страницы аниме (директории со slug'ами и index.html внутри)
+    copyTree('anime', (source, relative) => {
+        const ext = path.extname(source).toLowerCase();
+        return ext === '.html';
+    });
     copyTree('catalog', (source) => path.extname(source).toLowerCase() === '.html');
     copyTree('styles', (source) => path.extname(source).toLowerCase() === '.css');
     copyTree('sound', (source) => path.extname(source).toLowerCase() === '.mp3');

@@ -29,3 +29,9 @@ desktop.ini
 *.log
 *.import
 kodik base/
+
+# Pre-rendered anime pages (generated during build)
+anime/*/
+!anime/view.html
+data/anime-slug-map.json
+_redirects
