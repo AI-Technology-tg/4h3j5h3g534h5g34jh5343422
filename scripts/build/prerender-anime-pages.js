@@ -61,6 +61,9 @@ function generateAnimePage(anime, template) {
     const canonicalUrl = `https://re-minko-anime.com/anime/${slug}/`;
     const posterUrl = anime.posterUrl || '';
     
+    // Фиксим относительные пути: из /anime/<slug>/ нужно ../../ вместо ../
+    const fixedTemplate = template.replace(/(<(?:link|script)[^>]*(?:href|src)=["'])\.\.\/([^"']*["'])/gi, '$1../../$2');
+    
     // JSON-LD структурированные данные
     const jsonLd = {
         '@context': 'https://schema.org',
@@ -104,7 +107,7 @@ function generateAnimePage(anime, template) {
     `;
 
     // Заменяем базовые мета-теги и добавляем Open Graph, canonical, JSON-LD
-    let html = template
+    let html = fixedTemplate
         .replace(
             /<title>.*?<\/title>/,
             `<title>${escapeHtml(pageTitle)}</title>`
