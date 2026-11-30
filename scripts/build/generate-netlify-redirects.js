@@ -26,10 +26,10 @@ function main() {
 
     console.log(`[redirects] Обрабатываем ${ids.length} редиректов...`);
 
-    // Netlify поддерживает query параметры в redirects
+    // Netlify поддерживает query параметры в redirects (нужен ? перед параметрами)
     const redirectLines = ids.map(id => {
         const slug = slugMap[id];
-        return `/anime/view.html id=${id} /anime/${slug}/ 301`;
+        return `/anime/view.html?id=${id} /anime/${slug}/ 301`;
     });
 
     // Также добавим общий fallback для старых view.html без параметров -> каталог
