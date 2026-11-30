@@ -5,8 +5,6 @@ Allow: /
 # чтобы Google прошёл 301 из netlify.toml и выкинул их из индекса.
 Disallow: /admin.html
 Disallow: /reset-password.html
-Disallow: /privacy-policy.html
-Disallow: /terms-of-service.html
 Disallow: /account-deletion.html
 Disallow: /data/
 Disallow: /.netlify/
