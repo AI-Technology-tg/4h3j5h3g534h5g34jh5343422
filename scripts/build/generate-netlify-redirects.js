@@ -26,15 +26,15 @@ function main() {
 
     console.log(`[redirects] Обрабатываем ${ids.length} редиректов...`);
 
-    // Netlify поддерживает query параметры в redirects (нужен ? перед параметрами)
+    // Netlify query params: space-separated, force with 301! (view.html is real file)
     const redirectLines = ids.map(id => {
         const slug = slugMap[id];
-        return `/anime/view.html?id=${id} /anime/${slug}/ 301`;
+        return `/anime/view.html id=${id} /anime/${slug}/ 301!`;
     });
 
     // Также добавим общий fallback для старых view.html без параметров -> каталог
-    redirectLines.push('/anime/view.html /catalog/anime.html 301');
-    redirectLines.push('/anime/view-4k.html /catalog/anime.html 301');
+    redirectLines.push('/anime/view.html /catalog/anime.html 301!');
+    redirectLines.push('/anime/view-4k.html /catalog/anime.html 301!');
 
     const content = redirectLines.join('\n') + '\n';
 
