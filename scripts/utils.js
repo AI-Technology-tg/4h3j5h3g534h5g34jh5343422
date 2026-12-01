@@ -701,13 +701,7 @@ function createAnimeCard(anime, clickHandler) {
                 } catch (_) {
                     /* ignore */
                 }
-                const path =
-                    window.location.pathname.includes('/catalog/') ||
-                    window.location.pathname.includes('/anime/') ||
-                    window.location.pathname.includes('/manga/')
-                        ? '../anime/view.html'
-                        : 'anime/view.html';
-                window.location.href = `${path}?mal_id=${encodeURIComponent(String(mal))}`;
+                window.location.href = `/anime/view.html?mal_id=${encodeURIComponent(String(mal))}`;
                 return;
             }
         }
@@ -718,13 +712,7 @@ function createAnimeCard(anime, clickHandler) {
         } else {
             sessionStorage.setItem('viewAnimeId', String(anime.id));
             sessionStorage.setItem('previousUrl', window.location.href);
-            const path =
-                window.location.pathname.includes('/catalog/') ||
-                window.location.pathname.includes('/anime/') ||
-                window.location.pathname.includes('/manga/')
-                    ? '../anime/view.html'
-                    : 'anime/view.html';
-            window.location.href = `${path}?id=${encodeURIComponent(String(anime.id))}`;
+            window.location.href = `/anime/view.html?id=${encodeURIComponent(String(anime.id))}`;
         }
     };
 
@@ -1465,15 +1453,11 @@ window.createAnimeCard = createAnimeCard;
 window.generateGradient = generateGradient;
 window.formatNumber = formatNumber;
 /**
- * Относительный префикс к корню сайта для HTML-страниц (как у NavigationManager.getBasePath):
- * `../` только из вложенных /catalog/, /anime/, /manga/.
+ * Префикс к корню сайта. Всегда абсолютный `/`:
+ * на /anime/<slug>/ относительный `../` ведёт в /anime/, и Netlify отвечает 404.
  */
 function reminkoGetHtmlBasePath() {
-    const path = window.location && window.location.pathname ? window.location.pathname : '';
-    if (path.includes('/catalog/') || path.includes('/anime/') || path.includes('/manga/')) {
-        return '../';
-    }
-    return '';
+    return '/';
 }
 
 window.reminkoGetHtmlBasePath = reminkoGetHtmlBasePath;

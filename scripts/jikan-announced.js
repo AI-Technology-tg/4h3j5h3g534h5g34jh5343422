@@ -714,13 +714,11 @@
         if (!anime?.mal_id) return;
         const mal = anime.mal_id;
         const virtualId = jikanVirtualAnimeId(mal);
+        const explicit = baseHref ? String(baseHref) : '';
         const base =
-            baseHref ||
-            (global.location.pathname.includes('/catalog/') ||
-            global.location.pathname.includes('/anime/') ||
-            global.location.pathname.includes('/manga/')
-                ? '../anime/view.html'
-                : 'anime/view.html');
+            explicit.startsWith('/') || /^https?:/i.test(explicit)
+                ? explicit
+                : '/anime/view.html';
         try {
             global.sessionStorage.setItem('jikanAnimeData', JSON.stringify(anime));
             global.sessionStorage.setItem('previousUrl', global.location.href);

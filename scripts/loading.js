@@ -24,11 +24,7 @@
 })();
 
 function getLoadingVideoSrc() {
-    const path = window.location.pathname || '';
-    if (path.includes('/catalog/') || path.includes('/anime/') || path.includes('/manga/')) {
-        return '../Fons/loading.mp4';
-    }
-    return 'Fons/loading.mp4';
+    return '/Fons/loading.mp4';
 }
 
 /** В контейнере может быть только пустой div — тогда видео никогда не создавалось */

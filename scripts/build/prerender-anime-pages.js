@@ -115,6 +115,10 @@ function generateAnimePage(anime, template) {
         .replace(
             /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
             `<meta name="description" content="${escapeAttr(metaDescription)}" />`
+        )
+        .replace(
+            /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+            '<meta name="robots" content="index, follow, max-image-preview:large" />'
         );
 
     // Добавляем canonical, Open Graph и JSON-LD в <head>

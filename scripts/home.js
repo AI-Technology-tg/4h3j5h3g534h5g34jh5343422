@@ -1010,11 +1010,7 @@ function createJikanCard(anime) {
         } catch (_) {
             /* ignore */
         }
-        const isCatalog =
-            window.location.pathname.includes('/catalog/') ||
-            window.location.pathname.includes('/anime/') ||
-            window.location.pathname.includes('/manga/');
-        const base = isCatalog ? '../anime/view.html' : 'anime/view.html';
+        const base = '/anime/view.html';
         const q = `?id=${encodeURIComponent(String(virtualId))}&mal_id=${encodeURIComponent(String(mal))}`;
         window.location.href = base + q;
     };
@@ -1512,7 +1508,10 @@ async function loadHeroWatchHistory() {
 
     for (const row of rows) {
         const a = row.anime;
-        const href = `anime/view.html?id=${encodeURIComponent(a.id)}`;
+        const href =
+            typeof getAnimeCleanUrl === 'function'
+                ? getAnimeCleanUrl(a)
+                : `/anime/view.html?id=${encodeURIComponent(a.id)}`;
         const gradient =
             typeof generateGradient === 'function'
                 ? generateGradient(a.id)
@@ -1737,7 +1736,10 @@ async function loadHeroFavorites() {
     const cardsFragment = document.createDocumentFragment();
 
     for (const a of rows) {
-        const href = `anime/view.html?id=${encodeURIComponent(a.id)}`;
+        const href =
+            typeof getAnimeCleanUrl === 'function'
+                ? getAnimeCleanUrl(a)
+                : `/anime/view.html?id=${encodeURIComponent(a.id)}`;
         const gradient =
             typeof generateGradient === 'function'
                 ? generateGradient(a.id)
@@ -1856,7 +1858,10 @@ function loadTopRated() {
                 openAnimePage(a.id);
             } else {
                 sessionStorage.setItem('viewAnimeId', String(a.id));
-                window.location.href = `anime/view.html?id=${a.id}`;
+                window.location.href =
+                    typeof getAnimeCleanUrl === 'function'
+                        ? getAnimeCleanUrl(a)
+                        : `/anime/view.html?id=${encodeURIComponent(String(a.id))}`;
             }
         };
 

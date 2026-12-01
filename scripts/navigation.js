@@ -9,24 +9,33 @@ class NavigationManager {
 
     // Определение текущей страницы
     detectCurrentPage() {
-        const path = window.location.pathname;
-        const filename = path.split('/').pop() || 'index.html';
-        
-        if (filename === 'index.html' || path.endsWith('/')) return 'home';
+        const path = window.location.pathname || '/';
+        const parts = path.split('/').filter(Boolean);
+        const filename = parts.length ? parts[parts.length - 1] : 'index.html';
+
+        // /anime/<slug>/ — на уровень глубже, чем /anime/view.html
+        if (
+            parts[0] === 'anime' &&
+            parts.length >= 2 &&
+            filename !== 'view.html' &&
+            filename !== 'view-4k.html'
+        ) {
+            return 'anime-view';
+        }
+        if (filename === 'index.html' || path === '/' || (path.endsWith('/') && parts.length === 0)) {
+            return 'home';
+        }
         if (filename.includes('anime.html')) return 'catalog';
         if (filename === 'admin.html') return 'admin';
-        if (filename.includes('view.html') && path.includes('anime')) return 'anime-view';
-        
+        if (filename.includes('view.html') && path.includes('/anime/')) return 'anime-view';
+        if (path.endsWith('/')) return 'home';
+
         return 'home';
     }
 
-    // Получение базового пути для ссылок
+    // Корень сайта. Относительный ../ ломается на /anime/<slug>/.
     getBasePath() {
-        const path = window.location.pathname;
-        if (path.includes('/catalog/') || path.includes('/anime/')) {
-            return '../';
-        }
-        return '';
+        return '/';
     }
 
     // Создание верхней панели
@@ -259,7 +268,10 @@ class NavigationManager {
             
             dropdown.replaceChildren();
             for (const item of results) {
-                const href = `${basePath}anime/view.html?id=${encodeURIComponent(item.id || '')}`;
+                const href =
+                    typeof getAnimeCleanUrl === 'function' && item && item.id != null
+                        ? getAnimeCleanUrl(item)
+                        : `/anime/view.html?id=${encodeURIComponent(item.id || '')}`;
                 const generatedGradient =
                     typeof generateGradient === 'function' ? generateGradient(item.id) : '';
                 const gradient =
@@ -427,10 +439,12 @@ class NavigationManager {
             }
             const randomAnime = allAnime[Math.floor(Math.random() * allAnime.length)];
             if (typeof openAnimePage === 'function') {
-                openAnimePage(randomAnime.id);
+                openAnimePage(randomAnime.id, randomAnime);
+            } else if (typeof navigateToAnime === 'function') {
+                navigateToAnime(randomAnime);
             } else {
                 sessionStorage.setItem('viewAnimeId', String(randomAnime.id));
-                window.location.href = `${this.basePath}anime/view.html?id=${randomAnime.id}`;
+                window.location.href = `/anime/view.html?id=${encodeURIComponent(String(randomAnime.id))}`;
             }
         };
         buttons.forEach((btn) => {

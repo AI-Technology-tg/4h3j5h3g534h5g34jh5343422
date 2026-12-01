@@ -363,9 +363,7 @@ window.reminkoIsUserSiteCreator = reminkoIsUserSiteCreator;
 let __reminkoMaintGatePromise = null;
 
 function reminkoMaintAssetPrefix() {
-    const p = reminkoMaintPathname();
-    if (p.includes('/catalog/') || p.includes('/anime/') || p.includes('/manga/')) return '../';
-    return '';
+    return '/';
 }
 
 function reminkoMaintHomeHref() {

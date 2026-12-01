@@ -250,7 +250,7 @@ function _createCalendarAnnouncedCard(row) {
         } catch (_) {
             /* ignore */
         }
-        location.href = `../anime/view.html?mal_id=${encodeURIComponent(String(mal))}`;
+        location.href = `/anime/view.html?mal_id=${encodeURIComponent(String(mal))}`;
     });
     return card;
 }
@@ -417,7 +417,7 @@ function _createJikanCatalogCard(anime) {
 
     card.addEventListener('click', () => {
         if (typeof navigateToJikanAnnouncedAnime === 'function') {
-            navigateToJikanAnnouncedAnime(anime, '../anime/view.html');
+            navigateToJikanAnnouncedAnime(anime, '/anime/view.html');
             return;
         }
         const virtualId = 10000000 + (anime.mal_id || 0);
@@ -430,7 +430,7 @@ function _createJikanCatalogCard(anime) {
             } catch (_) {
                 /* ignore */
             }
-            window.location.href = `../anime/view.html?id=${virtualId}&mal_id=${anime.mal_id}`;
+            window.location.href = `/anime/view.html?id=${virtualId}&mal_id=${anime.mal_id}`;
         }
     });
 

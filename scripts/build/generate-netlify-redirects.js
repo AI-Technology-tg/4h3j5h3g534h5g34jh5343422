@@ -32,9 +32,9 @@ function main() {
         return `/anime/view.html id=${id} /anime/${slug}/ 301!`;
     });
 
-    // Также добавим общий fallback для старых view.html без параметров -> каталог
-    redirectLines.push('/anime/view.html /catalog/anime.html 301!');
-    redirectLines.push('/anime/view-4k.html /catalog/anime.html 301!');
+    // Без общего /anime/view.html → каталог: он перехватывает анонсы
+    // (?id=10xxxxxxx&mal_id=) и страницу 4K, потому что правило без query
+    // матчит любой query. Известные id каталога редиректятся правилами выше.
 
     const content = redirectLines.join('\n') + '\n';
 

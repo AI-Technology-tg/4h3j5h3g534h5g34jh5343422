@@ -1262,7 +1262,11 @@
                     /* ignore */
                 }
                 global.sessionStorage.setItem('viewAnimeId', String(anime.id));
-                global.location.href = `anime/view.html?id=${encodeURIComponent(String(anime.id))}`;
+                if (typeof navigateToAnime === 'function') {
+                    navigateToAnime(anime);
+                } else {
+                    global.location.href = `/anime/view.html?id=${encodeURIComponent(String(anime.id))}`;
+                }
                 return;
             }
 
@@ -1276,7 +1280,7 @@
                         global.sessionStorage.setItem('jikanAnimeData', JSON.stringify(raw));
                     }
                     global.sessionStorage.setItem('viewAnimeId', String(virtualId));
-                    global.location.href = `anime/view.html?id=${encodeURIComponent(String(virtualId))}&mal_id=${encodeURIComponent(String(mal))}`;
+                    global.location.href = `/anime/view.html?id=${encodeURIComponent(String(virtualId))}&mal_id=${encodeURIComponent(String(mal))}`;
                     return;
                 }
             }
@@ -1284,7 +1288,7 @@
         } catch (_) {
             /* ignore */
         }
-        global.location.href = `anime/view.html?id=${encodeURIComponent(String(anime.id))}`;
+        global.location.href = `/anime/view.html?id=${encodeURIComponent(String(anime.id))}`;
     }
 
     function createKodikHomeCard(anime, opts) {

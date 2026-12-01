@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             navigateToAnime(catalogHit, true);
                         } else {
                             window.location.replace(
-                                `../anime/view.html?id=${encodeURIComponent(String(catalogHit.id))}`
+                                `/anime/view.html?id=${encodeURIComponent(String(catalogHit.id))}`
                             );
                         }
                         return;
@@ -1146,8 +1146,14 @@ function getPosterForSimilarCard(a) {
     return '';
 }
 
+function animeCardHref(a) {
+    if (a && typeof getAnimeCleanUrl === 'function') return getAnimeCleanUrl(a);
+    if (a && a.id != null) return `/anime/view.html?id=${encodeURIComponent(String(a.id))}`;
+    return '/catalog/anime.html';
+}
+
 function renderFranchiseSeasonCard(a, currentId, currentMal) {
-    const href = `view.html?id=${encodeURIComponent(String(a.id))}`;
+    const href = animeCardHref(a);
     const bg = getPosterForSimilarCard(a);
     const safeBg = bg ? reminkoSafeCssUrl(bg) : '';
     const st = safeBg ? `style="background-image:url('${safeBg}')"` : '';
@@ -1316,7 +1322,7 @@ function hydrateJikanFranchiseAndSimilar(jikanData, virtualAnime, mergedCard) {
         } else {
             similarGrid.innerHTML = sim
                 .map((a) => {
-                    const href = `view.html?id=${encodeURIComponent(String(a.id))}`;
+                    const href = animeCardHref(a);
                     const bg = getPosterForSimilarCard(a);
                     const safeBg = bg ? reminkoSafeCssUrl(bg) : '';
                     const st = safeBg
@@ -1383,7 +1389,7 @@ function hydrateCatalogSimilarSection(anime) {
     }
     similarGrid.innerHTML = similar
         .map((a) => {
-            const href = `view.html?id=${encodeURIComponent(String(a.id))}`;
+            const href = animeCardHref(a);
             const bg = getPosterForSimilarCard(a);
             const safeBg = bg ? reminkoSafeCssUrl(bg) : '';
             const st = safeBg ? `style="background-image:url('${safeBg}')"` : '';
