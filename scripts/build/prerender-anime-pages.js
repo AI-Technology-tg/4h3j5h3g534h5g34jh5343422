@@ -221,6 +221,15 @@ function main() {
     const slugMapPath = path.join(ROOT, 'data/anime-slug-map.json');
     fs.writeFileSync(slugMapPath, JSON.stringify(slugMap, null, 2), 'utf8');
 
+    // Старые каталоги остаются в git после смены названия и ломают сборку:
+    // у них относительные ../ вместо ../../.
+    const keep = new Set(Object.values(slugMap));
+    for (const entry of fs.readdirSync(OUTPUT_DIR, { withFileTypes: true })) {
+        if (!entry.isDirectory() || keep.has(entry.name)) continue;
+        fs.rmSync(path.join(OUTPUT_DIR, entry.name), { recursive: true, force: true });
+        console.log(`[prerender] удалён устаревший каталог ${entry.name}`);
+    }
+
     console.log(`[prerender] Готово! Сгенерировано: ${generated}, ошибок: ${errors}`);
     console.log(`[prerender] Slug-карта сохранена: ${path.relative(ROOT, slugMapPath)}`);
 }

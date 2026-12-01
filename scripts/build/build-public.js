@@ -209,10 +209,18 @@ function main() {
     ROOT_PUBLIC_FILES.forEach(copyFile);
     PUBLIC_DATA_FILES.forEach((name) => copyFile(path.join('data', name)));
 
-    // Копируем pre-rendered страницы аниме (директории со slug'ами и index.html внутри)
+    // Копируем только актуальные /anime/<slug>/. Устаревшие каталоги в git
+    // (название сменилось, папка осталась) содержат ../ и валят проверку ассетов.
+    const slugMapPath = path.join(ROOT, 'data/anime-slug-map.json');
+    const currentSlugs = fs.existsSync(slugMapPath)
+        ? new Set(Object.values(JSON.parse(fs.readFileSync(slugMapPath, 'utf8'))))
+        : null;
     copyTree('anime', (source, relative) => {
         const ext = path.extname(source).toLowerCase();
-        return ext === '.html';
+        if (ext !== '.html') return false;
+        const parts = relative.split(path.sep);
+        if (parts.length >= 3 && currentSlugs && !currentSlugs.has(parts[1])) return false;
+        return true;
     });
     copyTree('catalog', (source) => path.extname(source).toLowerCase() === '.html');
     copyTree('styles', (source) => path.extname(source).toLowerCase() === '.css');
