@@ -3,6 +3,8 @@
 
     var OPEN_AT = Date.parse('2026-12-12T00:00:00+01:00');
     var FILE = 'https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe';
+    var TRACK_ENDPOINT = '/pc-installer-download-track';
+    var DEDUP_KEY = 'reminko_pc_download_tracked_v1';
 
     function ru(n, one, few, many) {
         var abs = Math.abs(n) % 100;
@@ -11,6 +13,10 @@
         if (last === 1) return one;
         if (last >= 2 && last <= 4) return few;
         return many;
+    }
+
+    function ruCount(n) {
+        return ru(n, 'раз', 'раза', 'раз');
     }
 
     function setText(name, value) {
@@ -32,6 +38,56 @@
         if (when) when.textContent = 'для Windows';
         if (note) note.textContent = 'Файл установщика для Windows.';
         if (timer) timer.hidden = true;
+        loadDownloadCount();
+    }
+
+    function setCountText(count) {
+        var node = document.querySelector('[data-pc-count]');
+        if (node) node.textContent = String(count);
+        var label = document.querySelector('[data-pc-count-label]');
+        if (label) label.textContent = ruCount(count);
+    }
+
+    function showCounter() {
+        var counter = document.getElementById('pcDownloadCounter');
+        if (counter) counter.hidden = false;
+    }
+
+    function loadDownloadCount() {
+        if (!window.supabaseClient?.rpc) return;
+        window.supabaseClient.rpc('pc_installer_download_count')
+            .then(function (result) {
+                if (result.error) return;
+                var count = parseInt(result.data, 10);
+                if (!isNaN(count) && count >= 0) {
+                    setCountText(count);
+                    showCounter();
+                }
+            })
+            .catch(function () {});
+    }
+
+    function trackDownload() {
+        try {
+            var tracked = sessionStorage.getItem(DEDUP_KEY);
+            if (tracked) return;
+        } catch (_) {}
+
+        fetch(TRACK_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin'
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (data && data.success && data.total != null) {
+                setCountText(data.total);
+                try {
+                    sessionStorage.setItem(DEDUP_KEY, '1');
+                } catch (_) {}
+            }
+        })
+        .catch(function () {});
     }
 
     function loadMangaCount() {
@@ -102,7 +158,10 @@
         var btn = document.getElementById('pcDownloadBtn');
         if (!btn) return;
         btn.addEventListener('click', function (event) {
-            if (btn.getAttribute('aria-disabled') !== 'true') return;
+            if (btn.getAttribute('aria-disabled') !== 'true') {
+                trackDownload();
+                return;
+            }
             event.preventDefault();
             openWaitPanel();
         });

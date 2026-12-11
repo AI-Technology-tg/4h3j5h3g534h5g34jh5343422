@@ -37,6 +37,12 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/pc-installer-download-track"
+  to = "/.netlify/functions/pc-installer-download-track"
+  status = 200
+  force = true
+
 # Приватные обновления мобильного APK (ключ в заголовке/query)
 [[redirects]]
   from = "/mobile/update"

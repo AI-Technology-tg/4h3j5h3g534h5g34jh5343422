@@ -318,6 +318,18 @@ body {
     line-height: 1.45;
 }
 
+.pc-download-counter {
+    margin: 1rem 0 0;
+    color: #a898b8;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.pc-download-counter b {
+    color: #e300ff;
+    font-weight: 600;
+}
+
 .folio-lead {
     max-width: 40rem;
     margin: 0 0 1.15rem;
