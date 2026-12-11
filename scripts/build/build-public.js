@@ -11,7 +11,8 @@ const PUBLIC_DATA_FILES = [
     'kodik-announced.json',
     'kodik-calendar.json',
     'kodik-home-strips.json',
-    'catalog-manifest.json'
+    'catalog-manifest.json',
+    'manga-count.json'
 ];
 const ROOT_PUBLIC_FILES = [
     '_headers',

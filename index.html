@@ -30,7 +30,7 @@
     <title>Re — Minko</title>
     <meta
         name="description"
-        content="На сайте каталог аниме. В программе каталог манги: 10000. Программу для Windows можно скачать 12 декабря 2026."
+        content="На сайте каталог аниме. В программе каталог манги: 10000. Re — Minko для Windows уже можно скачать."
     />
     <meta name="application-name" content="Re-Minko" />
     <meta name="author" content="Re-Minko" />
@@ -54,7 +54,7 @@
     <meta property="og:title" content="Re — Minko" />
     <meta
         property="og:description"
-        content="На сайте каталог аниме. В программе каталог манги: 10000. Программу для Windows можно скачать 12 декабря 2026."
+        content="На сайте каталог аниме. В программе каталог манги: 10000. Re — Minko для Windows уже можно скачать."
     />
     <meta property="og:url" content="https://re-minko-anime.com/" />
     <meta property="og:image" content="https://re-minko-anime.com/Fons/fonG.jpg" />
@@ -63,7 +63,7 @@
     <meta name="twitter:title" content="Re — Minko" />
     <meta
         name="twitter:description"
-        content="На сайте каталог аниме. В программе каталог манги: 10000. Программу для Windows можно скачать 12 декабря 2026."
+        content="На сайте каталог аниме. В программе каталог манги: 10000. Re — Minko для Windows уже можно скачать."
     />
     <meta name="twitter:image" content="https://re-minko-anime.com/Fons/fonG.jpg" />
 
@@ -76,7 +76,7 @@
             "name": "Re-Minko",
             "alternateName": ["Реминко", "Re Minko"],
             "url": "https://re-minko-anime.com/",
-            "description": "На сайте каталог аниме. В программе каталог манги: 10000. Программу для Windows можно скачать 12 декабря 2026.",
+            "description": "На сайте каталог аниме. В программе каталог манги: 10000. Re — Minko для Windows уже можно скачать.",
             "inLanguage": "ru-RU",
             "publisher": {
                 "@type": "Organization",
@@ -105,7 +105,7 @@
     <link rel="stylesheet" href="styles/home.css?v=20261022poster1">
     <link rel="stylesheet" href="styles/loading.css?v=20260725u">
     <link rel="stylesheet" href="styles/register-flow.css?v=20260726mobile1">
-    <link rel="stylesheet" href="styles/portfolio.css?v=20261126app2">
+    <link rel="stylesheet" href="styles/portfolio.css?v=20261212launch1">
 </head>
 <body>
     <!-- Экран загрузки -->
@@ -140,8 +140,32 @@
             <section class="folio" aria-labelledby="folioTitle">
                 <header class="folio-mast">
                     <h1 id="folioTitle">Re — Minko</h1>
-                    <p class="folio-lead">На сайте каталог аниме. В программе каталог манги: 10000. Программу для Windows можно скачать 12 декабря 2026.</p>
+                    <p class="folio-lead">На сайте каталог аниме. В программе каталог манги: 10000. Re — Minko для Windows уже можно скачать.</p>
                 </header>
+
+                <div
+                    class="pc-launch-banner"
+                    id="pcLaunchBanner"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                >
+                    <div class="pc-launch-banner__glow" aria-hidden="true"></div>
+                    <div class="pc-launch-banner__sparkles" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="pc-launch-banner__body">
+                        <p class="pc-launch-banner__eyebrow">Релиз</p>
+                        <p class="pc-launch-banner__title">Вышло! Re — Minko для Windows уже здесь</p>
+                        <p class="pc-launch-banner__text">Качай установщик ниже — каталог манги теперь живёт и на сайте, и на ПК.</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="pc-launch-banner__close"
+                        data-pc-launch-close
+                        aria-label="Скрыть объявление"
+                    >×</button>
+                </div>
 
                 <div class="folio-counts">
                     <div>
@@ -154,23 +178,18 @@
                     </div>
                 </div>
 
-                <section class="pc-release" aria-labelledby="pcReleaseTitle">
+                <section class="pc-release pc-release--live" aria-labelledby="pcReleaseTitle">
                     <div class="pc-release-copy">
-                        <h2 id="pcReleaseTitle">Выход программы для ПК</h2>
-                        <div class="pc-release-clock" id="pcReleaseTimer">
-                            <div><b data-pc="days">—</b><span data-pc-label="days">дней</span></div>
-                            <div><b data-pc="hours">—</b><span data-pc-label="hours">часов</span></div>
-                            <div><b data-pc="minutes">—</b><span data-pc-label="minutes">минут</span></div>
-                            <div><b data-pc="seconds">—</b><span data-pc-label="seconds">секунд</span></div>
-                        </div>
-                        <p class="pc-release-note" id="pcDownloadNote">Кнопка включится 12 декабря 2026 в 00:00 (UTC+1).</p>
+                        <h2 id="pcReleaseTitle">Программа для Windows</h2>
+                        <p class="pc-release-note" id="pcDownloadNote">Установщик для Windows — ставь и открывай каталог манги.</p>
                         <p class="pc-download-counter" id="pcDownloadCounter" hidden aria-live="polite">
+                            <span class="pc-download-counter__live" aria-hidden="true"></span>
                             Скачали: <b data-pc-count>—</b> <span data-pc-count-label>раз</span>
                         </p>
                     </div>
-                    <a class="pc-download is-disabled" id="pcDownloadBtn" href="#" aria-disabled="true">
+                    <a class="pc-download" id="pcDownloadBtn" href="https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe" download>
                         <span class="pc-download-label">Скачать</span>
-                        <span class="pc-download-when" id="pcDownloadWhen">12 декабря 2026</span>
+                        <span class="pc-download-when" id="pcDownloadWhen">для Windows</span>
                     </a>
                 </section>
 
@@ -311,17 +330,9 @@
     <script src="scripts/loading.js?v=20261201paths1" defer></script>
     <script src="scripts/release-countdown.js?v=20261013cache1" defer></script>
     <script src="scripts/home.js?v=20261201paths1" defer></script>
-    <script src="scripts/pc-release.js?v=20261126app2" defer></script>
+    <script src="scripts/pc-release.js?v=20261212launch1" defer></script>
     <script src="scripts/kodik-home.js?v=20261201paths1" defer></script>
     <script src="scripts/apply-navigation.js?v=20261022site2" defer></script>
-    <div id="pcWaitPanel" class="pc-wait" hidden>
-        <div class="pc-wait__backdrop" data-pc-wait-close></div>
-        <div class="pc-wait__card" role="dialog" aria-modal="true" aria-labelledby="pcWaitTitle">
-            <button type="button" class="pc-wait__close" data-pc-wait-close aria-label="Закрыть">×</button>
-            <h2 id="pcWaitTitle">Скачать</h2>
-            <p>Мы понимаем, и сами в нетерпении когда наступит 12 декабря, но сейчас скачать нельзя, потерпим еще чуток, правда</p>
-        </div>
-    </div>
     <div id="homeSocialPanel" class="home-social-panel" hidden>
         <div class="home-social-panel__backdrop"></div>
         <div class="home-social-panel__card" role="dialog" aria-modal="true" aria-labelledby="homeSocialPanelTitle">

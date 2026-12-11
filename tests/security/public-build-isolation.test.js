@@ -74,7 +74,8 @@ describe('public-build isolation', () => {
             'catalog/anime.html',
             '_headers',
             'scripts/utils.js',
-            'styles/main.css'
+            'styles/main.css',
+            'data/manga-count.json'
         ]) {
             assert.ok(
                 fs.existsSync(path.join(OUTPUT, relative)),

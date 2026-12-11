@@ -1,10 +1,20 @@
 (function () {
     'use strict';
 
-    var OPEN_AT = Date.parse('2026-12-12T00:00:00+01:00');
     var FILE = 'https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe';
     var TRACK_ENDPOINT = '/pc-installer-download-track';
     var DEDUP_KEY = 'reminko_pc_download_tracked_v1';
+    var LAUNCH_BANNER_KEY = 'reminko_pc_launch_banner_dismissed_v1';
+    var POLL_MS = 8000;
+    var ANIM_MS = 520;
+
+    var currentCount = null;
+    var pollTimer = null;
+    var animFrame = null;
+    var realtimeChannel = null;
+    var realtimeOk = false;
+    var fetchInFlight = false;
+    var lastFetchAt = 0;
 
     function ru(n, one, few, many) {
         var abs = Math.abs(n) % 100;
@@ -19,58 +29,245 @@
         return ru(n, 'раз', 'раза', 'раз');
     }
 
-    function setText(name, value) {
-        var node = document.querySelector('[data-pc="' + name + '"]');
-        if (node) node.textContent = String(value);
+    function countNode() {
+        return document.querySelector('[data-pc-count]');
     }
 
-    function setLabel(name, text) {
-        var node = document.querySelector('[data-pc-label="' + name + '"]');
-        if (node) node.textContent = text;
+    function countLabelNode() {
+        return document.querySelector('[data-pc-count-label]');
     }
 
-    function openDownload(btn, note, timer) {
-        btn.href = FILE;
-        btn.removeAttribute('aria-disabled');
-        btn.classList.remove('is-disabled');
-        btn.tabIndex = 0;
-        var when = document.getElementById('pcDownloadWhen');
-        if (when) when.textContent = 'для Windows';
-        if (note) note.textContent = 'Файл установщика для Windows.';
-        if (timer) timer.hidden = true;
-        loadDownloadCount();
-    }
-
-    function setCountText(count) {
-        var node = document.querySelector('[data-pc-count]');
-        if (node) node.textContent = String(count);
-        var label = document.querySelector('[data-pc-count-label]');
-        if (label) label.textContent = ruCount(count);
+    function counterRoot() {
+        return document.getElementById('pcDownloadCounter');
     }
 
     function showCounter() {
-        var counter = document.getElementById('pcDownloadCounter');
+        var counter = counterRoot();
         if (counter) counter.hidden = false;
     }
 
-    function loadDownloadCount() {
-        if (!window.supabaseClient?.rpc) return;
-        window.supabaseClient.rpc('pc_installer_download_count')
-            .then(function (result) {
-                if (result.error) return;
-                var count = parseInt(result.data, 10);
-                if (!isNaN(count) && count >= 0) {
-                    setCountText(count);
-                    showCounter();
+    function prefersReducedMotion() {
+        try {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function flashCounterBump() {
+        var counter = counterRoot();
+        if (!counter) return;
+        counter.classList.remove('is-bumped');
+        void counter.offsetWidth;
+        counter.classList.add('is-bumped');
+        window.setTimeout(function () {
+            counter.classList.remove('is-bumped');
+        }, 700);
+    }
+
+    function renderCountInstant(count) {
+        var node = countNode();
+        var label = countLabelNode();
+        if (node) node.textContent = String(count);
+        if (label) label.textContent = ruCount(count);
+    }
+
+    function animateCount(from, to) {
+        if (animFrame) {
+            cancelAnimationFrame(animFrame);
+            animFrame = null;
+        }
+        if (prefersReducedMotion() || from == null || to <= from) {
+            renderCountInstant(to);
+            return;
+        }
+
+        var start = performance.now();
+        var delta = to - from;
+        flashCounterBump();
+
+        function step(now) {
+            var t = Math.min(1, (now - start) / ANIM_MS);
+            var eased = 1 - Math.pow(1 - t, 3);
+            var value = Math.round(from + delta * eased);
+            renderCountInstant(value);
+            if (t < 1) {
+                animFrame = requestAnimationFrame(step);
+            } else {
+                animFrame = null;
+                renderCountInstant(to);
+            }
+        }
+
+        animFrame = requestAnimationFrame(step);
+    }
+
+    function applyCount(count, opts) {
+        opts = opts || {};
+        if (!isFinite(count) || count < 0) return;
+        var next = Math.floor(count);
+        var prev = currentCount;
+        if (prev === next && !opts.force) return;
+
+        showCounter();
+        if (opts.animate !== false && prev != null && next > prev) {
+            animateCount(prev, next);
+        } else {
+            renderCountInstant(next);
+        }
+        currentCount = next;
+    }
+
+    function loadDownloadCount(opts) {
+        opts = opts || {};
+        if (!window.supabaseClient) return Promise.resolve(null);
+        if (fetchInFlight && !opts.force) return Promise.resolve(null);
+
+        var now = Date.now();
+        if (!opts.force && now - lastFetchAt < 1500) return Promise.resolve(currentCount);
+
+        fetchInFlight = true;
+        lastFetchAt = now;
+
+        var request;
+        if (window.supabaseClient.from) {
+            request = window.supabaseClient
+                .from('pc_installer_stats')
+                .select('total')
+                .eq('id', 1)
+                .maybeSingle()
+                .then(function (result) {
+                    if (result.error) throw result.error;
+                    if (result.data && result.data.total != null) {
+                        return parseInt(result.data.total, 10);
+                    }
+                    return null;
+                })
+                .catch(function () {
+                    if (!window.supabaseClient.rpc) return null;
+                    return window.supabaseClient.rpc('pc_installer_download_count').then(function (result) {
+                        if (result.error) return null;
+                        return parseInt(result.data, 10);
+                    });
+                });
+        } else if (window.supabaseClient.rpc) {
+            request = window.supabaseClient.rpc('pc_installer_download_count').then(function (result) {
+                if (result.error) return null;
+                return parseInt(result.data, 10);
+            });
+        } else {
+            fetchInFlight = false;
+            return Promise.resolve(null);
+        }
+
+        return request
+            .then(function (count) {
+                if (!isNaN(count) && count != null && count >= 0) {
+                    applyCount(count, { animate: opts.animate !== false });
+                    return count;
                 }
+                return null;
             })
-            .catch(function () {});
+            .catch(function () {
+                return null;
+            })
+            .finally(function () {
+                fetchInFlight = false;
+            });
+    }
+
+    function stopPolling() {
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+    }
+
+    function startPolling() {
+        stopPolling();
+        if (document.visibilityState === 'hidden') return;
+        // Если Realtime живой — не долбим RPC каждую секунду; polling только как тихий fallback
+        var interval = realtimeOk ? POLL_MS * 3 : POLL_MS;
+        pollTimer = window.setInterval(function () {
+            if (document.visibilityState === 'hidden') return;
+            loadDownloadCount({ animate: true });
+        }, interval);
+    }
+
+    function setupVisibility() {
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') {
+                stopPolling();
+                return;
+            }
+            loadDownloadCount({ force: true, animate: true });
+            startPolling();
+        });
+    }
+
+    function setupRealtime() {
+        var client = window.supabaseClient;
+        if (!client || typeof client.channel !== 'function') {
+            realtimeOk = false;
+            startPolling();
+            return;
+        }
+
+        try {
+            if (realtimeChannel) {
+                client.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+        } catch (_) {}
+
+        try {
+            realtimeChannel = client
+                .channel('pc-installer-stats-live')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'pc_installer_stats',
+                        filter: 'id=eq.1'
+                    },
+                    function (payload) {
+                        var row = payload.new || null;
+                        if (!row || row.total == null) {
+                            loadDownloadCount({ force: true, animate: true });
+                            return;
+                        }
+                        var total = parseInt(row.total, 10);
+                        if (!isNaN(total) && total >= 0) {
+                            applyCount(total, { animate: true });
+                        }
+                    }
+                )
+                .subscribe(function (status) {
+                    if (status === 'SUBSCRIBED') {
+                        realtimeOk = true;
+                        startPolling();
+                        return;
+                    }
+                    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                        realtimeOk = false;
+                        startPolling();
+                    }
+                });
+        } catch (_) {
+            realtimeOk = false;
+            realtimeChannel = null;
+            startPolling();
+        }
     }
 
     function trackDownload() {
         try {
             var tracked = sessionStorage.getItem(DEDUP_KEY);
-            if (tracked) return;
+            if (tracked) {
+                loadDownloadCount({ force: true, animate: true });
+                return;
+            }
         } catch (_) {}
 
         fetch(TRACK_ENDPOINT, {
@@ -78,16 +275,24 @@
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin'
         })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-            if (data && data.success && data.total != null) {
-                setCountText(data.total);
-                try {
-                    sessionStorage.setItem(DEDUP_KEY, '1');
-                } catch (_) {}
-            }
-        })
-        .catch(function () {});
+            .then(function (res) {
+                return res.json().catch(function () {
+                    return null;
+                });
+            })
+            .then(function (data) {
+                if (data && data.success && data.total != null) {
+                    applyCount(parseInt(data.total, 10), { animate: true });
+                    try {
+                        sessionStorage.setItem(DEDUP_KEY, '1');
+                    } catch (_) {}
+                    return;
+                }
+                loadDownloadCount({ force: true, animate: true });
+            })
+            .catch(function () {
+                loadDownloadCount({ force: true, animate: true });
+            });
     }
 
     function loadMangaCount() {
@@ -106,79 +311,88 @@
             .catch(function () {});
     }
 
-    function tick() {
-        var btn = document.getElementById('pcDownloadBtn');
-        var note = document.getElementById('pcDownloadNote');
-        var timer = document.getElementById('pcReleaseTimer');
+    function unlockDownload(btn) {
         if (!btn) return;
+        btn.href = FILE;
+        btn.removeAttribute('aria-disabled');
+        btn.classList.remove('is-disabled');
+        btn.tabIndex = 0;
+        var when = document.getElementById('pcDownloadWhen');
+        if (when) when.textContent = 'для Windows';
+        var note = document.getElementById('pcDownloadNote');
+        if (note) {
+            note.textContent = 'Установщик для Windows — ставь и открывай каталог манги.';
+        }
+    }
 
-        var left = OPEN_AT - Date.now();
-        if (left <= 0) {
-            openDownload(btn, note, timer);
+    function wasBannerDismissed() {
+        try {
+            return localStorage.getItem(LAUNCH_BANNER_KEY) === '1';
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function dismissLaunchBanner(banner) {
+        if (!banner) return;
+        banner.classList.add('is-leaving');
+        window.setTimeout(function () {
+            banner.hidden = true;
+            banner.classList.remove('is-leaving');
+        }, 280);
+        try {
+            localStorage.setItem(LAUNCH_BANNER_KEY, '1');
+        } catch (_) {}
+    }
+
+    function setupLaunchBanner() {
+        var banner = document.getElementById('pcLaunchBanner');
+        if (!banner) return;
+        if (wasBannerDismissed()) {
+            banner.hidden = true;
             return;
         }
-
-        var total = Math.floor(left / 1000);
-        var days = Math.floor(total / 86400);
-        var hours = Math.floor((total % 86400) / 3600);
-        var minutes = Math.floor((total % 3600) / 60);
-        var seconds = total % 60;
-
-        setText('days', days);
-        setText('hours', hours);
-        setText('minutes', minutes);
-        setText('seconds', seconds);
-        setLabel('days', ru(days, 'день', 'дня', 'дней'));
-        setLabel('hours', ru(hours, 'час', 'часа', 'часов'));
-        setLabel('minutes', ru(minutes, 'минута', 'минуты', 'минут'));
-        setLabel('seconds', ru(seconds, 'секунда', 'секунды', 'секунд'));
+        banner.hidden = false;
+        var close = banner.querySelector('[data-pc-launch-close]');
+        if (close) {
+            close.addEventListener('click', function () {
+                dismissLaunchBanner(banner);
+            });
+        }
     }
 
-    function waitPanel() {
-        return document.getElementById('pcWaitPanel');
-    }
-
-    function openWaitPanel() {
-        var panel = waitPanel();
-        if (!panel) return;
-        panel.hidden = false;
-        document.body.style.overflow = 'hidden';
-        var close = panel.querySelector('.pc-wait__close');
-        if (close) close.focus();
-    }
-
-    function closeWaitPanel() {
-        var panel = waitPanel();
-        if (!panel || panel.hidden) return;
-        panel.hidden = true;
-        document.body.style.overflow = '';
+    function waitForSupabase(done) {
+        if (window.supabaseClient) {
+            done();
+            return;
+        }
+        var tries = 0;
+        var id = window.setInterval(function () {
+            tries += 1;
+            if (window.supabaseClient || tries > 40) {
+                clearInterval(id);
+                done();
+            }
+        }, 100);
     }
 
     function start() {
         var btn = document.getElementById('pcDownloadBtn');
         if (!btn) return;
-        btn.addEventListener('click', function (event) {
-            if (btn.getAttribute('aria-disabled') !== 'true') {
-                trackDownload();
-                return;
-            }
-            event.preventDefault();
-            openWaitPanel();
-        });
-        var panel = waitPanel();
-        if (panel) {
-            panel.addEventListener('click', function (event) {
-                if (event.target && event.target.closest && event.target.closest('[data-pc-wait-close]')) {
-                    closeWaitPanel();
-                }
-            });
-        }
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') closeWaitPanel();
-        });
-        tick();
+
+        unlockDownload(btn);
+        setupLaunchBanner();
         loadMangaCount();
-        window.setInterval(tick, 1000);
+
+        btn.addEventListener('click', function () {
+            trackDownload();
+        });
+
+        setupVisibility();
+        waitForSupabase(function () {
+            loadDownloadCount({ force: true, animate: false });
+            setupRealtime();
+        });
     }
 
     if (document.readyState === 'loading') {

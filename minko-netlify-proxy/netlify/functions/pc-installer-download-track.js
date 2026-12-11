@@ -57,12 +57,12 @@ exports.handler = async function handler(event) {
             512
         ) || null;
 
-        // Вызываем Supabase RPC с service_role для записи
-        const result = await supabaseRequest('/rest/v1/rpc/pc_installer_record_download', {
+        // supabaseRequest уже возвращает распарсенный JSON (не Response)
+        const data = await supabaseRequest('/rest/v1/rpc/pc_installer_record_download', {
             method: 'POST',
-            headers: { 
+            headers: {
                 'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
+                Prefer: 'return=representation'
             },
             body: JSON.stringify({
                 p_ip_hash: hashedIp,
@@ -71,10 +71,8 @@ exports.handler = async function handler(event) {
             })
         });
 
-        const data = await result.json();
-        
         if (!data || !data.success) {
-            console.error('DOWNLOAD_TRACK_FAILED', data);
+            console.error('DOWNLOAD_TRACK_FAILED', safeText(JSON.stringify(data), 240));
             return response(500, headers, { error: 'Failed to record' });
         }
 
