@@ -321,7 +321,7 @@
         if (when) when.textContent = 'для Windows';
         var note = document.getElementById('pcDownloadNote');
         if (note) {
-            note.textContent = 'Установщик для Windows — ставь и открывай каталог манги.';
+            note.textContent = 'Установщик для Windows — аниме, манга и всё остальное в одном приложении.';
         }
     }
 
