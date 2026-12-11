@@ -36,7 +36,7 @@ CREATE POLICY "pc_installer_downloads_service_write" ON public.pc_installer_down
 DROP POLICY IF EXISTS "pc_installer_downloads_creator_select" ON public.pc_installer_downloads;
 CREATE POLICY "pc_installer_downloads_creator_select" ON public.pc_installer_downloads
     FOR SELECT TO authenticated
-    USING (public.is_site_creator_user_id(auth.uid()));
+    USING (public.is_site_creator_user_id((select auth.uid())));
 
 -- RPC: получить текущий счётчик загрузок (доступен всем, включая anon)
 CREATE OR REPLACE FUNCTION public.pc_installer_download_count()
@@ -45,6 +45,7 @@ LANGUAGE SQL
 SECURITY DEFINER
 STABLE
 AS $$
+    SET search_path = public, pg_temp;
     SELECT COUNT(*)::BIGINT
     FROM public.pc_installer_downloads;
 $$;
@@ -65,9 +66,11 @@ LANGUAGE PLPGSQL
 SECURITY DEFINER
 AS $$
 DECLARE
-    v_is_new BOOLEAN := false;
+    v_row_count INTEGER := 0;
     v_total BIGINT;
 BEGIN
+    SET search_path = public, pg_temp;
+    
     -- Проверка длины хеша
     IF char_length(p_ip_hash) < 16 OR char_length(p_ip_hash) > 128 THEN
         RETURN jsonb_build_object(
@@ -88,14 +91,14 @@ BEGIN
     ON CONFLICT (ip_hash) DO NOTHING;
 
     -- Проверяем, была ли вставка
-    GET DIAGNOSTICS v_is_new = ROW_COUNT;
+    GET DIAGNOSTICS v_row_count = ROW_COUNT;
 
     -- Получаем текущий счётчик
     SELECT COUNT(*) INTO v_total FROM public.pc_installer_downloads;
 
     RETURN jsonb_build_object(
         'success', true,
-        'is_new', v_is_new > 0,
+        'is_new', v_row_count > 0,
         'total', v_total
     );
 END;
