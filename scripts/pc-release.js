@@ -4,7 +4,11 @@
     var FILE = 'https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe';
     var TRACK_ENDPOINT = '/pc-installer-download-track';
     var DEDUP_KEY = 'reminko_pc_download_tracked_v1';
+    var ATTR_KEY = 'reminko_pc_attr_v1';
     var LAUNCH_BANNER_KEY = 'reminko_pc_launch_banner_dismissed_v1';
+    var OWN_HOST_RE = /^(?:www\.)?re-minko-anime\.com$/i;
+    var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    var CLICK_IDS = ['ref', 'fbclid', 'gclid', 'yclid', 'ttclid'];
     var POLL_MS = 8000;
     var ANIM_MS = 520;
 
@@ -261,7 +265,157 @@
         }
     }
 
-    function trackDownload() {
+    function isOwnHost(urlLike) {
+        try {
+            return OWN_HOST_RE.test(new URL(String(urlLike)).hostname);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function readStoredAttr() {
+        try {
+            var raw = sessionStorage.getItem(ATTR_KEY);
+            if (!raw) return null;
+            var parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function writeStoredAttr(attr) {
+        try {
+            sessionStorage.setItem(ATTR_KEY, JSON.stringify(attr));
+        } catch (_) {}
+    }
+
+    function queryParamsFromLocation() {
+        var out = {};
+        try {
+            var params = new URLSearchParams(window.location.search || '');
+            UTM_KEYS.concat(CLICK_IDS).forEach(function (key) {
+                var value = params.get(key);
+                if (value) out[key] = String(value).slice(0, 200);
+            });
+        } catch (_) {}
+        return out;
+    }
+
+    function hasNewAttribution(existing, incoming) {
+        if (!existing) return true;
+        var keys = UTM_KEYS.concat(CLICK_IDS);
+        for (var i = 0; i < keys.length; i += 1) {
+            var key = keys[i];
+            if (incoming[key] && incoming[key] !== existing[key]) return true;
+        }
+        return false;
+    }
+
+    function captureFirstTouchAttribution() {
+        var incoming = queryParamsFromLocation();
+        var existing = readStoredAttr();
+        if (existing && !hasNewAttribution(existing, incoming)) return existing;
+
+        var externalReferrer = null;
+        try {
+            if (document.referrer && !isOwnHost(document.referrer)) {
+                externalReferrer = String(document.referrer).slice(0, 1024);
+            }
+        } catch (_) {}
+
+        var next = existing ? Object.assign({}, existing) : {};
+        if (!next.landing_url) {
+            try {
+                next.landing_url = String(window.location.href).slice(0, 1024);
+            } catch (_) {
+                next.landing_url = '/';
+            }
+        }
+        if (!next.external_referrer && externalReferrer) {
+            next.external_referrer = externalReferrer;
+        }
+        Object.keys(incoming).forEach(function (key) {
+            if (incoming[key]) next[key] = incoming[key];
+        });
+        writeStoredAttr(next);
+        return next;
+    }
+
+    function collectClientDeviceInfo() {
+        var info = {};
+        try {
+            info.screen_resolution =
+                String(window.screen.width || 0) + 'x' + String(window.screen.height || 0);
+        } catch (_) {}
+        try {
+            info.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+        } catch (_) {}
+        try {
+            info.language = navigator.language || (navigator.languages && navigator.languages[0]) || null;
+        } catch (_) {}
+        try {
+            info.touch_points = navigator.maxTouchPoints || 0;
+        } catch (_) {}
+        try {
+            info.platform = navigator.platform || null;
+        } catch (_) {}
+        try {
+            if (window.matchMedia) {
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    info.color_scheme = 'dark';
+                } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+                    info.color_scheme = 'light';
+                }
+            }
+        } catch (_) {}
+        try {
+            var uad = navigator.userAgentData;
+            if (uad) {
+                if (uad.platform) info.ua_platform = String(uad.platform).slice(0, 64);
+                if (typeof uad.mobile === 'boolean') info.ua_mobile = uad.mobile ? '1' : '0';
+                if (Array.isArray(uad.brands) && uad.brands.length) {
+                    info.ua_brands = uad.brands
+                        .map(function (b) {
+                            return String(b.brand || '') + '/' + String(b.version || '');
+                        })
+                        .filter(Boolean)
+                        .join(', ')
+                        .slice(0, 200);
+                }
+            }
+        } catch (_) {}
+        try {
+            info.viewport_width = String(window.innerWidth || 0);
+            info.viewport_height = String(window.innerHeight || 0);
+        } catch (_) {}
+        return info;
+    }
+
+    function buildTrackPayload(downloadSource) {
+        var attr = captureFirstTouchAttribution() || {};
+        var device = collectClientDeviceInfo();
+        var payload = Object.assign({}, attr, device, {
+            download_source: downloadSource || 'hero'
+        });
+        Object.keys(payload).forEach(function (key) {
+            if (payload[key] == null || payload[key] === '') delete payload[key];
+        });
+        return payload;
+    }
+
+    function handleTrackResponse(data) {
+        if (data && data.success && data.total != null) {
+            applyCount(parseInt(data.total, 10), { animate: true });
+            try {
+                sessionStorage.setItem(DEDUP_KEY, '1');
+            } catch (_) {}
+            return;
+        }
+        loadDownloadCount({ force: true, animate: true });
+    }
+
+    function trackDownload(downloadSource) {
         try {
             var tracked = sessionStorage.getItem(DEDUP_KEY);
             if (tracked) {
@@ -270,29 +424,54 @@
             }
         } catch (_) {}
 
-        fetch(TRACK_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'same-origin'
-        })
-            .then(function (res) {
-                return res.json().catch(function () {
-                    return null;
-                });
-            })
-            .then(function (data) {
-                if (data && data.success && data.total != null) {
-                    applyCount(parseInt(data.total, 10), { animate: true });
-                    try {
-                        sessionStorage.setItem(DEDUP_KEY, '1');
-                    } catch (_) {}
-                    return;
-                }
+        var payload = buildTrackPayload(downloadSource);
+        var body = JSON.stringify(payload);
+
+        var sent = false;
+        try {
+            if (typeof fetch === 'function') {
+                sent = true;
+                fetch(TRACK_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    keepalive: true,
+                    body: body
+                })
+                    .then(function (res) {
+                        return res.json().catch(function () {
+                            return null;
+                        });
+                    })
+                    .then(handleTrackResponse)
+                    .catch(function () {
+                        loadDownloadCount({ force: true, animate: true });
+                    });
+            }
+        } catch (_) {
+            sent = false;
+        }
+
+        if (!sent && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+            try {
+                var blob = new Blob([body], { type: 'application/json' });
+                navigator.sendBeacon(TRACK_ENDPOINT, blob);
+                window.setTimeout(function () {
+                    loadDownloadCount({ force: true, animate: true });
+                }, 900);
+            } catch (_) {
                 loadDownloadCount({ force: true, animate: true });
-            })
-            .catch(function () {
-                loadDownloadCount({ force: true, animate: true });
-            });
+            }
+        }
+    }
+
+    function resolveDownloadSource(el) {
+        if (!el || !el.getAttribute) return 'hero';
+        return (
+            el.getAttribute('data-pc-download-source') ||
+            el.getAttribute('data-download-source') ||
+            'hero'
+        );
     }
 
     function loadMangaCount() {
@@ -376,17 +555,34 @@
         }, 100);
     }
 
-    function start() {
-        var btn = document.getElementById('pcDownloadBtn');
-        if (!btn) return;
+    function bindDownloadTracking(root) {
+        var scope = root || document;
+        var nodes = [];
+        var primary = document.getElementById('pcDownloadBtn');
+        if (primary) nodes.push(primary);
+        try {
+            scope.querySelectorAll('[data-pc-download], [data-pc-download-source]').forEach(function (el) {
+                if (nodes.indexOf(el) === -1) nodes.push(el);
+            });
+        } catch (_) {}
 
-        unlockDownload(btn);
+        nodes.forEach(function (el) {
+            if (el.__reminkoPcTrackBound) return;
+            el.__reminkoPcTrackBound = true;
+            if (el.id === 'pcDownloadBtn' || (el.matches && el.matches('a.pc-download'))) {
+                unlockDownload(el);
+            }
+            el.addEventListener('click', function () {
+                trackDownload(resolveDownloadSource(el));
+            });
+        });
+    }
+
+    function start() {
+        captureFirstTouchAttribution();
         setupLaunchBanner();
         loadMangaCount();
-
-        btn.addEventListener('click', function () {
-            trackDownload();
-        });
+        bindDownloadTracking(document);
 
         setupVisibility();
         waitForSupabase(function () {
