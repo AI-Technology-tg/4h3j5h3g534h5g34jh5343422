@@ -25,10 +25,14 @@ const ROOT_PUBLIC_FILES = [
     'googled5f0682df83b4e0e.html',
     'kodik.txt',
     'llms.txt',
+    'llms-full.txt',
     'robots.txt',
     'sitemap.xml',
     'yandex_7826d5f9bd1db2e7.html'
 ];
+
+/** IndexNow verification keys: root `/<32-hex>.txt` containing only the key. */
+const INDEXNOW_KEY_FILE_RE = /^[a-f0-9]{32}\.txt$/;
 const MEDIA_EXTENSIONS = new Set([
     '.css',
     '.gif',
@@ -208,6 +212,11 @@ function main() {
         if (entry.isFile() && entry.name.endsWith('.html')) copyFile(entry.name);
     }
     ROOT_PUBLIC_FILES.forEach(copyFile);
+    for (const entry of fs.readdirSync(ROOT, { withFileTypes: true })) {
+        if (entry.isFile() && INDEXNOW_KEY_FILE_RE.test(entry.name)) {
+            copyFile(entry.name);
+        }
+    }
     PUBLIC_DATA_FILES.forEach((name) => copyFile(path.join('data', name)));
 
     // Копируем только актуальные /anime/<slug>/. Устаревшие каталоги в git

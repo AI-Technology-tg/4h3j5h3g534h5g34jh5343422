@@ -75,11 +75,25 @@ describe('public-build isolation', () => {
             '_headers',
             'scripts/utils.js',
             'styles/main.css',
-            'data/manga-count.json'
+            'data/manga-count.json',
+            'llms.txt',
+            'llms-full.txt',
+            'robots.txt'
         ]) {
             assert.ok(
                 fs.existsSync(path.join(OUTPUT, relative)),
                 `missing public file: ${relative}`
+            );
+        }
+
+        const indexNowKeys = fs
+            .readdirSync(ROOT)
+            .filter((name) => /^[a-f0-9]{32}\.txt$/.test(name));
+        assert.ok(indexNowKeys.length > 0, 'expected at least one IndexNow key file in repo root');
+        for (const keyFile of indexNowKeys) {
+            assert.ok(
+                fs.existsSync(path.join(OUTPUT, keyFile)),
+                `missing IndexNow key in public-build: ${keyFile}`
             );
         }
     });
