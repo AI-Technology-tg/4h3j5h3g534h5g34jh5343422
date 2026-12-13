@@ -32,11 +32,23 @@ function todayStamp() {
     return new Date().toISOString().slice(0, 10);
 }
 
+/** Абсолютный <loc> с percent-encoding кириллицы (RFC 3986), без сырого UTF-8. */
+function absoluteLoc(pathname) {
+    const path = String(pathname || '/');
+    const normalized = path.startsWith('/') ? path : `/${path}`;
+    return encodeURI(`${SITE}${normalized}`);
+}
+
 function urlEntry(loc, priority, changefreq, lastmod) {
     const lm = lastmod || todayStamp();
+    const safeLoc = String(loc)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     return (
         `  <url>\n` +
-        `    <loc>${loc}</loc>\n` +
+        `    <loc>${safeLoc}</loc>\n` +
         `    <lastmod>${lm}</lastmod>\n` +
         `    <changefreq>${changefreq || 'weekly'}</changefreq>\n` +
         `    <priority>${priority || '0.6'}</priority>\n` +
@@ -57,16 +69,14 @@ function main() {
     const urls = [];
     const stamp = todayStamp();
 
-    /** Публичные indexable-страницы: главная, каталог, legal pages */
+    /** Публичные indexable-страницы (без noindex legal pages). */
     const staticPages = [
         ['/', '1.0', 'daily'],
-        ['/catalog/anime.html', '0.95', 'daily'],
-        ['/privacy-policy.html', '0.3', 'monthly'],
-        ['/terms-of-service.html', '0.3', 'monthly']
+        ['/catalog/anime.html', '0.95', 'daily']
     ];
 
     staticPages.forEach(([p, pr, cf]) => {
-        urls.push(urlEntry(`${SITE}${p}`, pr, cf, stamp));
+        urls.push(urlEntry(absoluteLoc(p), pr, cf, stamp));
     });
 
     const kodik = readJson('data/kodik-anime-catalog.json');
@@ -82,7 +92,7 @@ function main() {
         const slug = createSlug(a.title, a.id);
         urls.push(
             urlEntry(
-                `${SITE}/anime/${slug}/`,
+                absoluteLoc(`/anime/${slug}/`),
                 '0.8',
                 'weekly',
                 catalogStamp

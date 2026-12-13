@@ -27,10 +27,10 @@
     </style>
     <script src="scripts/desktop-only-guard.js?v=20261022light1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Re — Minko</title>
+    <title>Re — Minko — программа для Windows: аниме, манга и совместный просмотр</title>
     <meta
         name="description"
-        content="Аниме, каталог манги на 10 000+ тайтлов и совместный просмотр с друзьями. Re — Minko для Windows уже можно скачать."
+        content="Бесплатная программа для Windows: аниме, манга (10 000+ тайтлов), совместный просмотр с друзьями, чаты и профили. На сайте — каталог аниме. Скачать можно прямо сейчас."
     />
     <meta name="application-name" content="Re-Minko" />
     <meta name="author" content="Re-Minko" />
@@ -46,24 +46,25 @@
     <link rel="alternate" hreflang="ru" href="https://re-minko-anime.com/" />
     <link rel="alternate" hreflang="x-default" href="https://re-minko-anime.com/" />
     <link rel="alternate" type="text/plain" href="https://re-minko-anime.com/llms.txt" title="LLMs.txt — описание сайта для ИИ" />
+    <link rel="alternate" type="text/plain" href="https://re-minko-anime.com/llms-full.txt" title="LLMs full — полный справочник для ИИ" />
     <link rel="sitemap" type="application/xml" href="https://re-minko-anime.com/sitemap.xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Re-Minko" />
     <meta property="og:locale" content="ru_RU" />
-    <meta property="og:title" content="Re — Minko" />
+    <meta property="og:title" content="Re — Minko — программа для Windows: аниме, манга и совместный просмотр" />
     <meta
         property="og:description"
-        content="Аниме, каталог манги на 10 000+ тайтлов и совместный просмотр с друзьями. Re — Minko для Windows уже можно скачать."
+        content="Бесплатная программа для Windows: аниме, манга, совместный просмотр с друзьями, чаты и профили. Скачать установщик можно на сайте."
     />
     <meta property="og:url" content="https://re-minko-anime.com/" />
     <meta property="og:image" content="https://re-minko-anime.com/Fons/fonG.jpg" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Re — Minko" />
+    <meta name="twitter:title" content="Re — Minko — программа для Windows: аниме, манга и совместный просмотр" />
     <meta
         name="twitter:description"
-        content="Аниме, каталог манги на 10 000+ тайтлов и совместный просмотр с друзьями. Re — Minko для Windows уже можно скачать."
+        content="Бесплатная программа для Windows: аниме, манга, совместный просмотр с друзьями, чаты и профили. Скачать установщик можно на сайте."
     />
     <meta name="twitter:image" content="https://re-minko-anime.com/Fons/fonG.jpg" />
 
@@ -72,25 +73,113 @@
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
-            "@type": "WebSite",
-            "name": "Re-Minko",
-            "alternateName": ["Реминко", "Re Minko"],
-            "url": "https://re-minko-anime.com/",
-            "description": "Аниме, каталог манги на 10 000+ тайтлов и совместный просмотр с друзьями. Re — Minko для Windows уже можно скачать.",
-            "inLanguage": "ru-RU",
-            "publisher": {
-                "@type": "Organization",
-                "name": "Re-Minko",
-                "url": "https://re-minko-anime.com/"
-            },
-            "potentialAction": {
-                "@type": "SearchAction",
-                "target": {
-                    "@type": "EntryPoint",
-                    "urlTemplate": "https://re-minko-anime.com/catalog/anime.html?search={search_term_string}"
+            "@graph": [
+                {
+                    "@type": "WebSite",
+                    "@id": "https://re-minko-anime.com/#website",
+                    "name": "Re — Minko",
+                    "alternateName": ["Re-Minko", "Реминко", "Re Minko"],
+                    "url": "https://re-minko-anime.com/",
+                    "description": "Бесплатная программа для Windows: аниме, манга, совместный просмотр с друзьями, чаты и профили. На сайте — каталог аниме.",
+                    "inLanguage": "ru-RU",
+                    "publisher": { "@id": "https://re-minko-anime.com/#organization" },
+                    "potentialAction": {
+                        "@type": "SearchAction",
+                        "target": {
+                            "@type": "EntryPoint",
+                            "urlTemplate": "https://re-minko-anime.com/catalog/anime.html?search={search_term_string}"
+                        },
+                        "query-input": "required name=search_term_string"
+                    }
                 },
-                "query-input": "required name=search_term_string"
-            }
+                {
+                    "@type": "Organization",
+                    "@id": "https://re-minko-anime.com/#organization",
+                    "name": "Re — Minko",
+                    "alternateName": ["Re-Minko", "Реминко"],
+                    "url": "https://re-minko-anime.com/",
+                    "logo": "https://re-minko-anime.com/Fons/vavo/android-chrome-512x512.png",
+                    "sameAs": [
+                        "https://telegram.me/re_minko",
+                        "https://discord.gg/mFmu7fq35c",
+                        "https://www.tiktok.com/@re.minko",
+                        "https://www.instagram.com/re.minko/",
+                        "https://x.com/re_minko",
+                        "https://www.facebook.com/share/1ayMx4Pi6F/"
+                    ]
+                },
+                {
+                    "@type": "SoftwareApplication",
+                    "@id": "https://re-minko-anime.com/#windows-app",
+                    "name": "Re — Minko",
+                    "applicationCategory": "MultimediaApplication",
+                    "operatingSystem": "Windows 10, Windows 11",
+                    "downloadUrl": "https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe",
+                    "installUrl": "https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe",
+                    "url": "https://re-minko-anime.com/",
+                    "inLanguage": "ru",
+                    "description": "Бесплатная программа для Windows: аниме, манга, совместный просмотр с друзьями, чаты и профили пользователей.",
+                    "offers": {
+                        "@type": "Offer",
+                        "price": "0",
+                        "priceCurrency": "USD"
+                    },
+                    "featureList": [
+                        "Просмотр аниме",
+                        "Чтение манги (каталог 10 000+ тайтлов)",
+                        "Совместный просмотр с друзьями (watch together)",
+                        "Чаты",
+                        "Пользовательские профили"
+                    ],
+                    "publisher": { "@id": "https://re-minko-anime.com/#organization" }
+                },
+                {
+                    "@type": "FAQPage",
+                    "@id": "https://re-minko-anime.com/#faq",
+                    "mainEntity": [
+                        {
+                            "@type": "Question",
+                            "name": "Что такое Re — Minko?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Re — Minko — бесплатная программа для Windows и сайт-каталог аниме. В приложении можно смотреть аниме, читать мангу, устраивать совместный просмотр с друзьями, общаться в чатах и пользоваться профилями."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "Как скачать Re — Minko на Windows?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Откройте https://re-minko-anime.com/ и нажмите «Скачать», либо скачайте установщик напрямую: https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe. Нужны Windows 10 или Windows 11 (64-bit)."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "Re — Minko бесплатный?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Да. Скачивание и использование программы для Windows бесплатны."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "В Re — Minko есть и аниме, и манга?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Да. В Windows-приложении есть и аниме, и манга — в каталоге манги более 10 000 тайтлов. На сайте — каталог аниме с плеером."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "Как работает совместный просмотр?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "В программе для Windows есть комнаты совместного просмотра (watch together): вы собираетесь с друзьями и смотрите синхронно. Рядом — чаты и профили."
+                            }
+                        }
+                    ]
+                }
+            ]
         }
     </script>
 
@@ -105,7 +194,7 @@
     <link rel="stylesheet" href="styles/home.css?v=20261022poster1">
     <link rel="stylesheet" href="styles/loading.css?v=20260725u">
     <link rel="stylesheet" href="styles/register-flow.css?v=20260726mobile1">
-    <link rel="stylesheet" href="styles/portfolio.css?v=20261212launch1">
+    <link rel="stylesheet" href="styles/portfolio.css?v=20261213seo1">
 </head>
 <body>
     <!-- Экран загрузки -->
@@ -140,7 +229,7 @@
             <section class="folio" aria-labelledby="folioTitle">
                 <header class="folio-mast">
                     <h1 id="folioTitle">Re — Minko</h1>
-                    <p class="folio-lead">Аниме, каталог манги на 10 000+ тайтлов и совместный просмотр с друзьями. Re — Minko для Windows уже можно скачать.</p>
+                    <p class="folio-lead">Бесплатная программа для Windows: аниме, манга, совместный просмотр с друзьями, чаты и профили. На сайте — каталог аниме. Скачать можно прямо сейчас.</p>
                 </header>
 
                 <div
@@ -224,6 +313,32 @@
                             <img src="Fons/Sociale/VK.webp" alt="" width="36" height="36" decoding="async">
                             <span>ВКонтакте</span>
                         </button>
+                    </div>
+                </section>
+
+                <section class="folio-faq" aria-labelledby="folioFaqTitle">
+                    <h2 id="folioFaqTitle">Частые вопросы</h2>
+                    <div class="folio-faq-list">
+                        <details class="folio-faq-item">
+                            <summary>Что такое Re — Minko?</summary>
+                            <p>Бесплатная программа для Windows и сайт-каталог аниме. В приложении — аниме, манга, совместный просмотр с друзьями, чаты и профили.</p>
+                        </details>
+                        <details class="folio-faq-item">
+                            <summary>Как скачать на Windows?</summary>
+                            <p>Нажмите «Скачать» выше или возьмите официальный установщик: <a href="https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe">Re-Minko-Installer.exe</a>. Нужны Windows 10 или 11 (64-bit).</p>
+                        </details>
+                        <details class="folio-faq-item">
+                            <summary>Это бесплатно?</summary>
+                            <p>Да. Скачивание и использование программы бесплатны.</p>
+                        </details>
+                        <details class="folio-faq-item">
+                            <summary>Есть и аниме, и манга?</summary>
+                            <p>Да. В Windows-приложении — и аниме, и манга (каталог манги 10 000+). На сайте — каталог аниме с плеером.</p>
+                        </details>
+                        <details class="folio-faq-item">
+                            <summary>Как работает совместный просмотр?</summary>
+                            <p>В программе есть комнаты watch together: собираетесь с друзьями и смотрите синхронно. Рядом — чаты и профили.</p>
+                        </details>
                     </div>
                 </section>
             </section>

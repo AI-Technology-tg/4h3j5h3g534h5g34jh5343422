@@ -550,6 +550,71 @@ body {
     object-fit: cover;
 }
 
+.folio-faq {
+    margin-top: 0.75rem;
+    padding: 1.05rem 1.1rem 1.1rem;
+    border-radius: 18px;
+    border: 1px solid var(--folio-line);
+    background: rgba(18, 16, 26, 0.72);
+}
+
+.folio-faq h2 {
+    margin: 0 0 0.55rem;
+    font-size: 1.15rem;
+    letter-spacing: -0.03em;
+}
+
+.folio-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.folio-faq-item {
+    border: 1px solid var(--folio-line);
+    border-radius: 14px;
+    background: #0c0a12;
+    padding: 0.15rem 0.85rem;
+}
+
+.folio-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 0.7rem 0;
+    font-weight: 650;
+    color: #f4efe6;
+    line-height: 1.35;
+}
+
+.folio-faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.folio-faq-item summary::after {
+    content: "+";
+    float: right;
+    color: #c9c1b6;
+    font-weight: 700;
+}
+
+.folio-faq-item[open] summary::after {
+    content: "–";
+}
+
+.folio-faq-item p {
+    margin: 0 0 0.85rem;
+    color: #c9c1b6;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+.folio-faq-item a {
+    color: #f4efe6;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .folio-library {
     max-width: 1080px;
     margin: 0 auto 1.25rem;
@@ -644,6 +709,19 @@ body {
 @media (max-width: 900px) {
     .pc-launch-banner {
         margin-bottom: 0.85rem;
+    }
+
+    .folio-faq {
+        padding: 0.95rem 0.9rem 1rem;
+    }
+
+    .folio-faq-item {
+        padding: 0.1rem 0.75rem;
+    }
+
+    .folio-faq-item summary {
+        padding: 0.75rem 0;
+        font-size: 0.98rem;
     }
 
     .pc-release--live {

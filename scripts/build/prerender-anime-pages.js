@@ -73,11 +73,13 @@ function generateAnimePage(anime, template) {
         description: metaDescription,
         ...(posterUrl && { image: posterUrl }),
         ...(anime.year && { datePublished: String(anime.year) }),
-        ...(anime.rating && { aggregateRating: {
+        // aggregateRating только при реальном ratingCount — иначе Google Rich Results ругается
+        ...((anime.rating && anime.ratingCount) ? { aggregateRating: {
             '@type': 'AggregateRating',
             ratingValue: anime.rating,
+            ratingCount: Number(anime.ratingCount),
             bestRating: 10
-        }}),
+        }} : {}),
         ...(anime.genres && anime.genres.length > 0 && { genre: anime.genres })
     };
 
