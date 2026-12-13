@@ -126,20 +126,26 @@ const APP_CONFIG = {
     },
 
     /**
-     * Alloha TV вЂ” iframe-РїР»РµРµСЂ. РќР° РїСЂРѕРґРµ: ALLOHA_API_TOKEN РІ Netlify + РїСЂРѕРєСЃРё alloha-proxy.
-     * Р›РѕРєР°Р»СЊРЅРѕ: alloha.apiToken РІ config.local.js.
+     * Второй плеер — Alloha. Токен и домен из кабинета («Основной»).
+     * Токен публичный: Alloha сама кладёт его в URL iframe.
+     * Переопределение: alloha.apiToken / alloha.playerOrigin в config.local.js.
      */
     alloha: {
+        apiOrigin: 'https://api.alloha.tv',
+        playerOrigin: (
+            window.APP_CONFIG?.alloha?.playerOrigin || 'https://romantic-as.stravers.live'
+        ).replace(/\/$/, ''),
         apiProxyUrl:
             typeof window.APP_CONFIG?.alloha?.apiProxyUrl === 'string' &&
             window.APP_CONFIG.alloha.apiProxyUrl.trim()
                 ? window.APP_CONFIG.alloha.apiProxyUrl.trim()
                 : '/.netlify/functions/alloha-proxy',
-        useAllohaProxy: window.APP_CONFIG?.alloha?.useAllohaProxy !== false,
+        useAllohaProxy: window.APP_CONFIG?.alloha?.useAllohaProxy === true,
         apiToken:
-            typeof window.APP_CONFIG?.alloha?.apiToken === 'string'
+            typeof window.APP_CONFIG?.alloha?.apiToken === 'string' &&
+            window.APP_CONFIG.alloha.apiToken.trim()
                 ? window.APP_CONFIG.alloha.apiToken.trim()
-                : ''
+                : '5a771606f77f3854920b81cafbb4df'
     },
 
     /** РљР°С‚Р°Р»РѕРі СЂСѓСЃСЃРєРѕР№ РјР°РЅРіРё ReManga (СЃР±РѕСЂРєР°: node scripts/build/remanga-build-catalog.js) */

@@ -2257,8 +2257,7 @@ function showAnimeWatchUnavailable(iso) {
 function getActivePlayerTab() {
     const active = document.querySelector('#animeInlinePlayerSection .anime-source-tab--active');
     const tab = active?.getAttribute('data-tab');
-    if (tab === 'alloha' || tab === 'watch') return 'kodik';
-    if (tab === 'trailer') return tab;
+    if (tab === 'trailer' || tab === 'alloha' || tab === 'watch') return tab;
     return tab || 'kodik';
 }
 
@@ -2269,7 +2268,6 @@ function applyActiveWatchProvider(anime, episode) {
 }
 
 window.switchAnimePlayerTab = function (name) {
-    if (name === 'alloha') name = 'kodik';
     const kodik = document.getElementById('animeTabPanelKodik');
     const alloha = document.getElementById('animeTabPanelAlloha');
     const trail = document.getElementById('animeTabPanelTrailer');
@@ -2448,7 +2446,8 @@ function generateInlineKodikSection(anime, opts = {}) {
     }
 
     // Kodik + Alloha + опционально «Трейлер»
-    const providerTabs = `            <button type="button" class="anime-source-tab anime-source-tab--active" data-tab="kodik" role="tab" aria-selected="true" tabindex="0">Kodik</button>`;
+    const providerTabs = `            <button type="button" class="anime-source-tab anime-source-tab--active" data-tab="kodik" role="tab" aria-selected="true" tabindex="0">Kodik</button>
+            <button type="button" class="anime-source-tab" data-tab="alloha" role="tab" aria-selected="false" tabindex="0">Alloha</button>`;
     const tabBar = hasTrailer
         ? `<div class="anime-player-source-tabs" role="tablist" aria-label="Источник видео">
             ${providerTabs}
@@ -2486,6 +2485,22 @@ function generateInlineKodikSection(anime, opts = {}) {
                         <p class="anime-kodik-placeholder__text" id="animeKodikPlaceholderText">Загрузка…</p>
                     </div>
                     <iframe id="animeKodikIframe" class="anime-kodik-iframe" title="Плеер Kodik"
+                        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                        referrerpolicy="origin"></iframe>
+                </div>
+                <p class="anime-player-adblock-note">
+                    Чтобы реже сталкиваться с рекламой во встроенном плеере, включите или установите блокировщик рекламы
+                    (расширение для браузера или отдельную программу).
+                </p>
+            </div>
+            <div id="animeTabPanelAlloha" class="anime-tab-panel anime-tab-panel--watch" data-panel="alloha" hidden>
+                <div id="allohaPlayerHint" class="anime-kodik-hint" hidden></div>
+                <div class="anime-kodik-frame-wrap" id="animeAllohaFrameWrap">
+                    <div id="animeAllohaPlaceholder" class="anime-kodik-placeholder" hidden>
+                        <p class="anime-kodik-placeholder__title">Плеер Alloha</p>
+                        <p class="anime-kodik-placeholder__text" id="animeAllohaPlaceholderText">Загрузка…</p>
+                    </div>
+                    <iframe id="animeAllohaIframe" class="anime-kodik-iframe" title="Плеер Alloha"
                         allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                         referrerpolicy="origin"></iframe>
                 </div>
