@@ -18,6 +18,7 @@ const ROOT_PUBLIC_FILES = [
     '_headers',
     '_redirects',
     'ads.txt',
+    'allohatv.txt',
     'assetlinks.json',
     '.well-known/assetlinks.json',
     'config.local.stub.js',

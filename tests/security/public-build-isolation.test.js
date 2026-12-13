@@ -78,7 +78,8 @@ describe('public-build isolation', () => {
             'data/manga-count.json',
             'llms.txt',
             'llms-full.txt',
-            'robots.txt'
+            'robots.txt',
+            'allohatv.txt'
         ]) {
             assert.ok(
                 fs.existsSync(path.join(OUTPUT, relative)),
