@@ -868,7 +868,9 @@ function displayResults(results, options) {
             }
         }
         
-        finalUniqueItems.forEach((anime) => container.appendChild(createAnimeCard(anime)));
+        finalUniqueItems.forEach((anime, idx) =>
+            container.appendChild(createAnimeCard(anime, null, { eagerPoster: idx < 6 }))
+        );
         scheduleCatalogShikimoriForPage(container, finalUniqueItems);
         scheduleCatalogCountdownForPage(container, finalUniqueItems);
 
@@ -1311,7 +1313,7 @@ reminkoBindCatalogFilterDelegation();
         if (labelEl) {
             labelEl.textContent = expanded
                 ? labelEl.getAttribute('data-expanded-label') || 'Скрыть'
-                : labelEl.getAttribute('data-collapsed-label') || 'Показать';
+                : labelEl.getAttribute('data-collapsed-label') || 'Фильтры';
         }
         try {
             sessionStorage.setItem(storageKey, expanded ? '1' : '0');

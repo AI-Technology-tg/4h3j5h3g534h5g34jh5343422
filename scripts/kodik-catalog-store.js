@@ -12,7 +12,7 @@
 
     function catalogUrl() {
         const cfg = global.APP_CONFIG && global.APP_CONFIG.kodik;
-        const rel = (cfg && cfg.catalogPath) || 'data/kodik-anime-catalog.json';
+        const rel = (cfg && cfg.catalogPath) || 'data/kodik-anime-catalog-lite.json';
         if (/^https?:\/\//i.test(rel)) return rel;
         const base =
             (global.APP_CONFIG && global.APP_CONFIG.siteOrigin) ||
@@ -63,11 +63,59 @@
         }
     }
 
+    function firstPageUrl() {
+        const base = catalogUrl();
+        if (/kodik-anime-catalog-lite\.json/i.test(base)) {
+            return base.replace(/kodik-anime-catalog-lite\.json/i, 'kodik-anime-catalog-firstpage.json');
+        }
+        if (/kodik-anime-catalog\.json/i.test(base)) {
+            return base.replace(/kodik-anime-catalog\.json/i, 'kodik-anime-catalog-firstpage.json');
+        }
+        return base.replace(/[^/]+$/, 'kodik-anime-catalog-firstpage.json');
+    }
+
+    function emitLoaded() {
+        try {
+            global.dispatchEvent(
+                new CustomEvent('reminko-kodik-catalog-loaded', { detail: { count: _items.length } })
+            );
+        } catch (_) {
+            /* ignore */
+        }
+    }
+
+    let _firstPagePromise = null;
+    let _firstPageReady = false;
+
+    /** Быстрый первый экран (~48 тайтлов), пока грузится полный lite JSON. */
+    function loadKodikCatalogFirstPage() {
+        if (_loaded || _firstPageReady) return Promise.resolve(_items);
+        if (_firstPagePromise) return _firstPagePromise;
+        _firstPagePromise = fetch(firstPageUrl(), { credentials: 'omit', cache: 'default' })
+            .then((res) => {
+                if (!res.ok) throw new Error('Kodik firstpage HTTP ' + res.status);
+                return res.json();
+            })
+            .then((data) => {
+                if (_loaded) return _items;
+                _meta = data && data.meta ? data.meta : _meta;
+                indexItems((data && data.items) || []);
+                _firstPageReady = true;
+                emitLoaded();
+                return _items;
+            })
+            .catch(() => _items)
+            .finally(() => {
+                _firstPagePromise = null;
+            });
+        return _firstPagePromise;
+    }
+
     function loadKodikCatalog(force) {
         if (_loaded && !force) return Promise.resolve(_items);
         if (_loading && !force) return _loading;
 
-        _loading = fetch(catalogUrl(), { credentials: 'omit', cache: 'no-store' })
+        _loading = fetch(catalogUrl(), { credentials: 'omit', cache: 'default' })
             .then((res) => {
                 if (!res.ok) throw new Error('Kodik catalog HTTP ' + res.status);
                 return res.json();
@@ -76,18 +124,13 @@
                 _meta = data && data.meta ? data.meta : null;
                 indexItems((data && data.items) || data || []);
                 _loaded = true;
-                try {
-                    global.dispatchEvent(
-                        new CustomEvent('reminko-kodik-catalog-loaded', { detail: { count: _items.length } })
-                    );
-                } catch (_) {
-                    /* ignore */
-                }
+                _firstPageReady = true;
+                emitLoaded();
                 return _items;
             })
             .catch((err) => {
                 console.warn('[KodikCatalog]', err);
-                indexItems([]);
+                if (!_firstPageReady) indexItems([]);
                 _loaded = true;
                 return _items;
             })
@@ -141,6 +184,7 @@
 
     global.KodikCatalogStore = {
         load: loadKodikCatalog,
+        loadFirstPage: loadKodikCatalogFirstPage,
         getAll: getKodikCatalogAnime,
         getById: getKodikAnimeById,
         isLoaded: isKodikCatalogLoaded,

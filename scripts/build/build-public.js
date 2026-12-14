@@ -7,7 +7,9 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const OUTPUT = path.join(ROOT, 'public-build');
 const PUBLIC_DATA_FILES = [
-    'kodik-anime-catalog.json',
+    // Lite catalog for runtime (no descriptions/_automation); full JSON stays in repo for prerender/build.
+    'kodik-anime-catalog-lite.json',
+    'kodik-anime-catalog-firstpage.json',
     'kodik-announced.json',
     'kodik-calendar.json',
     'kodik-home-strips.json',
@@ -207,6 +209,76 @@ function verifyIsolation(files) {
     }
 }
 
+/** Runtime catalog without descriptions/_automation (much smaller; preview posters). */
+function writeLiteCatalog() {
+    const fullPath = path.join(ROOT, 'data/kodik-anime-catalog.json');
+    const litePath = path.join(ROOT, 'data/kodik-anime-catalog-lite.json');
+    if (!fs.existsSync(fullPath)) {
+        throw new Error('Missing data/kodik-anime-catalog.json for lite catalog');
+    }
+    const data = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    const items = Array.isArray(data.items) ? data.items : Array.isArray(data) ? data : [];
+    const keep = new Set([
+        'id',
+        'title',
+        'titleAlt',
+        'posterUrl',
+        'year',
+        'status',
+        'type',
+        'rating',
+        'episodes',
+        'totalEpisodes',
+        'genres',
+        'mal_id',
+        'isAdult',
+        'studio',
+        'isKodikCatalog',
+        '_kodik'
+    ]);
+    const liteItems = items.map((anime) => {
+        const row = {};
+        for (const key of keep) {
+            if (anime[key] == null || anime[key] === '' || (Array.isArray(anime[key]) && !anime[key].length)) {
+                continue;
+            }
+            row[key] = anime[key];
+        }
+        if (row._kodik && typeof row._kodik === 'object') {
+            const k = row._kodik;
+            row._kodik = {};
+            for (const kk of ['link', 'isSerial', 'lastSeason', 'lastEpisode']) {
+                if (k[kk] != null) row._kodik[kk] = k[kk];
+            }
+        }
+        // Keep original posterUrl (preview/* 404s on many mal_id and poisons console/BP).
+        return row;
+    });
+    const out = {
+        meta: { ...(data.meta || {}), lite: true, generatedAt: new Date().toISOString() },
+        items: liteItems
+    };
+    fs.writeFileSync(litePath, JSON.stringify(out), 'utf8');
+    const mb = (fs.statSync(litePath).size / (1024 * 1024)).toFixed(2);
+    console.log(`[public-build] lite catalog ${mb} MB (${liteItems.length} items)`);
+
+    const ranked = liteItems.slice().sort((a, b) => {
+        const ra = Number(a.rating) || 0;
+        const rb = Number(b.rating) || 0;
+        if (rb !== ra) return rb - ra;
+        return (Number(b.year) || 0) - (Number(a.year) || 0);
+    });
+    const firstPath = path.join(ROOT, 'data/kodik-anime-catalog-firstpage.json');
+    const first = {
+        meta: { firstPage: true, count: (data.meta && data.meta.count) || liteItems.length },
+        items: ranked.slice(0, 48)
+    };
+    fs.writeFileSync(firstPath, JSON.stringify(first), 'utf8');
+    console.log(
+        `[public-build] firstpage catalog ${(fs.statSync(firstPath).size / 1024).toFixed(1)} KB`
+    );
+}
+
 function main() {
     fs.rmSync(OUTPUT, { recursive: true, force: true });
     fs.mkdirSync(OUTPUT, { recursive: true });
@@ -220,6 +292,7 @@ function main() {
             copyFile(entry.name);
         }
     }
+    writeLiteCatalog();
     PUBLIC_DATA_FILES.forEach((name) => copyFile(path.join('data', name)));
 
     // Копируем только актуальные /anime/<slug>/. Устаревшие каталоги в git

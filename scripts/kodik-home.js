@@ -1303,7 +1303,15 @@
         card.dataset.id = String(anime.id);
         if (anime.mal_id != null) card.dataset.malId = String(anime.mal_id);
 
-        const resolvedUrl = resolveKodikHomePosterUrl(anime);
+        const rawPoster = resolveKodikHomePosterUrl(anime);
+        const fullUrl =
+            typeof global.reminkoCardPosterUrl === 'function'
+                ? global.reminkoCardPosterUrl(rawPoster, anime) || rawPoster
+                : rawPoster;
+        const resolvedUrl =
+            typeof global.reminkoCardPosterThumbUrl === 'function'
+                ? global.reminkoCardPosterThumbUrl(fullUrl, anime, 220) || fullUrl
+                : fullUrl;
         // Не ставим src на все карточки сразу — иначе shikimori.io зависает пачкой
         const deferPoster = !!(opts && opts.deferPoster && resolvedUrl);
         const imgUrl = deferPoster ? '' : global.reminkoSafeImageUrl(resolvedUrl, '');
@@ -1325,7 +1333,7 @@
 
         card.innerHTML = `
         <div class="jikan-card-poster">
-            <img src="${global.reminkoEscapeHtml(imgUrl || placeholder)}" alt="" decoding="async" loading="${loadingAttr}" referrerpolicy="no-referrer" data-poster-fallback="1">
+            <img src="${global.reminkoEscapeHtml(imgUrl || placeholder)}" alt="" width="180" height="270" decoding="async" loading="${loadingAttr}" referrerpolicy="no-referrer" data-poster-fallback="1"${fallbackUrl && fallbackUrl !== resolvedUrl ? ` data-src-fallback="${global.reminkoEscapeHtml(global.reminkoSafeImageUrl(fallbackUrl, ''))}"` : ''}>
             <div class="jikan-card-poster-hover" aria-hidden="true">
                 <span class="jikan-card-go-btn">Перейти</span>
             </div>
@@ -1341,6 +1349,19 @@
             </div>
         </div>
     `;
+
+        const posterEl = card.querySelector('.jikan-card-poster img');
+        if (posterEl) {
+            posterEl.addEventListener('error', () => {
+                const fb = posterEl.getAttribute('data-src-fallback') || card.dataset.posterFallbackUrl || '';
+                if (fb && posterEl.getAttribute('src') !== fb) {
+                    posterEl.removeAttribute('data-src-fallback');
+                    posterEl.src = fb;
+                    return;
+                }
+                posterEl.style.visibility = 'hidden';
+            });
+        }
 
         const titleEl = card.querySelector('.jikan-card-title');
         if (titleEl) {

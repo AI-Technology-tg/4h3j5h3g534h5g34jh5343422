@@ -2338,3 +2338,68 @@
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 }
+
+
+/* —— Quality pass: mobile/tablet catalog chrome —— */
+@media (max-width: 900px) {
+    /* One search only: hide global header search on catalog */
+    body.page-catalog .top-search-wrapper {
+        display: none !important;
+    }
+
+    body.page-catalog .top-nav-container {
+        justify-content: flex-start;
+    }
+
+    .catalog-filter-bar--anime .anime-fb-title {
+        display: none !important;
+    }
+
+    .catalog-filter-bar--anime .anime-fb-top {
+        display: flex !important;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.55rem;
+        padding-bottom: 0.65rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .anime-fb-collapse-btn {
+        display: inline-flex !important;
+        flex: 0 0 auto;
+        order: 1;
+        margin-left: 0 !important;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.55rem 0.95rem;
+        border-radius: 12px;
+        white-space: nowrap;
+        position: relative;
+        z-index: 2;
+    }
+
+    .catalog-filter-bar--anime .anime-fb-search {
+        flex: 1 1 auto;
+        order: 2;
+        min-width: 0 !important;
+        width: auto !important;
+        grid-column: auto !important;
+        grid-row: auto !important;
+        position: relative;
+        z-index: 1;
+    }
+
+    .catalog-filter-bar--anime .anime-fb-search .filter-search-input {
+        width: 100%;
+        min-height: 44px;
+        font-size: 16px; /* iOS zoom guard */
+    }
+}
+
+/* Ultra-wide: keep catalog readable */
+@media (min-width: 1600px) {
+    .catalog-main {
+        max-width: 1480px;
+        margin-inline: auto;
+    }
+}

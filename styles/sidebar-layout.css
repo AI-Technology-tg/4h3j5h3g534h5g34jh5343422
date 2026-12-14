@@ -820,3 +820,37 @@ a.info-link-btn.sidebar-link--maint-locked {
     pointer-events: auto;
     filter: grayscale(0.25);
 }
+
+
+/* Bottom nav: short label avoids «Каталоганиме» crush */
+.sidebar-link-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+.sidebar-link-label__short {
+    display: none;
+}
+@media (max-width: 900px) {
+    .sidebar-link {
+        max-width: 110px !important;
+        min-width: 72px !important;
+        font-size: 0.68rem !important;
+    }
+    .sidebar-link-label__full {
+        display: none !important;
+    }
+    .sidebar-link-label__short {
+        display: inline !important;
+        white-space: nowrap;
+        font-size: 0.68rem;
+        line-height: 1.15;
+        letter-spacing: 0.01em;
+    }
+    .sidebar-link span.sidebar-link-label {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+    }
+}

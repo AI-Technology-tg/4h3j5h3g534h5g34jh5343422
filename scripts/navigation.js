@@ -50,7 +50,7 @@ class NavigationManager {
                 </button>
                 <div class="top-nav-container">
                     <a href="${this.basePath}index.html" class="top-logo">
-                        <img src="${this.basePath}Fons/fonG.jpg" alt="Re-Minko Logo" class="top-logo-img" width="32" height="32" decoding="async" fetchpriority="high">
+                        <img src="${this.basePath}Fons/vavo/favicon-32x32.png" alt="Re-Minko Logo" class="top-logo-img" width="32" height="32" decoding="async" fetchpriority="high">
                         <span class="top-logo-text">Re — Minko</span>
                     </a>
                     <div class="top-search-wrapper">
@@ -98,19 +98,19 @@ class NavigationManager {
         return `
             <aside class="sidebar">
                 <nav class="sidebar-nav">
-                    <a href="${this.basePath}index.html" class="sidebar-link ${activeClass('home')}" data-page="home">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <a href="${this.basePath}index.html" class="sidebar-link ${activeClass('home')}" data-page="home" aria-label="Платформа">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                             <polyline points="9 22 9 12 15 12 15 22"></polyline>
                         </svg>
                         <span>Платформа</span>
                     </a>
-                    <a href="${this.basePath}catalog/anime.html" class="sidebar-link ${activeClass('catalog')} ${activeClass('anime-view')}" data-page="catalog">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <a href="${this.basePath}catalog/anime.html" class="sidebar-link ${activeClass('catalog')} ${activeClass('anime-view')}" data-page="catalog" aria-label="Каталог аниме">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                             <line x1="9" y1="3" x2="9" y2="21"></line>
                         </svg>
-                        <span>Каталог аниме</span>
+                        <span class="sidebar-link-label" aria-hidden="true"><span class="sidebar-link-label__full">Каталог аниме</span><span class="sidebar-link-label__short">Каталог</span></span>
                     </a>
                     <div class="sidebar-divider"></div>
                     <div class="sidebar-analytics-footer" aria-hidden="true">

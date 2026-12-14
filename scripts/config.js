@@ -81,7 +81,7 @@ const APP_CONFIG = {
             typeof window.APP_CONFIG?.kodik?.catalogPath === 'string' &&
             window.APP_CONFIG.kodik.catalogPath.trim()
                 ? window.APP_CONFIG.kodik.catalogPath.trim()
-                : 'data/kodik-anime-catalog.json',
+                : 'data/kodik-anime-catalog-lite.json',
         /** Папка с сырыми дампами Kodik (обновление раз в час с kodik-api.com) */
         dumpDir: window.APP_CONFIG?.kodik?.dumpDir || 'kodik base',
         apiToken:

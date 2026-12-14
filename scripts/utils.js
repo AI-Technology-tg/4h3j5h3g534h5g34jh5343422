@@ -96,6 +96,40 @@ function reminkoSafeCssUrl(url, fallback) {
 }
 window.reminkoSafeCssUrl = reminkoSafeCssUrl;
 
+/**
+ * Исходный URL постера (без ресайза).
+ */
+function reminkoCardPosterUrl(url, anime) {
+    const raw = url != null ? String(url).trim() : '';
+    const fromAnime = anime && anime.posterUrl != null ? String(anime.posterUrl).trim() : '';
+    return raw || fromAnime || '';
+}
+/**
+ * Компактный WebP через wsrv.nl (~15–25KB вместо 300KB+ JPEG) для карточек сетки.
+ */
+function reminkoCardPosterThumbUrl(url, anime, width) {
+    const src = reminkoCardPosterUrl(url, anime);
+    if (!src || !/^https:\/\//i.test(src)) return src;
+    const w = Math.max(120, Math.min(480, parseInt(width, 10) || 240));
+    try {
+        return (
+            'https://wsrv.nl/?url=' +
+            encodeURIComponent(src) +
+            '&w=' +
+            w +
+            '&fit=cover&output=webp&q=70'
+        );
+    } catch (_) {
+        return src;
+    }
+}
+function reminkoCardPosterPreviewUrl(anime) {
+    return reminkoCardPosterThumbUrl(null, anime, 240);
+}
+window.reminkoCardPosterUrl = reminkoCardPosterUrl;
+window.reminkoCardPosterThumbUrl = reminkoCardPosterThumbUrl;
+window.reminkoCardPosterPreviewUrl = reminkoCardPosterPreviewUrl;
+
 /** Узкий экран или мобильная вёрстка (≤900px). */
 function reminkoIsMobileLayout() {
     try {
@@ -471,7 +505,8 @@ function generateGradient(id) {
 }
 
 // Создание карточки аниме
-function createAnimeCard(anime, clickHandler) {
+function createAnimeCard(anime, clickHandler, options) {
+    const opts = options && typeof options === 'object' ? options : {};
     const card = document.createElement('div');
     card.className = 'anime-card';
     card.dataset.id = anime.id;
@@ -491,8 +526,20 @@ function createAnimeCard(anime, clickHandler) {
     }
     
     const gradient = generateGradient(anime.id);
-    const posterUrl = stats.posterUrl || anime.posterUrl || null;
-    const posterSafe = posterUrl ? reminkoSafeCssUrl(posterUrl) : '';
+    const posterFallback =
+        (typeof reminkoCardPosterUrl === 'function'
+            ? reminkoCardPosterUrl(stats.posterUrl || anime.posterUrl || null, anime)
+            : null) ||
+        stats.posterUrl ||
+        anime.posterUrl ||
+        null;
+    const posterThumb =
+        typeof reminkoCardPosterThumbUrl === 'function'
+            ? reminkoCardPosterThumbUrl(posterFallback, anime, 240)
+            : posterFallback;
+    const posterPrimary = posterThumb || posterFallback;
+    const posterImg = posterPrimary ? reminkoSafeImageUrl(posterPrimary, '') : '';
+    const posterFb = posterFallback && posterFallback !== posterPrimary ? reminkoSafeImageUrl(posterFallback, '') : '';
     const effectiveStatus =
         typeof reminkoEffectiveAnimeStatus === 'function'
             ? reminkoEffectiveAnimeStatus(anime)
@@ -502,11 +549,7 @@ function createAnimeCard(anime, clickHandler) {
         : [];
     const genresText = genreList.slice(0, 3).join(', ');
 
-    // Постер: только url() — иначе градиент сверху перекрывал картинку
-    const posterStyle = posterSafe
-        ? `background-image:url('${posterSafe}');background-size:cover;background-position:center;`
-        : `background:${gradient};`;
-    
+    const eager = !!(opts && opts.eagerPoster);
     const seoHref = anime.isAnime4k
         ? reminkoContentViewUrl('anime4k', anime.id, anime)
         : (typeof getAnimeCleanUrl === 'function' ? getAnimeCleanUrl(anime) : reminkoContentViewUrl('anime', anime.id, anime));
@@ -516,9 +559,14 @@ function createAnimeCard(anime, clickHandler) {
             ? reminkoAnimeNeedsEpisodeCountdown(anime)
             : effectiveStatus === 'Онгоинг' && anime.type !== 'Фильм';
 
+    const posterInner = posterImg
+        ? `<img class="anime-poster-img" src="${reminkoEscapeHtml(posterImg)}" alt="" width="200" height="300" decoding="async" loading="${eager ? 'eager' : 'lazy'}" ${eager ? 'fetchpriority="high"' : ''} referrerpolicy="no-referrer"${posterFb && posterFb !== posterImg ? ` data-fallback="${reminkoEscapeHtml(posterFb)}"` : ''}>`
+        : '';
+
     card.innerHTML = `
         <a class="anime-card-seo-link" href="${reminkoEscapeHtml(seoHref)}" tabindex="-1" aria-hidden="true">${reminkoEscapeHtml(stats.title)}</a>
-        <div class="anime-poster" style="${reminkoEscapeHtml(posterStyle)}">
+        <div class="anime-poster" style="background:${gradient}">
+            ${posterInner}
             <div class="anime-poster-hover" aria-hidden="true">
                 <span class="anime-poster-go-btn">Перейти</span>
             </div>
@@ -527,7 +575,7 @@ function createAnimeCard(anime, clickHandler) {
             ${needsCountdown ? '<div class="anime-poster-countdown" data-countdown-slot aria-live="polite" hidden></div>' : ''}
         </div>
         <div class="anime-info">
-            <h3 class="anime-title">${reminkoEscapeHtml(stats.title)}</h3>
+            <div class="anime-title">${reminkoEscapeHtml(stats.title)}</div>
             <div class="anime-meta">
                 <div class="anime-rating">
                     ⭐ ${reminkoEscapeHtml(stats.rating || anime.rating || 0)}
@@ -592,9 +640,26 @@ function createAnimeCard(anime, clickHandler) {
         });
     }
 
+    const posterImgEl = card.querySelector('.anime-poster-img');
+    if (posterImgEl) {
+        posterImgEl.addEventListener(
+            'error',
+            () => {
+                const fb = posterImgEl.getAttribute('data-fallback');
+                if (fb && posterImgEl.src !== fb) {
+                    posterImgEl.removeAttribute('data-fallback');
+                    posterImgEl.src = fb;
+                    return;
+                }
+                posterImgEl.remove();
+            },
+            { once: false }
+        );
+    }
+
     const malForPoster = anime.mal_id != null ? parseInt(anime.mal_id, 10) : NaN;
     const posterWeak =
-        typeof isWeakPosterSource === 'function' ? isWeakPosterSource(posterUrl) : !posterUrl;
+        typeof isWeakPosterSource === 'function' ? isWeakPosterSource(posterFallback) : !posterFallback;
     // Виртуальные анонсы (Shikimori/Jikan) тоже тянем по mal_id — иначе в каталоге градиент + «Перейти»
     const canFetchPosterByMal =
         Number.isFinite(malForPoster) &&
@@ -602,16 +667,16 @@ function createAnimeCard(anime, clickHandler) {
         typeof fetchPosterUrlForMal === 'function';
 
     // Сеть только для пустых/слабых постеров — иначе лавина API и лаги
-    if ((!posterUrl || posterWeak) && canFetchPosterByMal) {
+    if ((!posterFallback || posterWeak) && canFetchPosterByMal) {
         card.dataset.posterDisplayTitle = stats.title;
         card.dataset.posterMalId = String(malForPoster);
         loadAnimePosterLazy(card, stats.titleAlt ? [stats.titleAlt, stats.title] : stats.title, gradient);
-    } else if (!posterUrl && typeof getAnimePoster === 'function' && stats.title) {
+    } else if (!posterFallback && typeof getAnimePoster === 'function' && stats.title) {
         const searchTitles = stats.titleAlt ? [stats.titleAlt, stats.title] : stats.title;
         card.dataset.posterDisplayTitle = stats.title;
         loadAnimePosterLazy(card, searchTitles, gradient);
     }
-    
+
     return card;
 }
 
