@@ -2796,8 +2796,8 @@ async function applyAllohaIframeSrc(anime, episode) {
             if (typeof reminkoDevOnlySetElement === 'function') {
                 reminkoDevOnlySetElement(
                     hintEl,
-                    'Плеер Alloha недоступен: задайте <code>ALLOHA_API_TOKEN</code> в Netlify ' +
-                        '(или <code>alloha.apiToken</code> в config.local.js для локальной разработки).',
+                    'Плеер Alloha недоступен: задайте <code>alloha.apiToken</code> ' +
+                        '(в config.local.js или встроенном config.js). Токен публичный, запросы идут с клиента.',
                     'Скрыто от пользователей'
                 );
             } else {

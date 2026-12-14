@@ -173,12 +173,15 @@ function verifyIsolation(files) {
         'email-templates/',
         'local/',
         'minko-netlify-proxy/',
+        'mobile/',
         'netlify/',
         'node_modules/',
+        'sound/',
         'sql/',
         'supabase/',
         'tests/'
     ];
+    const forbiddenExact = new Set(['ads.txt', 'assetlinks.json', '.well-known/assetlinks.json']);
     const forbiddenExtensions = new Set([
         '.bat',
         '.lock',
@@ -194,6 +197,7 @@ function verifyIsolation(files) {
         .filter(
             (relative) =>
                 forbiddenPrefixes.some((prefix) => relative.startsWith(prefix)) ||
+                forbiddenExact.has(relative) ||
                 forbiddenExtensions.has(path.extname(relative).toLowerCase()) ||
                 relative === 'package.json'
         );
@@ -232,6 +236,7 @@ function main() {
     });
     copyTree('catalog', (source) => path.extname(source).toLowerCase() === '.html');
     copyTree('styles', (source) => path.extname(source).toLowerCase() === '.css');
+    // sound/, mobile/, email-templates/, supabase/, sql/, ads.txt — не в публичную сборку
     copyTree('Fons', (source) => MEDIA_EXTENSIONS.has(path.extname(source).toLowerCase()));
     copyTree('scripts', (source, relative) => {
         const normalized = relative.split(path.sep).join('/');

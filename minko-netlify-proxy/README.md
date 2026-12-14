@@ -16,7 +16,6 @@
 |------------|-----------|
 | **MINKO_FREE_API_KEY** | «Сонная Minko», бесплатный поток (как в локальном `.env`) |
 | **KODIK_API_TOKEN** | Прокси Kodik (`/.netlify/functions/kodik-proxy`) — поиск плеера |
-| **ALLOHA_API_TOKEN** | Прокси Alloha TV (`/.netlify/functions/alloha-proxy`) — второй плеер на странице аниме |
 | **OPENAI_API_KEY** | Ответ модели (факты — только из поиска, не «из памяти») |
 | **SEARCHX_API_KEY** | **Основной бесплатный** поиск: [searchx.dev](https://searchx.dev) — до ~**3000/день** |
 | **TAVILY_API_KEY** | Запасной: включается **только когда у SearchX кончился лимит** (429/402/403) |
@@ -26,6 +25,20 @@
 | **MINKO_OPENAI_WEB_SEARCH** | `1` — запасной OpenAI `web_search` |
 | **MINKO_WEB_SEARCH** | `1` — веб-поиск по аниме |
 | **MINKO_OPENAI_MODEL** | Модель (по умолчанию `gpt-5.6`) |
+| **XAI_API_KEY** | Grok, если Free API вернул мусор или ошибку |
+| **SUPABASE_URL** | URL проекта Supabase (для «выключателя» чата и логов) |
+| **SUPABASE_ANON_KEY** | anon key — функция читает `minko_ai_public_state` |
+| **SUPABASE_SERVICE_ROLE_KEY** | **только на Netlify**, не в фронт — вставка строк в `minko_ai_server_logs` при ошибках |
+
+Отдельного **ALLOHA_API_TOKEN** / функции `alloha-proxy` нет: Alloha на основном сайте использует **клиентский** `alloha.apiToken`.
+
+Достаточно **хотя бы одного** из трёх ключей LLM; для полного поведения как локально — все три. Без Supabase функция чата работает как раньше, но удалённое отключение чата и серверные логи недоступны — выполните `supabase/minko_ai_server.sql` и задайте три переменные Supabase.
+
+### Фактические Netlify-функции в этой папке
+
+В репозитории **нет** `alloha-proxy` и `remanga-proxy`. Alloha ходит к API с клиентским токеном.
+
+Актуальные функции (среди прочих): `kodik-proxy`, `shikimori-proxy`, `minko-chat`, `minko-avatar-grok`, `desktop-release`, `desktop-watch`, `desktop-minko`, `pc-installer-download-track`, `site-visit-ingest`, security-*, `mobile-apk` (legacy; корневой `netlify.toml` больше не публикует Android-маршруты).
 
 ### Логика чата (обязательная обвязка)
 
@@ -35,12 +48,6 @@
 ```
 
 Без **TAVILY_API_KEY** (или SerpAPI) остаётся scrape/OpenAI web_search — хуже и нестабильнее. Для «как ChatGPT» добавьте Tavily в Netlify → Environment variables.
-| **XAI_API_KEY** | Grok, если Free API вернул мусор или ошибку |
-| **SUPABASE_URL** | URL проекта Supabase (для «выключателя» чата и логов) |
-| **SUPABASE_ANON_KEY** | anon key — функция читает `minko_ai_public_state` |
-| **SUPABASE_SERVICE_ROLE_KEY** | **только на Netlify**, не в фронт — вставка строк в `minko_ai_server_logs` при ошибках |
-
-Достаточно **хотя бы одного** из трёх ключей LLM; для полного поведения как локально — все три. Без Supabase функция чата работает как раньше, но **панель создателя не сможет удалённо отключать чат и собирать логи** — выполните `supabase/minko_ai_server.sql` и задайте три переменные Supabase.
 
 ## Связка с сайтом Re-Minko
 

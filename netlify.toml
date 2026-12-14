@@ -1,5 +1,5 @@
-# РћРґРёРЅ РґРµРїР»РѕР№: allowlist-СЃР±РѕСЂРєР° С„СЂРѕРЅС‚Р° + С„СѓРЅРєС†РёРё РЅР° С‚РѕРј Р¶Рµ РґРѕРјРµРЅРµ.
-# РџРµСЂРµРјРµРЅРЅС‹Рµ РѕРєСЂСѓР¶РµРЅРёСЏ вЂ” РєР°Рє РІ minko-netlify-proxy/README.md (MINKO_*, OPENAI_*, XAI_*, SUPABASE_*).
+# Один деплой: allowlist-сборка фронта + функции на том же домене.
+# Переменные окружения — как в minko-netlify-proxy/README.md (MINKO_*, OPENAI_*, XAI_*, SUPABASE_*, KODIK_*).
 
 [build]
   command = "npm run build:public"
@@ -17,7 +17,7 @@
   function = "ip-block"
   path = "/*"
 
-# web_search (Responses API) РґРѕР»СЊС€Рµ РѕР±С‹С‡РЅРѕРіРѕ chat вЂ” РЅСѓР¶РµРЅ Р·Р°РїР°СЃ РЅР° Pro/Team
+# web_search (Responses API) дольше обычного chat — нужен запас на Pro/Team
 [functions."minko-chat"]
   timeout = 26
 
@@ -66,44 +66,120 @@
   to = "/index.html?gref=:code"
   status = 302
 
+# Удалённые / устаревшие страницы → главная (чтобы краулеры прошли 301)
+[[redirects]]
+  from = "/admin"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/admin.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/reset-password"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/reset-password.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/account-deletion"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/account-deletion.html"
+  to = "/"
+  status = 301
+
 [[redirects]]
   from = "/friends.html"
-  to = "/index.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/messages"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/messages.html"
-  to = "/index.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/watch-together"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/watch-together.html"
-  to = "/index.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/minko-ai"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/minko-ai.html"
-  to = "/index.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/minko-edit"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/minko-edit.html"
-  to = "/index.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/favorites"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/favorites.html"
-  to = "/catalog/anime.html"
+  to = "/"
   status = 301
 
 [[redirects]]
-  from = "/history.html"
-  to = "/index.html"
+  from = "/favorites-manga"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/favorites-manga.html"
-  to = "/catalog/anime.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/history"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/history.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/profile"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/profile.html"
+  to = "/"
   status = 301
 
 [[redirects]]
@@ -133,27 +209,22 @@
 
 [[redirects]]
   from = "/info.html"
-  to = "/index.html"
-  status = 301
-
-[[redirects]]
-  from = "/profile.html"
-  to = "/index.html"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/payment-success.html"
-  to = "/index.html"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/cancel-success.html"
-  to = "/index.html"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/Mini Game Minko/*"
-  to = "/index.html"
+  to = "/"
   status = 301
 
 # HTML — всегда проверять обновления на сервере (без залипания старых страниц в кэше)
@@ -207,7 +278,7 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# JS/CSS вЂ” РєРѕСЂРѕС‚РєРёР№ РєСЌС€, Р±СЂР°СѓР·РµСЂ РїРµСЂРµРїСЂРѕРІРµСЂСЏРµС‚ РїРѕСЃР»Рµ РґРµРїР»РѕСЏ
+# JS/CSS — короткий кэш, браузер перепроверяет после деплоя
 [[headers]]
   for = "/scripts/*"
   [headers.values]

@@ -116,8 +116,10 @@ const APP_CONFIG = {
 
     /**
      * Второй плеер — Alloha. Токен и домен из кабинета («Основной»).
-     * Токен публичный: Alloha сама кладёт его в URL iframe.
-     * Переопределение: alloha.apiToken / alloha.playerOrigin в config.local.js.
+     * Токен публичный: Alloha сама кладёт его в URL iframe / API-запросы с клиента.
+     * Отдельной Netlify-функции alloha-proxy в репозитории нет — по умолчанию
+     * браузер ходит напрямую на api.alloha.tv с apiToken (useAllohaProxy=false).
+     * Переопределение: alloha.apiToken / alloha.playerOrigin / alloha.apiProxyUrl в config.local.js.
      */
     alloha: {
         apiOrigin: 'https://api.alloha.tv',
@@ -128,7 +130,7 @@ const APP_CONFIG = {
             typeof window.APP_CONFIG?.alloha?.apiProxyUrl === 'string' &&
             window.APP_CONFIG.alloha.apiProxyUrl.trim()
                 ? window.APP_CONFIG.alloha.apiProxyUrl.trim()
-                : '/.netlify/functions/alloha-proxy',
+                : '',
         useAllohaProxy: window.APP_CONFIG?.alloha?.useAllohaProxy === true,
         apiToken:
             typeof window.APP_CONFIG?.alloha?.apiToken === 'string' &&
