@@ -2342,14 +2342,69 @@
 
 /* —— Quality pass: mobile/tablet catalog chrome —— */
 @media (max-width: 900px) {
-    /* One search only: hide global header search on catalog */
-    body.page-catalog .top-search-wrapper {
+    /* Убираем 3-колоночную сетку с дырой под поиск (после снятия auth actions пустые). */
+    body.page-catalog .top-nav-container {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0.55rem !important;
+        grid-template-columns: none !important;
+    }
+
+    body.page-catalog .top-logo {
+        flex: 0 0 auto !important;
+        max-width: none !important;
+        grid-column: auto !important;
+        grid-row: auto !important;
+    }
+
+    body.page-catalog .top-nav-actions:empty,
+    body.page-catalog .top-nav-actions:not(:has(*)) {
         display: none !important;
     }
 
-    body.page-catalog .top-nav-container {
-        justify-content: flex-start;
+    body.page-catalog .top-nav-actions:not(:empty) {
+        margin-left: auto !important;
+        max-width: none !important;
+        overflow: visible !important;
+        grid-column: auto !important;
+        grid-row: auto !important;
     }
+}
+
+/* Телефон: один поиск — в фильтр-баре; шапочный скрыт, без пустой колонки. */
+@media (max-width: 599px) {
+    body.page-catalog .top-search-wrapper {
+        display: none !important;
+    }
+}
+
+/* Планшет 600–900: шапочный поиск снова на месте (баланс), не «дырка». */
+@media (min-width: 600px) and (max-width: 900px) {
+    body.page-catalog .top-search-wrapper {
+        display: block !important;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: min(440px, 58vw) !important;
+        min-width: 0 !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        grid-column: auto !important;
+        grid-row: auto !important;
+        justify-self: stretch !important;
+    }
+
+    body.page-catalog .top-search-input-wrapper {
+        width: 100% !important;
+    }
+
+    body.page-catalog .top-search-input {
+        height: 36px !important;
+        min-height: 36px !important;
+        font-size: 14px !important;
+    }
+}
 
     .catalog-filter-bar--anime .anime-fb-title {
         display: none !important;

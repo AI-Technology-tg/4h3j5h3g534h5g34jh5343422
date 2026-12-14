@@ -2912,8 +2912,20 @@ async function applyAllohaIframeSrc(anime, episode) {
         }
         if (ph) ph.hidden = true;
         if (iframe) {
-            iframe.src = url;
-            iframe.setAttribute('referrerpolicy', 'origin');
+            // Как у Kodik: два rAF после показа панели — иначе часть браузеров
+            // оставляет чёрный iframe до F5 (особенно после hidden→visible).
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (!currentPlayerAnime || !_watchHistorySameAnime(currentPlayerAnime.id, anime.id)) {
+                        return;
+                    }
+                    if (!_watchHistorySameEpisode(currentEpisode, ep)) return;
+                    const ifr = document.getElementById('animeAllohaIframe');
+                    if (!ifr) return;
+                    ifr.src = url;
+                    ifr.setAttribute('referrerpolicy', 'origin');
+                });
+            });
         }
         if (anime && animeEligibleForWatchHistory(anime)) {
             scheduleWatchHistoryAfterMinute(anime.id, ep);
@@ -3016,12 +3028,17 @@ function initCatalogAnimeInlineKodik(anime) {
 /** config.js + kodik-api.js грузятся с страницей; KodikCatalogResolve — в том же порядке, краткое ожидание на случай гонок */
 function tryApplyKodikWhenReady(anime, ep, attempt) {
     const n = attempt | 0;
-    if (window.KodikApi && typeof KodikApi.hasToken === 'function' && KodikApi.hasToken() &&
-        window.KodikCatalogResolve && typeof KodikCatalogResolve.resolveEmbedBase === 'function') {
+    const resolveReady =
+        window.KodikCatalogResolve && typeof KodikCatalogResolve.resolveEmbedBase === 'function';
+    // Ссылка из каталога/prerender достаточна — не ждём apiToken (иначе до 5с чёрный плеер).
+    const hasCatalogLink = !!(anime && anime._kodik && (anime._kodik.link || anime._kodik.player_link));
+    const tokenReady =
+        window.KodikApi && typeof KodikApi.hasToken === 'function' && KodikApi.hasToken();
+    if (resolveReady && (hasCatalogLink || tokenReady)) {
         void applyActiveWatchProvider(anime, ep);
         return;
     }
-    if (n < 100) {
+    if (n < 40) {
         setTimeout(() => tryApplyKodikWhenReady(anime, ep, n + 1), 50);
     } else {
         void applyActiveWatchProvider(anime, ep);
