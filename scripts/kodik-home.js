@@ -1604,19 +1604,16 @@
         const kodikList = pickAnnounced(_catalog, m);
         renderSectionGrid('kodikAnnouncedGrid', kodikList, seeAllOpts);
 
-        // Shikimori + Jikan — доп. анонсы (в kodik-announced.json их мало)
-        try {
-            const extra = await fetchExtraAnnouncedCards(m);
-            if (!extra.length) return;
-            const merged = mergeAnnouncedLists(kodikList, extra);
-            if (merged.length > kodikList.length) {
-                renderSectionGrid('kodikAnnouncedGrid', merged, seeAllOpts);
-            } else if (kodikList.length === 0 && merged.length) {
-                renderSectionGrid('kodikAnnouncedGrid', merged, seeAllOpts);
-            }
-        } catch (e) {
-            console.warn('[kodik-home] merge announced:', e);
-        }
+        // Shikimori extras — только в фоне с таймаутом (не блокирует airing/popular)
+        void withTimeout(fetchExtraAnnouncedCards(m), 2500, 'extra-announced')
+            .then((extra) => {
+                if (!Array.isArray(extra) || !extra.length) return;
+                const merged = mergeAnnouncedLists(kodikList, extra);
+                if (merged.length > kodikList.length || (kodikList.length === 0 && merged.length)) {
+                    renderSectionGrid('kodikAnnouncedGrid', merged, seeAllOpts);
+                }
+            })
+            .catch((e) => console.warn('[kodik-home] merge announced:', e));
     }
 
     function reminkoYieldFrame() {
@@ -1726,12 +1723,6 @@
                 ]);
                 bumpHeroStats();
                 await reminkoYieldFrame();
-                try {
-                    await renderAnnouncedSection('serial');
-                } catch (e) {
-                    console.warn('[kodik-home] announced render:', e);
-                }
-                await reminkoYieldFrame();
 
                 // Fallback: strips нет — только firstpage (+ meta.count), НЕ полный lite/18MB
                 if (!_homeStrips) {
@@ -1751,6 +1742,7 @@
                     _catalog = filterAdult(raw);
                 }
 
+                // Сначала ленты из strips (airing/popular) — не ждать Shikimori-анонсов
                 for (const cfg of KODIK_SECTIONS) {
                     try {
                         renderSection(cfg, 'serial');
@@ -1763,6 +1755,11 @@
                         }
                     }
                     await reminkoYieldFrame();
+                }
+                try {
+                    await renderAnnouncedSection('serial');
+                } catch (e) {
+                    console.warn('[kodik-home] announced render:', e);
                 }
                 _inited = true;
 
