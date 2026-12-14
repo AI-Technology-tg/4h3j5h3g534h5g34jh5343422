@@ -84,7 +84,7 @@
         try {
             const res = await fetch(catalogUrl('data/kodik-home-strips.json'), {
                 credentials: 'omit',
-                cache: 'no-store',
+                cache: 'default',
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
@@ -116,6 +116,44 @@
             console.warn('[kodik-home] home-strips:', e);
             _homeStrips = null;
             _homeStripsMeta = null;
+            return false;
+        }
+    }
+
+    /**
+     * Счётчик «Аниме на сайте» — только лёгкий meta (strips / firstpage).
+     * Никогда не ждём полный lite/18MB JSON.
+     */
+    async function ensureHeroCountFromMeta() {
+        const applyMeta = (meta) => {
+            if (!meta || typeof meta !== 'object') return false;
+            if (_homeStripsMeta == null) _homeStripsMeta = meta;
+            else _homeStripsMeta = { ...meta, ..._homeStripsMeta };
+            if (typeof global.KodikCatalogStore?.setLightMeta === 'function') {
+                global.KodikCatalogStore.setLightMeta(_homeStripsMeta);
+            }
+            return Number.isFinite(Number(_homeStripsMeta.catalogCount || _homeStripsMeta.count));
+        };
+        if (_homeStripsMeta && applyMeta(_homeStripsMeta)) return true;
+        try {
+            const res = await Promise.race([
+                fetch(catalogUrl('data/kodik-anime-catalog-firstpage.json'), {
+                    credentials: 'omit',
+                    cache: 'default',
+                }),
+                new Promise((_, rej) => setTimeout(() => rej(new Error('firstpage meta timeout')), 2500)),
+            ]);
+            if (!res || !res.ok) return false;
+            const data = await res.json();
+            const meta = (data && data.meta) || null;
+            if (!meta) return false;
+            // firstpage.meta.count → catalogCount для героя
+            return applyMeta({
+                ...meta,
+                catalogCount: meta.catalogCount != null ? meta.catalogCount : meta.count,
+            });
+        } catch (e) {
+            console.warn('[kodik-home] hero count meta:', e);
             return false;
         }
     }
@@ -1312,6 +1350,9 @@
             typeof global.reminkoCardPosterThumbUrl === 'function'
                 ? global.reminkoCardPosterThumbUrl(fullUrl, anime, 220) || fullUrl
                 : fullUrl;
+        // Полный URL как fallback, если thumb (wsrv) не открылся
+        const fallbackUrl =
+            fullUrl && resolvedUrl && fullUrl !== resolvedUrl ? fullUrl : '';
         // Не ставим src на все карточки сразу — иначе shikimori.io зависает пачкой
         const deferPoster = !!(opts && opts.deferPoster && resolvedUrl);
         const imgUrl = deferPoster ? '' : global.reminkoSafeImageUrl(resolvedUrl, '');
@@ -1330,10 +1371,14 @@
         const loadingAttr = imgUrl ? 'eager' : 'lazy';
         const placeholder =
             'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        const fallbackAttr =
+            fallbackUrl && fallbackUrl !== resolvedUrl
+                ? ` data-src-fallback="${global.reminkoEscapeHtml(global.reminkoSafeImageUrl(fallbackUrl, ''))}"`
+                : '';
 
         card.innerHTML = `
         <div class="jikan-card-poster">
-            <img src="${global.reminkoEscapeHtml(imgUrl || placeholder)}" alt="" width="180" height="270" decoding="async" loading="${loadingAttr}" referrerpolicy="no-referrer" data-poster-fallback="1"${fallbackUrl && fallbackUrl !== resolvedUrl ? ` data-src-fallback="${global.reminkoEscapeHtml(global.reminkoSafeImageUrl(fallbackUrl, ''))}"` : ''}>
+            <img src="${global.reminkoEscapeHtml(imgUrl || placeholder)}" alt="" width="180" height="270" decoding="async" loading="${loadingAttr}" referrerpolicy="no-referrer" data-poster-fallback="1"${fallbackAttr}>
             <div class="jikan-card-poster-hover" aria-hidden="true">
                 <span class="jikan-card-go-btn">Перейти</span>
             </div>
@@ -1649,17 +1694,32 @@
             signalHomeReady();
 
             try {
-                // 1) Лёгкие JSON → анонсы + ленты (без 17 MB каталога)
-                await Promise.all([loadKodikAnnouncedItems(), loadHomeStrips(), loadCalendarMalIds()]);
+                // 1) Лёгкие JSON → анонсы + ленты (без 5–18 MB каталога)
+                await Promise.all([
+                    loadKodikAnnouncedItems(),
+                    loadHomeStrips(),
+                    loadCalendarMalIds(),
+                    ensureHeroCountFromMeta(),
+                ]);
+                // Счётчик сразу из meta.catalogCount / firstpage — не ждём ленты
+                try {
+                    if (typeof global.updateHeroStats === 'function') global.updateHeroStats();
+                } catch (_) {
+                    /* ignore */
+                }
                 await reminkoYieldFrame();
-                await renderAnnouncedSection('serial');
+                try {
+                    await renderAnnouncedSection('serial');
+                } catch (e) {
+                    console.warn('[kodik-home] announced render:', e);
+                }
                 await reminkoYieldFrame();
 
-                // Fallback: strips нет — старый путь через полный каталог
+                // Fallback: strips нет — только firstpage (+ meta.count), НЕ полный lite/18MB
                 if (!_homeStrips) {
-                    if (typeof global.KodikCatalogStore?.load === 'function') {
+                    if (typeof global.KodikCatalogStore?.loadFirstPage === 'function') {
                         try {
-                            await global.KodikCatalogStore.load();
+                            await global.KodikCatalogStore.loadFirstPage();
                         } catch (_) {
                             /* ignore */
                         }
@@ -1674,17 +1734,35 @@
                 }
 
                 for (const cfg of KODIK_SECTIONS) {
-                    renderSection(cfg, 'serial');
+                    try {
+                        renderSection(cfg, 'serial');
+                    } catch (e) {
+                        console.warn('[kodik-home] section render:', cfg && cfg.id, e);
+                        const grid = document.getElementById(cfg.gridId);
+                        if (grid) {
+                            grid.innerHTML =
+                                '<div class="home-loading-placeholder">Не удалось загрузить ленту</div>';
+                        }
+                    }
                     await reminkoYieldFrame();
                 }
                 _inited = true;
 
                 const stats = document.getElementById('heroStats');
                 if (stats) stats.hidden = false;
-                // Полный 17MB каталог на главной НЕ грузим автоматически —
-                // полный каталог — только по запросу вне strips.
+                try {
+                    if (typeof global.updateHeroStats === 'function') global.updateHeroStats();
+                } catch (_) {
+                    /* ignore */
+                }
+                // Полный каталог на главной НЕ грузим автоматически.
             } finally {
                 signalHomeReady();
+                try {
+                    if (typeof global.updateHeroStats === 'function') global.updateHeroStats();
+                } catch (_) {
+                    /* ignore */
+                }
             }
         })();
 

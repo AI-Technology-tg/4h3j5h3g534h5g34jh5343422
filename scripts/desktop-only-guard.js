@@ -327,3 +327,50 @@
     try { document.body && document.body.classList.add('reminko-content-revealed'); } catch(_){}
   };
 })();
+
+(function reminkoUnregisterServiceWorkers() {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  try {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      for (var i = 0; i < regs.length; i++) {
+        try {
+          regs[i].unregister();
+        } catch (_) {
+          /* ignore */
+        }
+      }
+    });
+  } catch (_) {
+    /* ignore */
+  }
+  try {
+    if (window.caches && typeof caches.keys === 'function') {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) {
+          try {
+            caches.delete(k);
+          } catch (_) {
+            /* ignore */
+          }
+        });
+      });
+    }
+  } catch (_) {
+    /* ignore */
+  }
+})();
+
+(function reminkoHardUiReveal() {
+  if (typeof document === 'undefined') return;
+  function reveal() {
+    try {
+      if (!document.body) return;
+      document.body.classList.add('reminko-ui-ready', 'reminko-content-revealed');
+    } catch (_) {
+      /* ignore */
+    }
+  }
+  // Страховка: главная/каталог не должны висеть невидимыми из‑за сбоя JS
+  setTimeout(reveal, 2500);
+  setTimeout(reveal, 8000);
+})();

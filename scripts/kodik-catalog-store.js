@@ -180,11 +180,16 @@
     }
 
     function setLightMeta(meta) {
-        if (_loaded || !meta || typeof meta !== 'object') return;
-        if (!_meta) _meta = { ...meta };
-        else if (meta.catalogCount != null && _meta.count == null) {
-            _meta = { ..._meta, count: meta.catalogCount };
+        if (!meta || typeof meta !== 'object') return;
+        // Даже после firstpage/full можно дополнить count для героя главной.
+        const next = { ...(_meta || {}), ...meta };
+        if (next.count == null && next.catalogCount != null) {
+            next.count = next.catalogCount;
         }
+        if (next.catalogCount == null && next.count != null) {
+            next.catalogCount = next.count;
+        }
+        _meta = next;
     }
 
     global.KodikCatalogStore = {

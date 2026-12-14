@@ -248,10 +248,15 @@ function scheduleHomeHeroRowsRefresh() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    let _homeInitAttempts = 0;
     function initHome() {
         if (typeof animeDatabase === 'undefined' || !animeDatabase.all) {
-            setTimeout(initHome, 50);
-            return;
+            if (++_homeInitAttempts < 80) {
+                setTimeout(initHome, 50);
+                return;
+            }
+            // Жёсткий fallback: не крутить initHome вечно
+            console.warn('[home] animeDatabase not ready — continue without it');
         }
 
         if (typeof initPosterObserver === 'function') {
@@ -264,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         updateHeroStats();
 
-        // Ленты сами решают порядок: сначала лёгкие анонсы, потом полный Kodik-каталог
+        // Ленты: лёгкие JSON; полный каталог не нужен для счётчика/первого экрана
         if (typeof initKodikHomeSections === 'function') {
             _homeHeroDataReady = initKodikHomeSections();
             void _homeHeroDataReady.then(
@@ -272,12 +277,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     updateHeroStats();
                     scheduleHomeHeroRowsRefresh();
                 },
-                () => scheduleHomeHeroRowsRefresh()
+                (err) => {
+                    console.warn('[home] initKodikHomeSections failed:', err);
+                    updateHeroStats();
+                    scheduleHomeHeroRowsRefresh();
+                }
             );
         } else {
             scheduleHomeHeroRowsRefresh();
         }
 
+        // Абсолютный таймаут: убрать «Загрузка каталога…» и показать meta-счётчик
+        setTimeout(() => {
+            updateHeroStats();
+            document.querySelectorAll('.home-loading-placeholder').forEach((el) => {
+                if (/Загрузка/i.test(el.textContent || '')) {
+                    el.textContent = 'Откройте каталог — лента обновится при перезагрузке';
+                }
+            });
+            try {
+                document.body.classList.add('reminko-ui-ready', 'reminko-content-revealed');
+            } catch (_) {
+                /* ignore */
+            }
+        }, 8000);
     }
 
     initHome();
@@ -306,27 +329,27 @@ function updateHeroStats() {
                 ? window.KodikCatalogStore.getMeta()
                 : null;
         let animeCount = null;
-        if (stripsMeta && Number.isFinite(stripsMeta.catalogCount)) {
-            animeCount = stripsMeta.catalogCount;
-        }
-        if (animeCount == null && typeof getAllAnime === 'function') {
-            const visible = getAllAnime();
-            if (visible.length > 0) {
-                animeCount = new Set(
-                    visible.map((a) => parseInt(a.id, 10)).filter(Number.isFinite)
-                ).size;
-            }
-        }
-        if (animeCount == null && meta && Number.isFinite(meta.count)) {
-            animeCount = meta.count;
-        }
+        const pickCount = (obj) => {
+            if (!obj || typeof obj !== 'object') return null;
+            const a = Number(obj.catalogCount);
+            if (Number.isFinite(a) && a > 0) return a;
+            const b = Number(obj.count);
+            if (Number.isFinite(b) && b > 0) return b;
+            return null;
+        };
+        // Сначала precomputed meta — никогда не ждём полный каталог ради цифры.
+        animeCount = pickCount(stripsMeta);
+        if (animeCount == null) animeCount = pickCount(meta);
+        // Не подставляем length firstpage/частичного store как «всего в каталоге».
         if (animeCount == null) {
             const anime = Array.isArray(animeDatabase?.all) ? animeDatabase.all : [];
-            animeCount = new Set(anime.map((a) => parseInt(a.id, 10)).filter(Number.isFinite)).size;
+            const n = new Set(anime.map((a) => parseInt(a.id, 10)).filter(Number.isFinite)).size;
+            if (n > 0) animeCount = n;
         }
 
         if (!Number.isFinite(animeCount) || animeCount <= 0) return;
         animeCountEl.textContent = formatHeroStatCount(animeCount);
+        animeCountEl.dataset.ready = '1';
     }
 
     const seasonBadge = document.querySelector('.badge-season');
@@ -335,6 +358,9 @@ function updateHeroStats() {
         seasonBadge.textContent = `${m.labelRu} ${m.year}`;
     }
 }
+
+// Для kodik-home: обновить счётчик сразу после meta, не дожидаясь лент
+window.updateHeroStats = updateHeroStats;
 
 // ==================== Jikan API секции ====================
 
