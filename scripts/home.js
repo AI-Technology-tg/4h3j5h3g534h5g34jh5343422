@@ -731,7 +731,8 @@ function enhanceHomeHorizontalScroll(container) {
 
     function onPointerDown(e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.target.closest('.jikan-card-go-btn')) return;
+        // Не начинаем drag на «Перейти» / «Посмотреть все» — иначе клик по ссылке глотается
+        if (e.target.closest('.jikan-card-go-btn, a.kodik-home-see-all, .kodik-home-see-all')) return;
         cancelAutoScrollAnim();
         delete container.dataset.suppressJikanClick;
         drag = true;
