@@ -12,6 +12,7 @@
 const { randomBytes, randomInt } = require('node:crypto');
 const { clientIp } = require('./_cors');
 const { hashValue, supabaseRequest } = require('./_security');
+const { shouldBlockInstallerDownload } = require('./_pc-installer-ua');
 
 const RELEASE_REPO =
   process.env.DESKTOP_RELEASE_REPO || 'AI-Technology-tg/Re-Minko-WinUI-PC';
@@ -525,6 +526,17 @@ exports.handler = async (event) => {
     }
 
     if (action === 'installer') {
+      // Public .exe only for desktop / app updater — never phones/tablets
+      if (shouldBlockInstallerDownload(event)) {
+        return {
+          statusCode: 302,
+          headers: {
+            ...headers('text/plain; charset=utf-8'),
+            Location: 'https://re-minko-anime.com/#pc-release'
+          },
+          body: 'mobile_installer_blocked'
+        };
+      }
       if (!githubToken()) return json(503, { error: 'release_gateway_not_configured' });
       const release = await releaseByTag('latest');
       const installer = (release.assets || []).find((item) => INSTALLER_ASSET.test(item.name));
@@ -536,6 +548,20 @@ exports.handler = async (event) => {
       const tag = String(event.queryStringParameters?.tag || '');
       const assetName = String(event.queryStringParameters?.asset || '');
       if (isPublicInstallAsset(assetName)) {
+        // Block phone/tablet from public installer assets; allow app.7z for Re-Minko-Installer UA
+        if (
+          INSTALLER_ASSET.test(assetName) &&
+          shouldBlockInstallerDownload(event)
+        ) {
+          return {
+            statusCode: 302,
+            headers: {
+              ...headers('text/plain; charset=utf-8'),
+              Location: 'https://re-minko-anime.com/#pc-release'
+            },
+            body: 'mobile_installer_blocked'
+          };
+        }
         if (!githubToken()) return json(503, { error: 'release_gateway_not_configured' });
         return download(event, tag, assetName);
       }

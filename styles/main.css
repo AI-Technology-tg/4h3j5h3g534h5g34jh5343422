@@ -3852,7 +3852,7 @@ iframe {
     }
 }
 
-/* Phone note under Windows download CTA */
+/* Phone note under Windows download CTA — visible when download is locked */
 .pc-download-phone-note,
 .reminko-windows-app-note {
     display: none;
@@ -3867,6 +3867,17 @@ iframe {
     hyphens: auto;
 }
 
+html.reminko-pc-download-locked .pc-download-phone-note,
+html.reminko-pc-download-locked .reminko-windows-app-note {
+    display: block;
+    padding: 0.55rem 0.7rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(12, 10, 18, 0.55);
+    font-size: clamp(0.78rem, 2.7vw, 0.86rem);
+    line-height: 1.45;
+}
+
 @media (max-width: 900px) {
     .pc-download-phone-note,
     .reminko-windows-app-note {
@@ -3877,6 +3888,11 @@ iframe {
         background: rgba(12, 10, 18, 0.55);
         font-size: clamp(0.78rem, 2.7vw, 0.86rem);
         line-height: 1.45;
+    }
+
+    html.reminko-pc-download-unlocked .pc-download-phone-note,
+    html.reminko-pc-download-unlocked .reminko-windows-app-note {
+        display: none;
     }
 
     .top-nav-link,

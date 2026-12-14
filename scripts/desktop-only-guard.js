@@ -1,3 +1,64 @@
+/**
+ * Early PC-installer lock: phones/tablets never see an active download button.
+ * Default CSS is locked until html.reminko-pc-download-unlocked is set (desktop).
+ */
+(function reminkoPcDownloadDeviceGate() {
+    if (typeof window === 'undefined' || window.__reminkoPcDownloadGate) return;
+    window.__reminkoPcDownloadGate = true;
+
+    function isPhoneOrTablet() {
+        var ua = '';
+        try {
+            ua = String(navigator.userAgent || navigator.vendor || '');
+        } catch (_) {
+            ua = '';
+        }
+        if (/Re-Minko(?:-WinUI|-Installer|-Desktop)?/i.test(ua)) return false;
+        if (
+            /(?:iphone|ipod|ipad|android|webos|blackberry|bb10|iemobile|opera mini|opera mobi|mobile(?:\s|;|\/)|tablet|kindle|silk|playbook|fennec|instagram|fbav|fb_iab|micromessenger|tiktok|bytedance|vk_app|vkandroid|vkios|telegram(?:-android|-ios)?|ya(?:ndex)?(?:search)?app|samsungbrowser)/i.test(
+                ua
+            )
+        ) {
+            return true;
+        }
+        // iPadOS «Desktop Website» / Macintosh + touch
+        try {
+            if (
+                navigator.platform === 'MacIntel' &&
+                Number(navigator.maxTouchPoints || 0) > 1
+            ) {
+                return true;
+            }
+        } catch (_) {
+            /* ignore */
+        }
+        try {
+            var ch = navigator.userAgentData;
+            if (ch && ch.mobile === true) return true;
+        } catch (_) {
+            /* ignore */
+        }
+        return false;
+    }
+
+    var locked = false;
+    try {
+        locked = isPhoneOrTablet();
+    } catch (_) {
+        locked = false;
+    }
+    window.__reminkoPcDownloadLocked = !!locked;
+    try {
+        var root = document.documentElement;
+        if (root) {
+            root.classList.toggle('reminko-pc-download-locked', !!locked);
+            root.classList.toggle('reminko-pc-download-unlocked', !locked);
+        }
+    } catch (_) {
+        /* ignore */
+    }
+})();
+
 (function reminkoQuietProductionConsole() {
     if (typeof window === 'undefined' || window.__reminkoQuietConsole) return;
     window.__reminkoQuietConsole = true;

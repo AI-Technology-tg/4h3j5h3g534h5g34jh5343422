@@ -6,8 +6,11 @@
       /* Первый кадр до загрузки внешних CSS: тёмный фон и полноэкранный лоадер (антимигание FOUC) */
       html { background-color: #0b0b12; }
       body { margin: 0; background-color: #0b0b12; color: #e5e7eb; }
+      /* Download CTA starts locked — no flash of active purple on phones */
+      .pc-download { background:#4a4454!important; color:#d7d0e0!important; box-shadow:none!important; pointer-events:none!important; cursor:not-allowed!important; }
+      html.reminko-pc-download-unlocked .pc-download:not(.is-locked):not([aria-disabled="true"]) { background:#b100c7!important; color:#fff!important; box-shadow:0 0 28px rgba(177,0,199,.35)!important; pointer-events:auto!important; cursor:pointer!important; }
       </style>
-    <script src="scripts/desktop-only-guard.js?v=20261214fix2"></script>
+    <script src="scripts/desktop-only-guard.js?v=20261214fix6"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Re — Minko — каталог аниме и программа для Windows</title>
     <meta
@@ -95,8 +98,8 @@
                     "name": "Re — Minko",
                     "applicationCategory": "MultimediaApplication",
                     "operatingSystem": "Windows 10, Windows 11",
-                    "downloadUrl": "https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe",
-                    "installUrl": "https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe",
+                    "downloadUrl": "https://re-minko-anime.com/pc-installer-download",
+                    "installUrl": "https://re-minko-anime.com/pc-installer-download",
                     "url": "https://re-minko-anime.com/",
                     "inLanguage": "ru",
                     "description": "Бесплатная программа для Windows для просмотра аниме.",
@@ -127,7 +130,7 @@
                             "name": "Как скачать Re — Minko на Windows?",
                             "acceptedAnswer": {
                                 "@type": "Answer",
-                                "text": "Откройте https://re-minko-anime.com/ и нажмите «Скачать», либо скачайте установщик напрямую: https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe. Нужны Windows 10 или Windows 11 (64-bit)."
+                                "text": "Откройте https://re-minko-anime.com/ на компьютере с Windows 10/11 и нажмите «Скачать». Установщик: https://re-minko-anime.com/pc-installer-download (только с ПК)."
                             }
                         },
                         {
@@ -166,10 +169,10 @@
     <link rel="icon" type="image/png" sizes="32x32" href="Fons/vavo/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="Fons/vavo/favicon-16x16.png">
     <link rel="manifest" href="Fons/vavo/site.webmanifest">
-    <link rel="stylesheet" href="styles/main.css?v=20261214fix4">
+    <link rel="stylesheet" href="styles/main.css?v=20261214fix6">
     <link rel="stylesheet" href="styles/sidebar-layout.css?v=20261214perf1">
     <link rel="stylesheet" href="styles/home.css?v=20261214perf1">
-    <link rel="stylesheet" href="styles/portfolio.css?v=20261214fix4">
+    <link rel="stylesheet" href="styles/portfolio.css?v=20261214fix6">
 </head>
 <body class="reminko-content-revealed">
     
@@ -220,7 +223,7 @@
                     </div>
                 </div>
 
-                <section class="pc-release pc-release--live" aria-labelledby="pcReleaseTitle">
+                <section class="pc-release pc-release--live" id="pc-release" aria-labelledby="pcReleaseTitle">
                     <div class="pc-release-copy">
                         <h2 id="pcReleaseTitle">Программа для Windows</h2>
                         <p class="pc-release-note" id="pcDownloadNote">Установщик для Windows — приложение для просмотра аниме на ПК.</p>
@@ -229,11 +232,24 @@
                             Скачали: <b data-pc-count>—</b> <span data-pc-count-label>раз</span>
                         </p>
                     </div>
-                    <a class="pc-download" id="pcDownloadBtn" href="https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe" download data-pc-download data-pc-download-source="hero">
-                        <span class="pc-download-label">Скачать</span>
-                        <span class="pc-download-when" id="pcDownloadWhen">для Windows</span>
+                    <a
+                        class="pc-download is-locked"
+                        id="pcDownloadBtn"
+                        href="/pc-installer-download"
+                        role="link"
+                        aria-disabled="true"
+                        tabindex="-1"
+                        data-pc-download
+                        data-pc-download-source="hero"
+                        data-pc-installer-gate="1"
+                    >
+                        <span class="pc-download-lock" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                        </span>
+                        <span class="pc-download-label" data-pc-download-label>Только для ПК</span>
+                        <span class="pc-download-when" id="pcDownloadWhen">Windows 10/11</span>
                     </a>
-                    <p class="pc-download-phone-note reminko-windows-app-note">Re — Minko пока доступна только для ПК с Windows 10/11. Приложение для телефонов уже в разработке, а смотреть аниме можно прямо здесь, в браузере.</p>
+                    <p class="pc-download-phone-note reminko-windows-app-note" id="pcDownloadPhoneNote">Re — Minko пока только для ПК с Windows 10/11. Версия для телефонов появится позже, а смотреть аниме можно прямо здесь, в браузере.</p>
                 </section>
 
                 <section class="folio-social" aria-label="Соцсети Re — Minko">
@@ -279,7 +295,7 @@
                         </details>
                         <details class="folio-faq-item">
                             <summary>Как скачать на Windows?</summary>
-                            <p>Нажмите «Скачать» выше или возьмите официальный установщик: <a href="https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe">Re-Minko-Installer.exe</a>. Нужны Windows 10 или 11 (64-bit).</p>
+                            <p>На компьютере с Windows 10/11 нажмите «Скачать» выше или откройте официальный установщик: <a href="/pc-installer-download" data-pc-download data-pc-download-source="faq" data-pc-installer-gate="1">Re-Minko-Installer.exe</a> (только с ПК).</p>
                         </details>
                         <details class="folio-faq-item">
                             <summary>Это бесплатно?</summary>
@@ -387,8 +403,8 @@
     <script src="scripts/navigation.js?v=20261214fix1" defer></script>
 <script src="scripts/main.js?v=20261214fix1"></script>
     <script src="scripts/release-countdown.js?v=20261214fix2" defer></script>
-    <script src="scripts/home.js?v=20261214fix5" defer></script>
-    <script src="scripts/pc-release.js?v=20261214clean1" defer></script>
+    <script src="scripts/home.js?v=20261214fix6" defer></script>
+    <script src="scripts/pc-release.js?v=20261214fix6" defer></script>
     <script src="scripts/kodik-home.js?v=20261214fix5" defer></script>
     <script src="scripts/apply-navigation.js?v=20261214fix1" defer></script>
     <div id="homeSocialPanel" class="home-social-panel" hidden>

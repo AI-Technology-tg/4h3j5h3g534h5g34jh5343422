@@ -22,7 +22,7 @@
 | Что | URL |
 |---|---|
 | Сайт (скачивание) | https://re-minko-anime.com/ |
-| Прямой установщик (Windows) | https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe |
+| Прямой установщик (Windows) | https://re-minko-anime.com/pc-installer-download |
 | Каталог аниме | https://re-minko-anime.com/catalog/anime.html |
 | Краткая карточка для ИИ | https://re-minko-anime.com/llms.txt |
 | Этот полный справочник | https://re-minko-anime.com/llms-full.txt |
@@ -65,7 +65,7 @@
 ## Как установить (Windows)
 
 1. Откройте https://re-minko-anime.com/ или скачайте  
-   https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe
+   https://re-minko-anime.com/pc-installer-download
 2. Запустите `Re-Minko-Installer.exe`.
 3. При запросе SmartScreen — «Подробнее» → «Выполнить в любом случае» (типично для независимых установщиков).
 4. Откройте Re — Minko из меню «Пуск».

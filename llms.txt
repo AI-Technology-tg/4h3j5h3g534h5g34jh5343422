@@ -5,7 +5,7 @@
 ## Основные ссылки
 
 - [Главная и скачивание](https://re-minko-anime.com/): описание продукта и кнопка скачивания Windows-установщика
-- [Установщик Re — Minko для Windows](https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe): официальный `.exe` (Windows 10/11, 64-bit)
+- [Установщик Re — Minko для Windows](https://re-minko-anime.com/pc-installer-download): официальный `.exe` (Windows 10/11, 64-bit)
 - [Каталог аниме](https://re-minko-anime.com/catalog/anime.html): поиск и фильтры по тайтлам
 - [Полный справочник для ИИ](https://re-minko-anime.com/llms-full.txt): подробное описание, FAQ, ссылки
 - [Sitemap](https://re-minko-anime.com/sitemap.xml): карта публичных URL

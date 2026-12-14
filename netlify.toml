@@ -42,6 +42,18 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/pc-installer-download"
+  to = "/.netlify/functions/pc-installer-download"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/pc-installer-download/"
+  to = "/.netlify/functions/pc-installer-download"
+  status = 200
+  force = true
+
 # Private desktop releases: IP gate + server-side GitHub token.
 [[redirects]]
   from = "/desktop/release"

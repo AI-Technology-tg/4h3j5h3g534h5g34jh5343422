@@ -1,8 +1,17 @@
 (function () {
     'use strict';
 
-    var FILE = 'https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe';
+    // Gate on same origin — mobile UA is refused server-side; desktop 302 → .exe
+    var FILE = '/pc-installer-download';
+    var FILE_DIRECT =
+        'https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe';
     var TRACK_ENDPOINT = '/pc-installer-download-track';
+    var PHONE_NOTE =
+        'Re — Minko пока только для ПК с Windows 10/11. Версия для телефонов появится позже, а смотреть аниме можно прямо здесь, в браузере.';
+    var LOCK_LABEL = 'Только для ПК';
+    var UNLOCK_LABEL = 'Скачать';
+    var LOCK_SVG =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     var DEDUP_KEY = 'reminko_pc_download_tracked_v1';
     var ATTR_KEY = 'reminko_pc_attr_v1';
     var LAUNCH_BANNER_KEY = 'reminko_pc_launch_banner_dismissed_v1';
@@ -474,17 +483,98 @@
         );
     }
 
+    function isDownloadLocked() {
+        if (window.__reminkoPcDownloadLocked === true) return true;
+        if (window.__reminkoPcDownloadLocked === false) return false;
+        try {
+            return document.documentElement.classList.contains('reminko-pc-download-locked');
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function ensureLockIcon(btn) {
+        if (!btn) return;
+        var icon = btn.querySelector('.pc-download-lock');
+        if (!icon) {
+            icon = document.createElement('span');
+            icon.className = 'pc-download-lock';
+            icon.setAttribute('aria-hidden', 'true');
+            btn.insertBefore(icon, btn.firstChild);
+        }
+        icon.innerHTML = LOCK_SVG;
+    }
+
+    function lockDownload(btn) {
+        if (!btn) return;
+        btn.classList.add('is-locked', 'is-disabled');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.setAttribute('tabindex', '-1');
+        btn.removeAttribute('download');
+        // No installer URL on phones — even a long-press "Open" must not hit the .exe
+        if (btn.tagName === 'A') {
+            btn.setAttribute('href', '#pc-release');
+            btn.removeAttribute('download');
+        }
+        ensureLockIcon(btn);
+        var label = btn.querySelector('[data-pc-download-label], .pc-download-label');
+        if (label) label.textContent = LOCK_LABEL;
+        var when = btn.id === 'pcDownloadBtn' ? document.getElementById('pcDownloadWhen') : null;
+        if (when) when.textContent = 'Windows 10/11';
+        var phoneNote = document.getElementById('pcDownloadPhoneNote');
+        if (phoneNote) phoneNote.textContent = PHONE_NOTE;
+    }
+
     function unlockDownload(btn) {
         if (!btn) return;
+        if (isDownloadLocked()) {
+            lockDownload(btn);
+            return;
+        }
         btn.href = FILE;
         btn.removeAttribute('aria-disabled');
-        btn.classList.remove('is-disabled');
+        btn.classList.remove('is-disabled', 'is-locked');
         btn.tabIndex = 0;
+        btn.setAttribute('download', '');
+        var icon = btn.querySelector('.pc-download-lock');
+        if (icon) icon.remove();
+        var label = btn.querySelector('[data-pc-download-label], .pc-download-label');
+        if (label) label.textContent = UNLOCK_LABEL;
         var when = document.getElementById('pcDownloadWhen');
         if (when) when.textContent = 'для Windows';
         var note = document.getElementById('pcDownloadNote');
         if (note) {
             note.textContent = 'Установщик для Windows — приложение для просмотра аниме на ПК.';
+        }
+    }
+
+    function lockAllInstallerLinks(root) {
+        var scope = root || document;
+        try {
+            scope.querySelectorAll('a[href*="Re-Minko-Installer"], a[href*="pc-installer-download"], a[data-pc-installer-gate]').forEach(function (el) {
+                if (el.classList.contains('pc-download')) {
+                    lockDownload(el);
+                    return;
+                }
+                el.setAttribute('href', '#pc-release');
+                el.removeAttribute('download');
+                el.setAttribute('aria-disabled', 'true');
+                el.classList.add('is-disabled');
+                el.addEventListener(
+                    'click',
+                    function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        try {
+                            var sec = document.getElementById('pc-release');
+                            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        } catch (_) {}
+                    },
+                    true
+                );
+            });
+        } catch (_) {
+            /* ignore */
         }
     }
 
@@ -541,6 +631,7 @@
 
     function bindDownloadTracking(root) {
         var scope = root || document;
+        var locked = isDownloadLocked();
         var nodes = [];
         var primary = document.getElementById('pcDownloadBtn');
         if (primary) nodes.push(primary);
@@ -550,15 +641,35 @@
             });
         } catch (_) {}
 
+        if (locked) {
+            lockAllInstallerLinks(scope);
+        }
+
         nodes.forEach(function (el) {
             if (el.__reminkoPcTrackBound) return;
             el.__reminkoPcTrackBound = true;
             if (el.id === 'pcDownloadBtn' || (el.matches && el.matches('a.pc-download'))) {
-                unlockDownload(el);
+                if (locked) lockDownload(el);
+                else unlockDownload(el);
+            } else if (locked) {
+                lockDownload(el);
             }
-            el.addEventListener('click', function () {
-                trackDownload(resolveDownloadSource(el));
-            });
+            el.addEventListener(
+                'click',
+                function (event) {
+                    if (isDownloadLocked() || el.getAttribute('aria-disabled') === 'true') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        try {
+                            var sec = document.getElementById('pc-release');
+                            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        } catch (_) {}
+                        return;
+                    }
+                    trackDownload(resolveDownloadSource(el));
+                },
+                true
+            );
         });
     }
 
@@ -573,6 +684,18 @@
             setupRealtime();
         });
     }
+
+    // Expose for tests / other scripts
+    window.reminkoPcInstallerFile = FILE;
+    window.reminkoPcInstallerDirect = FILE_DIRECT;
+    window.reminkoLockPcDownload = function () {
+        window.__reminkoPcDownloadLocked = true;
+        try {
+            document.documentElement.classList.add('reminko-pc-download-locked');
+            document.documentElement.classList.remove('reminko-pc-download-unlocked');
+        } catch (_) {}
+        bindDownloadTracking(document);
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', start);
