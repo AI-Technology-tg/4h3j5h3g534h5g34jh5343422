@@ -559,8 +559,20 @@ function createAnimeCard(anime, clickHandler, options) {
             ? reminkoAnimeNeedsEpisodeCountdown(anime)
             : effectiveStatus === 'Онгоинг' && anime.type !== 'Фильм';
 
+    const thumbSm =
+        typeof reminkoCardPosterThumbUrl === 'function'
+            ? reminkoCardPosterThumbUrl(posterFallback, anime, 160)
+            : posterImg;
+    const thumbMd =
+        typeof reminkoCardPosterThumbUrl === 'function'
+            ? reminkoCardPosterThumbUrl(posterFallback, anime, 240)
+            : posterImg;
+    const srcset =
+        thumbSm && thumbMd
+            ? ` srcset="${reminkoEscapeHtml(thumbSm)} 160w, ${reminkoEscapeHtml(thumbMd)} 240w" sizes="(max-width: 900px) 42vw, 160px"`
+            : '';
     const posterInner = posterImg
-        ? `<img class="anime-poster-img" src="${reminkoEscapeHtml(posterImg)}" alt="" width="200" height="300" decoding="async" loading="${eager ? 'eager' : 'lazy'}" ${eager ? 'fetchpriority="high"' : ''} referrerpolicy="no-referrer"${posterFb && posterFb !== posterImg ? ` data-fallback="${reminkoEscapeHtml(posterFb)}"` : ''}>`
+        ? `<img class="anime-poster-img" src="${reminkoEscapeHtml(posterImg)}"${srcset} alt="" width="200" height="300" decoding="async" loading="${eager ? 'eager' : 'lazy'}" ${eager ? 'fetchpriority="high"' : ''} referrerpolicy="no-referrer"${posterFb && posterFb !== posterImg ? ` data-fallback="${reminkoEscapeHtml(posterFb)}"` : ''}>`
         : '';
 
     card.innerHTML = `
@@ -935,7 +947,7 @@ function getUrlParams() {
         yearFrom: params.get('yearFrom') || '',
         yearTo: params.get('yearTo') || '',
         ratingMin: params.get('ratingMin') || '',
-        sort: params.get('sort') || 'rating-desc'
+        sort: params.get('sort') || 'year-desc'
     };
 }
 

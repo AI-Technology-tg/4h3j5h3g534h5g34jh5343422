@@ -31,23 +31,53 @@ function formatCatalogResultsInfo(total, page, hasActiveFilters) {
     return `${prefix}: ${formatted} аниме · ${start.toLocaleString('ru-RU')}–${end.toLocaleString('ru-RU')}`;
 }
 
+function catalogYearFilterIsNarrowed(filters) {
+    if (!filters) return false;
+    const fromEl = document.getElementById('filterYearFromRange');
+    const toEl = document.getElementById('filterYearToRange');
+    const minDefault = fromEl ? parseInt(fromEl.min, 10) : 1990;
+    const maxDefault = toEl ? parseInt(toEl.max, 10) : new Date().getFullYear();
+    const yf = filters.yearFrom;
+    const yt = filters.yearTo;
+    if (Number.isFinite(yf) && Number.isFinite(minDefault) && yf > minDefault) return true;
+    if (Number.isFinite(yt) && Number.isFinite(maxDefault) && yt < maxDefault) return true;
+    return false;
+}
+
 function catalogHasActiveFilters(filters) {
     if (!filters) return false;
     if (filters.search && String(filters.search).trim()) return true;
     if (filters.genre && filters.genre.length) return true;
     if (filters.type && filters.type.length) return true;
     if (filters.status && filters.status.length) return true;
-    if (filters.yearFrom != null && !Number.isNaN(filters.yearFrom)) return true;
-    if (filters.yearTo != null && !Number.isNaN(filters.yearTo)) return true;
+    // Ползунки года всегда имеют value=min/max — это не «активный» фильтр.
+    if (catalogYearFilterIsNarrowed(filters)) return true;
     if (filters.ratingMin != null && !Number.isNaN(filters.ratingMin)) return true;
     return false;
 }
 
 // Переход на страницу
 function goToPage(page) {
-    currentPage = page;
-    displayResults(allResults, { hasActiveFilters: catalogHasActiveFilters(getFilters()) });
-    updatePagination(allResults.length);
+    const filters = getFilters();
+    const next = Math.max(1, parseInt(page, 10) || 1);
+    if (catalogNeedsFullCatalog(filters, next)) {
+        currentPage = next;
+        showLoadingIndicator();
+        void ensureFullKodikCatalog()
+            .then(() => applyFilters(false, { keepPage: true }))
+            .finally(() => hideLoadingIndicator());
+        return;
+    }
+    currentPage = next;
+    const totalHint =
+        !catalogHasActiveFilters(filters) && !window.KodikCatalogStore?.isLoaded?.()
+            ? catalogTotalCountHint()
+            : null;
+    displayResults(allResults, {
+        hasActiveFilters: catalogHasActiveFilters(filters),
+        totalOverride: totalHint
+    });
+    updatePagination(totalHint != null ? totalHint : allResults.length);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -67,34 +97,61 @@ function initAnimeCatalogAfterNavigation() {
     });
 }
 
+function catalogFirstPageCapacity() {
+    const meta =
+        typeof window.KodikCatalogStore?.getMeta === 'function'
+            ? window.KodikCatalogStore.getMeta()
+            : null;
+    const n = meta && meta.pageSize != null ? parseInt(meta.pageSize, 10) : NaN;
+    return Number.isFinite(n) && n > 0 ? n : 72;
+}
+
+function catalogTotalCountHint() {
+    const meta =
+        typeof window.KodikCatalogStore?.getMeta === 'function'
+            ? window.KodikCatalogStore.getMeta()
+            : null;
+    const n = meta && meta.count != null ? parseInt(meta.count, 10) : NaN;
+    return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function catalogNeedsFullCatalog(filters, page) {
+    if (typeof window.KodikCatalogStore?.isLoaded === 'function' && window.KodikCatalogStore.isLoaded()) {
+        return false;
+    }
+    if (catalogHasActiveFilters(filters)) return true;
+    if (normalizeCatalogSort(filters && filters.sort) !== CATALOG_DEFAULT_SORT) return true;
+    const maxFirst = Math.max(1, Math.ceil(catalogFirstPageCapacity() / itemsPerPage));
+    return (parseInt(page, 10) || 1) > maxFirst;
+}
+
+async function ensureFullKodikCatalog() {
+    const store = window.KodikCatalogStore;
+    if (!store || typeof store.load !== 'function') return;
+    if (typeof store.isLoaded === 'function' && store.isLoaded()) return;
+    try {
+        await store.load();
+    } catch (e) {
+        console.warn('[Catalog] Kodik catalog:', e);
+    }
+}
+
 async function ensureKodikCatalogForPage() {
-    if (window.KodikCatalogStore && typeof window.KodikCatalogStore.load === 'function') {
+    const store = window.KodikCatalogStore;
+    if (store && typeof store.loadFirstPage === 'function') {
         try {
-            await window.KodikCatalogStore.load();
+            await store.loadFirstPage();
+        } catch (e) {
+            console.warn('[Catalog] Kodik firstpage:', e);
+        }
+    } else if (store && typeof store.load === 'function') {
+        try {
+            await store.load();
         } catch (e) {
             console.warn('[Catalog] Kodik catalog:', e);
         }
     }
-    if (typeof ensureCatalogAnnouncedSourcesLoaded === 'function') {
-        try {
-            await ensureCatalogAnnouncedSourcesLoaded();
-        } catch (e) {
-            console.warn('[Catalog] Announced sources:', e);
-        }
-    } else if (typeof ensureKodikAnnouncedRowsLoaded === 'function') {
-        try {
-            await ensureKodikAnnouncedRowsLoaded();
-        } catch (e) {
-            console.warn('[Catalog] Announced list:', e);
-        }
-    }
-    if (typeof reminkoLoadAllCalendarData === 'function') {
-        try {
-            await reminkoLoadAllCalendarData();
-        } catch (e) {
-            console.warn('[Catalog] Calendar load:', e);
-        }
-    }
+    // Анонсы/календарь — только при фильтре «Анонс» в applyFilters.
 }
 
 function applyCatalogCountdownToCard(anime, shiki) {
@@ -553,7 +610,7 @@ function applyCatalogPinnedFirst(list) {
 // Применение фильтров
 let isApplyingFilters = false; // Флаг для предотвращения множественных вызовов
 let _applyFiltersSeq = 0;
-function applyFilters(smoothScroll = true) {
+function applyFilters(smoothScroll = true, options) {
     // Предотвращаем множественные одновременные вызовы
     if (isApplyingFilters) {
         console.log('[Catalog] Фильтры уже применяются, пропускаем вызов');
@@ -561,6 +618,7 @@ function applyFilters(smoothScroll = true) {
     }
 
     isApplyingFilters = true;
+    const keepPage = !!(options && options.keepPage);
     const filters = getFilters();
     const seq = ++_applyFiltersSeq;
 
@@ -568,6 +626,10 @@ function applyFilters(smoothScroll = true) {
 
     void (async () => {
         try {
+            if (catalogNeedsFullCatalog(filters, currentPage || 1)) {
+                await ensureFullKodikCatalog();
+            }
+
             // Фильтр «Анонс» — дождаться kodik-announced + Shikimori, иначе список пустой
             if (filters.status && filters.status.includes('Анонс')) {
                 if (typeof ensureCatalogAnnouncedSourcesLoaded === 'function') {
@@ -575,9 +637,6 @@ function applyFilters(smoothScroll = true) {
                 } else if (typeof ensureKodikAnnouncedRowsLoaded === 'function') {
                     await ensureKodikAnnouncedRowsLoaded();
                 }
-            } else if (typeof ensureKodikAnnouncedRowsLoaded === 'function') {
-                // Фоном, без блокировки остальных фильтров
-                void ensureKodikAnnouncedRowsLoaded();
             }
 
             if (seq !== _applyFiltersSeq) return;
@@ -605,10 +664,19 @@ function applyFilters(smoothScroll = true) {
             if (seq !== _applyFiltersSeq) return;
 
             allResults = uniqueResults;
-            currentPage = 1;
+            if (!keepPage) currentPage = 1;
 
-            displayResults(uniqueResults, { hasActiveFilters: catalogHasActiveFilters(filters) });
-            updatePagination(uniqueResults.length);
+            const hasFilters = catalogHasActiveFilters(filters);
+            const totalHint =
+                !hasFilters && !window.KodikCatalogStore?.isLoaded?.()
+                    ? catalogTotalCountHint()
+                    : null;
+
+            displayResults(uniqueResults, {
+                hasActiveFilters: hasFilters,
+                totalOverride: totalHint
+            });
+            updatePagination(totalHint != null ? totalHint : uniqueResults.length);
             updateFiltersInUrl(filters);
 
             if (smoothScroll) {
@@ -876,8 +944,10 @@ function displayResults(results, options) {
 
         const resultsInfo = document.getElementById('resultsInfo');
         if (resultsInfo) {
+            const totalForInfo =
+                infoOpts.totalOverride != null ? infoOpts.totalOverride : uniqueResults.length;
             resultsInfo.textContent = formatCatalogResultsInfo(
-                uniqueResults.length,
+                totalForInfo,
                 currentPage,
                 infoOpts.hasActiveFilters
             );

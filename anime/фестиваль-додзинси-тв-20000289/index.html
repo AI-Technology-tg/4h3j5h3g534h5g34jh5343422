@@ -7,7 +7,7 @@
       html { background-color: #0b0b12; }
       body { margin: 0; background-color: #0b0b12; color: #e5e7eb; }
       </style>
-    <script src="../../scripts/desktop-only-guard.js?v=20261214clean1"></script>
+    <script src="../../scripts/desktop-only-guard.js?v=20261214perf4"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Фестиваль додзинси [ТВ] — смотреть онлайн | Re-Minko</title>
     <meta name="description" content="Кадзуки Сэндо – обычный старшеклассник (правда, немного умеет рисовать). Он дружит со своей одноклассницей Мидзуки (тоже вполне обычной и добропорядочной..." />
@@ -16,10 +16,10 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../../Fons/vavo/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="../../Fons/vavo/favicon-16x16.png">
     <link rel="manifest" href="../../Fons/vavo/site.webmanifest">
-    <link rel="stylesheet" href="../../styles/main.css?v=20261214clean1">
-    <link rel="stylesheet" href="../../styles/sidebar-layout.css?v=20261214clean1">
-    <link rel="stylesheet" href="../../styles/anime-view.css?v=20261214clean1">
-    <link rel="stylesheet" href="../../styles/portfolio.css?v=20261214clean1">
+    <link rel="stylesheet" href="../../styles/main.css?v=20261214perf1">
+    <link rel="stylesheet" href="../../styles/sidebar-layout.css?v=20261214perf1">
+    <link rel="stylesheet" href="../../styles/anime-view.css?v=20261214perf3">
+    <link rel="stylesheet" href="../../styles/portfolio.css?v=20261214perf1">
 
     <link rel="canonical" href="https://re-minko-anime.com/anime/фестиваль-додзинси-тв-20000289/" />
     <meta property="og:title" content="Фестиваль додзинси [ТВ] — смотреть онлайн | Re-Minko" />
@@ -48,9 +48,10 @@
 }
     </script>
     <script>
-        // Pre-rendered данные для гидрации
+        // Pre-rendered данные для гидрации (без ожидания 5MB catalog JSON)
         window.__PRERENDERED_ANIME_ID__ = "20000289";
         window.__PRERENDERED_ANIME_SLUG__ = "фестиваль-додзинси-тв-20000289";
+        window.__PRERENDERED_ANIME__ = {"id":20000289,"title":"Фестиваль додзинси [ТВ]","titleAlt":"Comic Party","posterUrl":"https://shikimori.io/uploads/poster/animes/289/431db7c4d12de656bcd8f885a00179ea.jpeg","year":2001,"status":"Завершён","type":"Сериал","rating":6.6,"episodes":"1-13","totalEpisodes":13,"duration":24,"genres":["Драма","Комедия","Культура отаку"],"mal_id":289,"studio":"OLM","description":"Кадзуки Сэндо – обычный старшеклассник (правда, немного умеет рисовать). Он дружит со своей одноклассницей Мидзуки (тоже вполне обычной и добропорядочной девочкой). Зато другой его одноклассник – личность незаурядная, начиная от желтых очков и манеры величать знакомых My sister и My brother, и заканчивая редким даром убеждения и непоколебимой верой в грядущую мировую славу японских додзинси. Тайсё обманом завлек своих соучеников на фестиваль манги. Он предвидел, что Кадзуки не сможет устоять перед соблазном (и не откажется помочь донести покупки)...","isKodikCatalog":true,"_kodik":{"link":"//kodikplayer.com/serial/27413/9d8bd878a12698f9d3568e69ff302de2/720p","kodikId":"serial-27413","isSerial":true,"lastSeason":1,"lastEpisode":13}};
     </script>
 </head>
 <body class="reminko-content-revealed">
@@ -92,33 +93,50 @@
         </main>
     </div>
 <!-- Локальные ключи (Kodik token, Supabase): скопируйте config.local.example.js > config.local.js в корне сайта -->
-    <script src="../../config.local.js" onerror="window.__reminkoNoLocalConfig=true"></script>
-    <script src="../../scripts/config.js?v=20261214clean1"></script>
-    <script src="../../scripts/anime-seo-url.js"></script>
-    <script src="../../scripts/kodik-catalog-store.js?v=20261214clean1"></script>
-    <script src="../../scripts/kodik-api.js"></script>
-    <script src="../../scripts/alloha-api.js?v=20261214clean1"></script>
-    <script src="../../scripts/kodik-catalog-resolve.js"></script>
-<script src="../../scripts/mature-content.js?v=20261214clean1"></script>
-    <script src="../../scripts/data.js?v=20261214clean1"></script>
-    <script src="../../scripts/shikimori-api.js?v=20261214clean1"></script>
-    <script src="../../scripts/jikan-api.js"></script>
-<script src="../../scripts/poster-api.js?v=20261214clean1"></script>
-    <script src="../../scripts/jikan-announced.js?v=20261214clean1"></script>
-    <script src="../../scripts/api.js"></script>
-    <script src="../../scripts/utils.js?v=20261214clean1"></script>
-    <script src="../../scripts/release-countdown.js?v=20261214clean1"></script>
-    <script src="../../scripts/seo-page.js"></script>
-    <script src="../../scripts/utils-notifications.js"></script>
-    <!-- Supabase SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.0"></script>
-    <script src="../../scripts/supabase-config.js?v=20261214clean1"></script>
-    <script src="../../scripts/navigation.js?v=20261214clean1"></script>
-    <script src="../../scripts/anime-stats.js?v=20261214clean1"></script>
-<script src="../../scripts/main.js"></script>
-
-<script src="../../scripts/anime-view.js?v=20261214clean1"></script>
-    <script src="../../scripts/kodik-change-domains.js"></script>
-    <script src="../../scripts/apply-navigation.js?v=20261214clean1"></script>
+    <script defer src="../../config.local.js" onerror="window.__reminkoNoLocalConfig=true"></script>
+    <script defer src="../../scripts/config.js?v=20261214perf1"></script>
+    <script defer src="../../scripts/anime-seo-url.js"></script>
+    <script defer src="../../scripts/kodik-catalog-store.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/kodik-api.js"></script>
+    <script defer src="../../scripts/alloha-api.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/kodik-catalog-resolve.js"></script>
+    <script defer src="../../scripts/mature-content.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/data.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/shikimori-api.js?v=20261214perf1"></script>
+    <script defer src="../../scripts/jikan-api.js"></script>
+    <script defer src="../../scripts/api.js"></script>
+    <script defer src="../../scripts/utils.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/release-countdown.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/seo-page.js"></script>
+    <script defer src="../../scripts/utils-notifications.js"></script>
+    <script defer src="../../scripts/navigation.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/anime-stats.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/main.js"></script>
+    <script defer src="../../scripts/anime-view.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/kodik-change-domains.js"></script>
+    <script defer src="../../scripts/apply-navigation.js?v=20261214perf1"></script>
+    <script>
+        (function () {
+            function injectSupabase() {
+                if (window.supabase || document.querySelector('script[data-reminko-supabase]')) return;
+                var s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.0';
+                s.defer = true;
+                s.dataset.reminkoSupabase = '1';
+                s.onload = function () {
+                    var c = document.createElement('script');
+                    c.src = '/scripts/supabase-config.js?v=20261214perf1';
+                    c.defer = true;
+                    document.body.appendChild(c);
+                };
+                document.body.appendChild(s);
+            }
+            if (window.ReminkoBoot && typeof window.ReminkoBoot.lateIdle === 'function') {
+                window.ReminkoBoot.lateIdle(injectSupabase, 8000);
+            } else {
+                setTimeout(injectSupabase, 8000);
+            }
+        })();
+    </script>
 </body>
 </html>

@@ -386,9 +386,21 @@ class NavigationManager {
                 });
             });
         };
-        const goRandom = (e) => {
+        const goRandom = async (e) => {
             if (e) e.preventDefault();
             if (typeof getAllAnime !== 'function') return;
+            // Полный каталог — только по клику «случайное», не при загрузке страницы.
+            if (
+                window.KodikCatalogStore &&
+                typeof window.KodikCatalogStore.load === 'function' &&
+                !(typeof window.KodikCatalogStore.isLoaded === 'function' && window.KodikCatalogStore.isLoaded())
+            ) {
+                try {
+                    await window.KodikCatalogStore.load();
+                } catch (_) {
+                    /* ignore */
+                }
+            }
             const allAnime = filterRandomPool(getAllAnime());
             if (allAnime.length === 0) {
                 if (typeof showWarning === 'function') showWarning('Аниме не найдено');
@@ -544,7 +556,8 @@ class NavigationManager {
                     clickmap: true,
                     trackLinks: true,
                     accurateTrackBounce: true,
-                    webvisor: true,
+                    // webvisor тяжелый для мобильного Lighthouse — счётчики без него
+                    webvisor: false,
                     ecommerce: 'dataLayer'
                 });
             } catch (_) {
@@ -552,13 +565,24 @@ class NavigationManager {
             }
         };
 
-        if (window.ReminkoBoot && typeof window.ReminkoBoot.lateIdle === 'function') {
-            window.ReminkoBoot.lateIdle(boot, 6000);
-        } else if ('requestIdleCallback' in window) {
-            setTimeout(() => requestIdleCallback(boot, { timeout: 2500 }), 6000);
-        } else {
-            setTimeout(boot, 6000);
-        }
+        const schedule = (fn, delayMs) => {
+            if (window.ReminkoBoot && typeof window.ReminkoBoot.lateIdle === 'function') {
+                window.ReminkoBoot.lateIdle(fn, delayMs);
+            } else if ('requestIdleCallback' in window) {
+                setTimeout(() => requestIdleCallback(fn, { timeout: 2500 }), delayMs);
+            } else {
+                setTimeout(fn, delayMs);
+            }
+        };
+        // События до inject копятся в ym.a; скрипт — после idle / первого жеста.
+        schedule(boot, 12000);
+        const onInteract = () => {
+            boot();
+            window.removeEventListener('pointerdown', onInteract, true);
+            window.removeEventListener('keydown', onInteract, true);
+        };
+        window.addEventListener('pointerdown', onInteract, { once: true, capture: true });
+        window.addEventListener('keydown', onInteract, { once: true, capture: true });
     }
 
     initSiteOnlineWidget() {}

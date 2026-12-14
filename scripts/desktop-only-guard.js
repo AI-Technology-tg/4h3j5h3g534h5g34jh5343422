@@ -195,8 +195,15 @@
         }, { once: true });
     }
 
-    // Аналитика сохраняется, но не конкурирует с первыми секундами страницы.
-    w.__reminkoScheduleLateThirdParty(inject, 5500);
+    // Аналитика сохраняется (dataLayer), inject после idle / жеста — не в критическом пути.
+    w.__reminkoScheduleLateThirdParty(inject, 12000);
+    var gtmOnce = function () {
+        inject();
+        w.removeEventListener('pointerdown', gtmOnce, true);
+        w.removeEventListener('keydown', gtmOnce, true);
+    };
+    w.addEventListener('pointerdown', gtmOnce, { once: true, capture: true });
+    w.addEventListener('keydown', gtmOnce, { once: true, capture: true });
 })(window, document, 'script', 'dataLayer', 'GTM-W4RSMVH3');
 
 (function reminkoGtagBoot(w, d, s, measureId) {
@@ -227,7 +234,14 @@
         else (d.head || d.documentElement).appendChild(tag);
     }
 
-    w.__reminkoScheduleLateThirdParty(inject, 6000);
+    w.__reminkoScheduleLateThirdParty(inject, 12000);
+    var gtagOnce = function () {
+        inject();
+        w.removeEventListener('pointerdown', gtagOnce, true);
+        w.removeEventListener('keydown', gtagOnce, true);
+    };
+    w.addEventListener('pointerdown', gtagOnce, { once: true, capture: true });
+    w.addEventListener('keydown', gtagOnce, { once: true, capture: true });
 })(window, document, 'script', 'G-S9CBJW9NLK');
 
 (function remThemeEarlyBoot() {

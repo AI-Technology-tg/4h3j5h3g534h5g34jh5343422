@@ -89,11 +89,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             new Promise((resolve) => setTimeout(() => resolve(null), ms))
         ]).catch(() => null);
 
-    if (typeof window.KodikCatalogStore?.load === 'function') {
-        await raceMs(window.KodikCatalogStore.load(), 6000);
-    }
+    // Не тянем полный каталог (~5MB) на title page — данные из __PRERENDERED_ANIME__.
+    // Каталог подгрузится лениво только для франшизы / похожих.
     if (typeof reminkoLoadCalendarData === 'function') {
-        await raceMs(reminkoLoadCalendarData(), 4000);
+        raceMs(reminkoLoadCalendarData(), 2500);
+    }
+    try {
+        const pre = window.__PRERENDERED_ANIME__;
+        if (pre && window.KodikCatalogStore && typeof window.KodikCatalogStore.mergeLight === 'function') {
+            window.KodikCatalogStore.mergeLight([pre]);
+        }
+    } catch (_) {
+        /* ignore */
     }
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1236,12 +1243,38 @@ async function hydrateFranchiseSeasonsStrip(currentId, titleRu, titleEn, titleJp
     strip.classList.remove('anime-franchise-strip--empty');
     strip.innerHTML =
         '<div class="anime-franchise-strip__inner"><span class="anime-franchise-strip__label">Франшиза</span><span class="anime-franchise-strip__loading">Загрузка…</span></div>';
+    // Полный каталог — только когда полоса франшизы реально видна (не на первом экране LH).
     if (typeof window.KodikCatalogStore?.load === 'function') {
-        try {
-            await window.KodikCatalogStore.load();
-        } catch (_) {
-            /* ignore */
-        }
+        await new Promise((resolve) => {
+            const run = () =>
+                window.KodikCatalogStore
+                    .load()
+                    .catch(() => null)
+                    .finally(resolve);
+            const start = () => {
+                if ('IntersectionObserver' in window) {
+                    let armed = false;
+                    // Не стартуем сразу: LH часто видит нижеfold блок как intersecting.
+                    setTimeout(() => {
+                        armed = true;
+                    }, 8000);
+                    const io = new IntersectionObserver(
+                        (entries) => {
+                            if (!armed) return;
+                            if (entries.some((e) => e.isIntersecting)) {
+                                io.disconnect();
+                                run();
+                            }
+                        },
+                        { root: null, rootMargin: '0px', threshold: 0.2 }
+                    );
+                    io.observe(strip);
+                } else {
+                    setTimeout(run, 45000);
+                }
+            };
+            start();
+        });
     }
     let items = [];
     let edges = [];
@@ -1381,26 +1414,59 @@ function findSimilarCatalogAnimeForCatalog(anime, limit = 16) {
 function hydrateCatalogSimilarSection(anime) {
     const similarGrid = document.getElementById('animeSimilarGrid');
     if (!similarGrid || !anime) return;
-    const similar = findSimilarCatalogAnimeForCatalog(anime, 16);
-    if (!similar.length) {
-        similarGrid.innerHTML =
-            '<p class="anime-similar-hint" style="margin:0">Пока нет совпадений в каталоге — попробуйте поиск.</p>';
-        return;
-    }
-    similarGrid.innerHTML = similar
-        .map((a) => {
-            const href = animeCardHref(a);
-            const bg = getPosterForSimilarCard(a);
-            const safeBg = bg ? reminkoSafeCssUrl(bg) : '';
-            const st = safeBg ? `style="background-image:url('${safeBg}')"` : '';
-            return `<a class="anime-similar-card" href="${href}" draggable="false" title="${escapeHtmlText(a.title)}">
+    const run = () => {
+        const paint = () => {
+            const similar = findSimilarCatalogAnimeForCatalog(anime, 16);
+            if (!similar.length) {
+                similarGrid.innerHTML =
+                    '<p class="anime-similar-hint" style="margin:0">Пока нет совпадений в каталоге — попробуйте поиск.</p>';
+                return;
+            }
+            similarGrid.innerHTML = similar
+                .map((a) => {
+                    const href = animeCardHref(a);
+                    const bg = getPosterForSimilarCard(a);
+                    const thumb =
+                        typeof reminkoCardPosterThumbUrl === 'function'
+                            ? reminkoCardPosterThumbUrl(bg, a, 160)
+                            : bg;
+                    const safeBg = thumb ? reminkoSafeCssUrl(thumb) : '';
+                    const st = safeBg ? `style="background-image:url('${safeBg}')"` : '';
+                    return `<a class="anime-similar-card" href="${href}" draggable="false" title="${escapeHtmlText(a.title)}">
                 <div class="anime-similar-card__poster" ${st}></div>
                 <div class="anime-similar-card__title">${escapeHtmlText(a.title)}</div>
             </a>`;
-        })
-        .join('');
-    if (typeof reminkoEnhanceHorizontalDragScroll === 'function') {
-        reminkoEnhanceHorizontalDragScroll(similarGrid, { linkSelector: 'a.anime-similar-card' });
+                })
+                .join('');
+            if (typeof reminkoEnhanceHorizontalDragScroll === 'function') {
+                reminkoEnhanceHorizontalDragScroll(similarGrid, { linkSelector: 'a.anime-similar-card' });
+            }
+        };
+        if (typeof window.KodikCatalogStore?.load === 'function' && !window.KodikCatalogStore.isLoaded?.()) {
+            window.KodikCatalogStore.load()
+                .catch(() => null)
+                .finally(paint);
+        } else {
+            paint();
+        }
+    };
+    // Похожие — ниже fold; грузим каталог только при появлении секции в viewport.
+    if ('IntersectionObserver' in window) {
+        const section = document.getElementById('animeSimilarSection') || similarGrid;
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    io.disconnect();
+                    run();
+                }
+            },
+            { root: null, rootMargin: '160px', threshold: 0.01 }
+        );
+        io.observe(section);
+    } else if (window.ReminkoBoot && typeof window.ReminkoBoot.lateIdle === 'function') {
+        window.ReminkoBoot.lateIdle(run, 45000);
+    } else {
+        setTimeout(run, 45000);
     }
 }
 
@@ -1714,12 +1780,13 @@ async function renderAnimeDetail(anime) {
     const searchTitle = anime.titleAlt || anime.title;
     const looksRussianText = (s) => /[а-яёА-ЯЁ]/.test(String(s || ''));
     
-    const initialPoster = reminkoSafeImageUrl(
-        anime.posterUrl ||
-        (anime.poster && String(anime.poster).trim()) ||
-        null,
-        ''
-    );
+    const rawPoster =
+        anime.posterUrl || (anime.poster && String(anime.poster).trim()) || null;
+    const optimizedPoster =
+        rawPoster && typeof reminkoCardPosterThumbUrl === 'function'
+            ? reminkoCardPosterThumbUrl(rawPoster, anime, 480)
+            : rawPoster;
+    const initialPoster = reminkoSafeImageUrl(optimizedPoster || rawPoster, '');
     const initialPosterCss = initialPoster ? reminkoSafeCssUrl(initialPoster) : '';
     const posterStyle = initialPoster
         ? `background-image: url('${initialPosterCss}'); background-size: cover; background-position: center;`
@@ -1729,14 +1796,18 @@ async function renderAnimeDetail(anime) {
     // НЕ блокируем рендеринг - показываем страницу сразу с базовыми данными
     (async () => {
         try {
-            // Приоритет 1: Быстрый API для постера
-            if (typeof getPosterFast === 'function') {
+            // Постер уже есть (в т.ч. prerender) — не подменяем тяжёлым JPEG с внешнего API.
+            if (!rawPoster && typeof getPosterFast === 'function') {
                 try {
                     const url = await Promise.race([
                         getPosterFast(searchTitle, 'anime'),
                         new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 3000))
                     ]);
-                    const safeUrl = reminkoSafeImageUrl(url, '');
+                    const thumb =
+                        typeof reminkoCardPosterThumbUrl === 'function'
+                            ? reminkoCardPosterThumbUrl(url, anime, 480)
+                            : url;
+                    const safeUrl = reminkoSafeImageUrl(thumb || url, '');
                     if (safeUrl && !safeUrl.startsWith('data:image')) {
                         const posterElement = container.querySelector('.anime-detail-poster');
                         if (posterElement) {

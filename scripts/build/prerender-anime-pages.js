@@ -139,9 +139,36 @@ function generateAnimePage(anime, template) {
 ${JSON.stringify(jsonLd, null, 2)}
     </script>
     <script>
-        // Pre-rendered данные для гидрации
+        // Pre-rendered данные для гидрации (без ожидания 5MB catalog JSON)
         window.__PRERENDERED_ANIME_ID__ = ${JSON.stringify(String(id))};
         window.__PRERENDERED_ANIME_SLUG__ = ${JSON.stringify(slug)};
+        window.__PRERENDERED_ANIME__ = ${JSON.stringify({
+            id: anime.id,
+            title: anime.title || null,
+            titleAlt: anime.titleAlt || null,
+            posterUrl: anime.posterUrl || null,
+            year: anime.year || null,
+            status: anime.status || null,
+            type: anime.type || null,
+            rating: anime.rating || null,
+            episodes: anime.episodes || null,
+            totalEpisodes: anime.totalEpisodes || null,
+            duration: anime.duration || null,
+            genres: Array.isArray(anime.genres) ? anime.genres : [],
+            mal_id: anime.mal_id || null,
+            studio: anime.studio || null,
+            description: anime.description ? String(anime.description).slice(0, 1200) : null,
+            isKodikCatalog: true,
+            _kodik: anime._kodik
+                ? {
+                      link: anime._kodik.link || null,
+                      kodikId: anime._kodik.kodikId || null,
+                      isSerial: anime._kodik.isSerial,
+                      lastSeason: anime._kodik.lastSeason,
+                      lastEpisode: anime._kodik.lastEpisode
+                  }
+                : null
+        })};
     </script>`;
 
     html = html.replace('</head>', `${headInsert}\n</head>`);

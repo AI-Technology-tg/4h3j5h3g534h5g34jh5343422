@@ -7,7 +7,7 @@
       html { background-color: #0b0b12; }
       body { margin: 0; background-color: #0b0b12; color: #e5e7eb; }
       </style>
-    <script src="../../scripts/desktop-only-guard.js?v=20261214clean1"></script>
+    <script src="../../scripts/desktop-only-guard.js?v=20261214perf4"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Кинжал Камуи — смотреть онлайн | Re-Minko</title>
     <meta name="description" content="Япония, середина XIX века. Дзиро — сирота, воспитанный доброй крестьянкой. Однако неожиданно приемную семью Дзиро убивают, а его самого соседи считают..." />
@@ -16,10 +16,10 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../../Fons/vavo/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="../../Fons/vavo/favicon-16x16.png">
     <link rel="manifest" href="../../Fons/vavo/site.webmanifest">
-    <link rel="stylesheet" href="../../styles/main.css?v=20261214clean1">
-    <link rel="stylesheet" href="../../styles/sidebar-layout.css?v=20261214clean1">
-    <link rel="stylesheet" href="../../styles/anime-view.css?v=20261214clean1">
-    <link rel="stylesheet" href="../../styles/portfolio.css?v=20261214clean1">
+    <link rel="stylesheet" href="../../styles/main.css?v=20261214perf1">
+    <link rel="stylesheet" href="../../styles/sidebar-layout.css?v=20261214perf1">
+    <link rel="stylesheet" href="../../styles/anime-view.css?v=20261214perf3">
+    <link rel="stylesheet" href="../../styles/portfolio.css?v=20261214perf1">
 
     <link rel="canonical" href="https://re-minko-anime.com/anime/кинжал-камуи-20500496/" />
     <meta property="og:title" content="Кинжал Камуи — смотреть онлайн | Re-Minko" />
@@ -49,9 +49,10 @@
 }
     </script>
     <script>
-        // Pre-rendered данные для гидрации
+        // Pre-rendered данные для гидрации (без ожидания 5MB catalog JSON)
         window.__PRERENDERED_ANIME_ID__ = "20500496";
         window.__PRERENDERED_ANIME_SLUG__ = "кинжал-камуи-20500496";
+        window.__PRERENDERED_ANIME__ = {"id":20500496,"title":"Кинжал Камуи","titleAlt":"Kamui no ken","posterUrl":"https://shikimori.io/uploads/poster/animes/496/ef786f91da14688b53d05bb36220e13e.jpeg","year":1985,"status":"Завершён","type":"Фильм","rating":6.6,"episodes":"1","totalEpisodes":1,"duration":132,"genres":["Драма","Исторический","Приключения","Фэнтези"],"mal_id":496,"studio":"Madhouse","description":"Япония, середина XIX века. Дзиро — сирота, воспитанный доброй крестьянкой. Однако неожиданно приемную семью Дзиро убивают, а его самого соседи считают убийцей. Все, что осталось у Дзиро, — старинный меч, который называют Божественным. Тэнкай, глава одного из кланов ниндзя, помогает Дзиро отомстить за смерть приемной матери и берет его в свой клан на обучение. Однако вскоре Дзиро осознает, что Тэнкай и его приспешники хотят захватить власть в стране. Не желая иметь с ними ничего общего, юноша убегает из клана и пытается узнать, кем были его настоящие родители. Однако для того, чтобы узнать правду, ему приходится совершить кругосветное путешествие...","isKodikCatalog":true,"_kodik":{"link":"//kodikplayer.com/video/57508/279a08aff41068e433dfbf4d89614d05/720p","kodikId":"movie-57508","isSerial":false,"lastSeason":1,"lastEpisode":1}};
     </script>
 </head>
 <body class="reminko-content-revealed">
@@ -93,33 +94,50 @@
         </main>
     </div>
 <!-- Локальные ключи (Kodik token, Supabase): скопируйте config.local.example.js > config.local.js в корне сайта -->
-    <script src="../../config.local.js" onerror="window.__reminkoNoLocalConfig=true"></script>
-    <script src="../../scripts/config.js?v=20261214clean1"></script>
-    <script src="../../scripts/anime-seo-url.js"></script>
-    <script src="../../scripts/kodik-catalog-store.js?v=20261214clean1"></script>
-    <script src="../../scripts/kodik-api.js"></script>
-    <script src="../../scripts/alloha-api.js?v=20261214clean1"></script>
-    <script src="../../scripts/kodik-catalog-resolve.js"></script>
-<script src="../../scripts/mature-content.js?v=20261214clean1"></script>
-    <script src="../../scripts/data.js?v=20261214clean1"></script>
-    <script src="../../scripts/shikimori-api.js?v=20261214clean1"></script>
-    <script src="../../scripts/jikan-api.js"></script>
-<script src="../../scripts/poster-api.js?v=20261214clean1"></script>
-    <script src="../../scripts/jikan-announced.js?v=20261214clean1"></script>
-    <script src="../../scripts/api.js"></script>
-    <script src="../../scripts/utils.js?v=20261214clean1"></script>
-    <script src="../../scripts/release-countdown.js?v=20261214clean1"></script>
-    <script src="../../scripts/seo-page.js"></script>
-    <script src="../../scripts/utils-notifications.js"></script>
-    <!-- Supabase SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.0"></script>
-    <script src="../../scripts/supabase-config.js?v=20261214clean1"></script>
-    <script src="../../scripts/navigation.js?v=20261214clean1"></script>
-    <script src="../../scripts/anime-stats.js?v=20261214clean1"></script>
-<script src="../../scripts/main.js"></script>
-
-<script src="../../scripts/anime-view.js?v=20261214clean1"></script>
-    <script src="../../scripts/kodik-change-domains.js"></script>
-    <script src="../../scripts/apply-navigation.js?v=20261214clean1"></script>
+    <script defer src="../../config.local.js" onerror="window.__reminkoNoLocalConfig=true"></script>
+    <script defer src="../../scripts/config.js?v=20261214perf1"></script>
+    <script defer src="../../scripts/anime-seo-url.js"></script>
+    <script defer src="../../scripts/kodik-catalog-store.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/kodik-api.js"></script>
+    <script defer src="../../scripts/alloha-api.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/kodik-catalog-resolve.js"></script>
+    <script defer src="../../scripts/mature-content.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/data.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/shikimori-api.js?v=20261214perf1"></script>
+    <script defer src="../../scripts/jikan-api.js"></script>
+    <script defer src="../../scripts/api.js"></script>
+    <script defer src="../../scripts/utils.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/release-countdown.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/seo-page.js"></script>
+    <script defer src="../../scripts/utils-notifications.js"></script>
+    <script defer src="../../scripts/navigation.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/anime-stats.js?v=20261214clean1"></script>
+    <script defer src="../../scripts/main.js"></script>
+    <script defer src="../../scripts/anime-view.js?v=20261214perf4"></script>
+    <script defer src="../../scripts/kodik-change-domains.js"></script>
+    <script defer src="../../scripts/apply-navigation.js?v=20261214perf1"></script>
+    <script>
+        (function () {
+            function injectSupabase() {
+                if (window.supabase || document.querySelector('script[data-reminko-supabase]')) return;
+                var s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.0';
+                s.defer = true;
+                s.dataset.reminkoSupabase = '1';
+                s.onload = function () {
+                    var c = document.createElement('script');
+                    c.src = '/scripts/supabase-config.js?v=20261214perf1';
+                    c.defer = true;
+                    document.body.appendChild(c);
+                };
+                document.body.appendChild(s);
+            }
+            if (window.ReminkoBoot && typeof window.ReminkoBoot.lateIdle === 'function') {
+                window.ReminkoBoot.lateIdle(injectSupabase, 8000);
+            } else {
+                setTimeout(injectSupabase, 8000);
+            }
+        })();
+    </script>
 </body>
 </html>

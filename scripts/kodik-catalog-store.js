@@ -164,11 +164,16 @@
      * Полный load() позже перезапишет список целиком.
      */
     function mergeLightItems(list) {
-        if (_loaded || !Array.isArray(list) || !list.length) return;
+        // Даже после firstpage/full можно дополнять индекс (prerender title item).
+        if (!Array.isArray(list) || !list.length) return;
         for (const a of list) {
             if (!a || a.id == null) continue;
             const id = parseInt(a.id, 10);
-            if (!Number.isFinite(id) || _byId.has(id)) continue;
+            if (!Number.isFinite(id)) continue;
+            if (_byId.has(id)) {
+                if (!_loaded) _byId.set(id, { ..._byId.get(id), ...a });
+                continue;
+            }
             _byId.set(id, a);
             _items.push(a);
         }

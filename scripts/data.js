@@ -705,10 +705,20 @@ if (typeof window !== 'undefined') {
 
 // Получить аниме по ID (сравнение через число — id в данных может быть number или string)
 function getAnimeById(id) {
-    const allAnime = getAllAnime();
     const num = parseInt(id, 10);
     if (Number.isNaN(num)) return undefined;
-    return allAnime.find(anime => parseInt(anime.id, 10) === num);
+    try {
+        const pre = typeof window !== 'undefined' ? window.__PRERENDERED_ANIME__ : null;
+        if (pre && parseInt(pre.id, 10) === num) return pre;
+    } catch (_) {
+        /* ignore */
+    }
+    if (typeof window !== 'undefined' && window.KodikCatalogStore && typeof window.KodikCatalogStore.getById === 'function') {
+        const fromStore = window.KodikCatalogStore.getById(num);
+        if (fromStore) return fromStore;
+    }
+    const allAnime = getAllAnime();
+    return allAnime.find((anime) => parseInt(anime.id, 10) === num);
 }
 
 // === Аниме с главной (Jikan) в каталоге и поиске; id = 10_000_000 + mal_id ===

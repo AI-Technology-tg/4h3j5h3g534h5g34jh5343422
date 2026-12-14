@@ -10,6 +10,7 @@ const PUBLIC_DATA_FILES = [
     // Lite catalog for runtime (no descriptions/_automation); full JSON stays in repo for prerender/build.
     'kodik-anime-catalog-lite.json',
     'kodik-anime-catalog-firstpage.json',
+    'kodik-anime-search-index.json',
     'kodik-announced.json',
     'kodik-calendar.json',
     'kodik-home-strips.json',
@@ -262,16 +263,22 @@ function writeLiteCatalog() {
     const mb = (fs.statSync(litePath).size / (1024 * 1024)).toFixed(2);
     console.log(`[public-build] lite catalog ${mb} MB (${liteItems.length} items)`);
 
+    // Совпадает с дефолтным сортом каталога (year-desc).
     const ranked = liteItems.slice().sort((a, b) => {
-        const ra = Number(a.rating) || 0;
-        const rb = Number(b.rating) || 0;
-        if (rb !== ra) return rb - ra;
-        return (Number(b.year) || 0) - (Number(a.year) || 0);
+        const ya = Number(a.year) || 0;
+        const yb = Number(b.year) || 0;
+        if (yb !== ya) return yb - ya;
+        return (Number(b.rating) || 0) - (Number(a.rating) || 0);
     });
     const firstPath = path.join(ROOT, 'data/kodik-anime-catalog-firstpage.json');
     const first = {
-        meta: { firstPage: true, count: (data.meta && data.meta.count) || liteItems.length },
-        items: ranked.slice(0, 48)
+        meta: {
+            firstPage: true,
+            count: (data.meta && data.meta.count) || liteItems.length,
+            sort: 'year-desc',
+            pageSize: 72
+        },
+        items: ranked.slice(0, 72)
     };
     fs.writeFileSync(firstPath, JSON.stringify(first), 'utf8');
     console.log(

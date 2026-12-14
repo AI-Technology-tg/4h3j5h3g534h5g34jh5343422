@@ -7,7 +7,7 @@
       html { background-color: #0b0b12; }
       body { margin: 0; background-color: #0b0b12; color: #e5e7eb; }
       </style>
-    <script src="../scripts/desktop-only-guard.js?v=20261214clean1"></script>
+    <script src="../scripts/desktop-only-guard.js?v=20261214perf4"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Каталог аниме — Re-Minko</title>
     <meta
@@ -159,27 +159,22 @@
     <script defer src="../config.local.js" onerror="window.__reminkoNoLocalConfig=true"></script>
     <script defer src="../scripts/config.js?v=20261214perf1"></script>
     <script defer src="../scripts/anime-seo-url.js"></script>
-    <script defer src="../scripts/kodik-catalog-store.js?v=20261214perf3"></script>
+    <script defer src="../scripts/kodik-catalog-store.js?v=20261214perf4"></script>
     <script defer src="../scripts/kodik-announced-filter.js?v=20260725q"></script>
     <script defer src="../scripts/mature-content.js?v=20261214clean1"></script>
-    <script defer src="../scripts/data.js?v=20261214clean1"></script>
-
-<script defer src="../scripts/shikimori-api.js?v=20261214perf1"></script>
-    <script defer src="../scripts/jikan-api.js"></script>
-<script defer src="../scripts/poster-api.js?v=20260724s"></script>
-    <script defer src="../scripts/jikan-announced.js?v=20261201paths1"></script>
+    <script defer src="../scripts/data.js?v=20261214perf4"></script>
+    <script defer src="../scripts/shikimori-api.js?v=20261214perf1"></script>
     <script defer src="../scripts/api.js"></script>
-    <script defer src="../scripts/utils.js?v=20261214perf2"></script>
+    <script defer src="../scripts/utils.js?v=20261214perf4"></script>
     <script defer src="../scripts/utils-notifications.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.0"></script>
-    <script defer src="../scripts/supabase-config.js?v=20261214perf1"></script>
-    <script defer src="../scripts/navigation.js?v=20261214perf1"></script>
+    <script defer src="../scripts/navigation.js?v=20261214perf4"></script>
     <script defer src="../scripts/anime-stats.js"></script>
     <script defer src="../scripts/main.js"></script>
     <script defer src="../scripts/release-countdown.js?v=20261013cache1"></script>
-    <script defer src="../scripts/catalog.js?v=20261214perf1"></script>
+    <script defer src="../scripts/catalog.js?v=20261214perf4"></script>
     <script defer src="../scripts/apply-navigation.js?v=20261214perf1"></script>
     <script>
+        // Полный lite JSON (~5MB) — только по поиску/фильтру/странице > firstpage.
         document.addEventListener('DOMContentLoaded', async () => {
             const store = window.KodikCatalogStore;
             if (store && typeof store.loadFirstPage === 'function') {
@@ -190,19 +185,6 @@
                 }
             }
             if (typeof loadGenres === 'function') loadGenres();
-            // Полный каталог — после первого экрана (не блокирует LCP).
-            const loadFull = () => {
-                if (store && typeof store.load === 'function') {
-                    store.load().catch((e) => console.warn('[Catalog] Kodik catalog:', e));
-                }
-            };
-            if (window.ReminkoBoot && typeof window.ReminkoBoot.lateIdle === 'function') {
-                window.ReminkoBoot.lateIdle(loadFull, 2500);
-            } else if ('requestIdleCallback' in window) {
-                setTimeout(() => requestIdleCallback(loadFull, { timeout: 4000 }), 2000);
-            } else {
-                setTimeout(loadFull, 2500);
-            }
         });
     </script>
 </body>
