@@ -1894,13 +1894,11 @@ async function renderAnimeDetail(anime) {
     wireAnimePlayerTabs();
     refreshAnimeViewCountdown(anime, anime._jikanRaw || null, null);
     void hydrateAnimeViewCountdownSchedule(anime);
-    updateFavoriteButton(animeIdInt);
     queueMicrotask(() => {
         if (typeof window.reminkoApplySidebarMaintenanceLocks === 'function') {
             window.reminkoApplySidebarMaintenanceLocks();
         }
-        updateFavoriteButton(animeIdInt);
-        void hydrateFranchiseSeasonsStrip(
+            void hydrateFranchiseSeasonsStrip(
             animeIdInt,
             anime.title,
             anime.titleAlt || searchTitle,
@@ -2862,13 +2860,7 @@ async function applyAllohaIframeSrc(anime, episode) {
 }
 
 function pushWatchActivity(anime) {
-    if (typeof DirectMessagesService === 'undefined') return;
-    if (!anime || !animeEligibleForWatchHistory(anime)) return;
-    DirectMessagesService.updateActivity({
-        type: 'watching',
-        title: anime.title || anime.titleAlt || 'Аниме',
-        animeId: anime.id
-    }).catch(() => {});
+    /* site DMs / activity removed */
 }
 
 function initAnnouncedJikanPlayer(anime) {
@@ -3081,133 +3073,8 @@ function toggleFullscreenPlayer() {
 }
 
 function closePlayer() {
-    if (typeof DirectMessagesService !== 'undefined') {
-        DirectMessagesService.clearActivity().catch(() => {});
-    }
+    /* no-op: activity / favorites UI removed */
 }
-
-function setFavoriteButtonState(animeId, inFavorites) {
-    animeId = parseInt(animeId, 10);
-    const favoriteBtn = document.getElementById('favoriteBtn');
-    if (!favoriteBtn || Number.isNaN(animeId)) return;
-    const on = !!inFavorites;
-    favoriteBtn.classList.toggle('is-favorite', on);
-    favoriteBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    favoriteBtn.textContent = on ? '❤️ В избранном' : '🤍 В избранное';
-    favoriteBtn.onclick = (e) => {
-        if (e) e.preventDefault();
-        if (on) handleRemoveFromFavorites(animeId);
-        else handleAddToFavorites(animeId);
-    };
-}
-
-function handleAddToFavorites(animeId) {
-    animeId = parseInt(animeId, 10);
-
-    const favBtn = document.getElementById('favoriteBtn');
-    if (favBtn && (favBtn.disabled || favBtn.classList.contains('reminko-maint-locked'))) {
-        if (typeof showWarning === 'function') showWarning('Раздел в разработке');
-        return;
-    }
-
-    // Site auth removed — favorites live in the desktop app.
-    if (typeof showWarning === 'function') {
-        showWarning('Избранное доступно в программе Re — Minko для Windows');
-    }
-    return;
-
-    if (typeof window.addToFavorites === 'undefined') {
-        showError('Ошибка: функция добавления в избранное не найдена');
-        return;
-    }
-
-    Promise.resolve(window.addToFavorites(animeId)).then((result) => {
-        if (!result) return;
-        if (result.success) {
-            setFavoriteButtonState(animeId, true);
-            if (result.message && typeof showSuccess === 'function') showSuccess(result.message);
-            void updateFavoriteButton(animeId);
-        } else if (result.message && typeof showError === 'function') {
-            showError(result.message);
-        }
-    });
-}
-
-function handleRemoveFromFavorites(animeId) {
-    animeId = parseInt(animeId, 10);
-
-    const favBtn = document.getElementById('favoriteBtn');
-    if (favBtn && (favBtn.disabled || favBtn.classList.contains('reminko-maint-locked'))) {
-        if (typeof showWarning === 'function') showWarning('Раздел в разработке');
-        return;
-    }
-
-    if (typeof window.removeFromFavorites === 'undefined') {
-        showError('Ошибка: функция удаления из избранного не найдена');
-        return;
-    }
-
-    Promise.resolve(window.removeFromFavorites(animeId)).then((result) => {
-        if (!result) return;
-        if (result.success) {
-            setFavoriteButtonState(animeId, false);
-            if (result.message && typeof showSuccess === 'function') showSuccess(result.message);
-            void updateFavoriteButton(animeId);
-        } else if (result.message && typeof showError === 'function') {
-            showError(result.message);
-        }
-    });
-}
-
-async function updateFavoriteButton(animeId) {
-    animeId = parseInt(animeId, 10);
-    if (Number.isNaN(animeId)) return;
-
-    try {
-        if (typeof loadFavorites === 'function') await loadFavorites();
-    } catch (_) {
-        /* ignore */
-    }
-
-    const on = typeof isInFavorites === 'function' ? isInFavorites(animeId) : false;
-    setFavoriteButtonState(animeId, on);
-
-    queueMicrotask(() => {
-        if (typeof window.reminkoApplySidebarMaintenanceLocks === 'function') {
-            window.reminkoApplySidebarMaintenanceLocks();
-        }
-    });
-}
-
-function handleFavoriteClick(animeId) {
-    animeId = parseInt(animeId, 10);
-
-    const favBtn = document.getElementById('favoriteBtn');
-    if (favBtn && (favBtn.disabled || favBtn.classList.contains('reminko-maint-locked'))) {
-        if (typeof showWarning === 'function') showWarning('Раздел в разработке');
-        return;
-    }
-
-    if (typeof isInFavorites === 'function' && isInFavorites(animeId)) {
-        handleRemoveFromFavorites(animeId);
-    } else {
-        handleAddToFavorites(animeId);
-    }
-}
-
-function reminkoBindFavoriteButtonAutoRefresh() {
-    if (window.__reminkoFavBtnBound) return;
-    window.__reminkoFavBtnBound = true;
-    window.addEventListener('reminko:favorites-loaded', () => {
-        const btn = document.getElementById('favoriteBtn');
-        if (!btn) return;
-        const id =
-            parseInt(new URLSearchParams(window.location.search).get('id') || '', 10) ||
-            parseInt(sessionStorage.getItem('viewAnimeId') || '', 10);
-        if (!Number.isNaN(id) && id > 0) void updateFavoriteButton(id);
-    });
-}
-reminkoBindFavoriteButtonAutoRefresh();
 
 // Глобальные экспорты для плеера (необходимы для onclick в HTML)
 window.playAnime = playAnime;
@@ -3218,7 +3085,6 @@ window.prevEpisode = prevEpisode;
 window.nextEpisode = nextEpisode;
 window.goToEpisode = goToEpisode;
 window.toggleFullscreenPlayer = toggleFullscreenPlayer;
-window.handleFavoriteClick = handleFavoriteClick;
 
 // Восстановление после «Назад» (bfcache): иначе iframe остаётся на промежуточной ошибке Kodik.
 window.addEventListener('pageshow', (ev) => {

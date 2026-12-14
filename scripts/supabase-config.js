@@ -63,10 +63,9 @@ function reminkoSyncAuthStorage() { /* site auth removed */ }
 window.reminkoSyncAuthStorage = reminkoSyncAuthStorage;
 
 
-const REMINKO_CREATOR_EMAIL = 'creator@reminko.com';
 const REMINKO_MAINT_STORAGE_KEY = 'reminko_maintenance_v1';
-/** Ключи data-maint-lock, открытые даже без записи в extra_allowed_routes (см. reminkoPathAllowedDuringMaintenance). */
-const REMINKO_MAINT_ALWAYS_UNLOCK_KEYS = new Set(['messages']);
+/** Ключи data-maint-lock, открытые даже без записи в extra_allowed_routes. */
+const REMINKO_MAINT_ALWAYS_UNLOCK_KEYS = new Set();
 
 function reminkoMaintPathname() {
     return String(window.location.pathname || '').replace(/\\/g, '/');
@@ -97,52 +96,19 @@ function reminkoPathMatchesExtraRoute(pathname, key) {
     const p = pathname.toLowerCase();
     const file = p.split('/').pop() || '';
     switch (key) {
-        case 'info':
-            return reminkoPathIsInfoPage(pathname);
         case 'home':
             return file === 'index.html' || (p.endsWith('/') && !file.includes('.'));
-        case 'messages':
-            return file === 'messages.html';
-        case 'friends':
-            return file === 'friends.html';
-        case 'watch_together':
-            return file === 'watch-together.html';
-        case 'profile':
-            return file === 'profile.html';
-        case 'favorites':
-            return file === 'favorites.html';
-        case 'history':
-            return file === 'history.html';
-        case 'favorites-manga':
-            return file === 'favorites-manga.html';
-        case 'manga_catalog':
-            return (
-                p.includes('/catalog/manga') ||
-                (file === 'manga.html' && p.includes('catalog')) ||
-                (p.includes('/manga/') && (file === 'view.html' || file === 'reader.html'))
-            );
-        case 'minko_ai':
-            return file === 'minko-ai.html';
-        case 'calendar':
-            return p.includes('/catalog/calendar') || file === 'calendar.html';
-        case 'anime_4k':
-            return (
-                p.includes('/catalog/anime-4k') ||
-                file === 'anime-4k.html' ||
-                (p.includes('/anime/') && file === 'view-4k.html')
-            );
-        case 'admin':
-            return file === 'admin.html';
         case 'privacy':
             return reminkoPathIsLegalPage(pathname) && (file === 'privacy-policy.html' || p.includes('privacy-policy'));
         case 'terms':
             return reminkoPathIsLegalPage(pathname) && (file === 'terms-of-service.html' || p.includes('terms-of-service'));
-        case 'reader':
-            return file === 'reader.html';
-        case 'support':
-            return false;
-        case 'register':
-            return false;
+        case 'anime_catalog':
+            return (
+                (p.includes('/catalog/anime') && !p.includes('/catalog/anime-4k') && file !== 'anime-4k.html') ||
+                (file === 'anime.html' && p.includes('catalog'))
+            );
+        case 'anime_view':
+            return p.includes('/anime/') && (file === 'view.html' || !file.includes('.'));
         default:
             return false;
     }
@@ -151,27 +117,16 @@ function reminkoPathMatchesExtraRoute(pathname, key) {
 function reminkoPathAllowedDuringMaintenance(pathname, extraRoutes) {
     const p = pathname.toLowerCase();
     const file = p.split('/').pop() || '';
-    if (reminkoPathIsInfoPage(pathname)) return true;
     if (reminkoPathIsLegalPage(pathname)) return true;
     if (file === 'index.html' || (p.endsWith('/') && (!file || !file.includes('.')))) return true;
-    // ≈4K / calendar / minko_ai — только через extra_allowed_routes (иначе замок в меню врёт)
-    // Важно: anime-4k содержит подстроку /catalog/anime — исключаем явно
     if (
         (p.includes('/catalog/anime') && !p.includes('/catalog/anime-4k') && file !== 'anime-4k.html') ||
         (file === 'anime.html' && p.includes('catalog'))
     ) {
         return true;
     }
-    if (p.includes('/anime/') && file === 'view.html') return true;
-    if (p.includes('/catalog/manga') || (file === 'manga.html' && p.includes('catalog'))) return true;
-    if (p.includes('/manga/') && (file === 'view.html' || file === 'reader.html')) return true;
-    if (file === 'payment-success.html' || file === 'cancel-success.html') {
-        return true;
-    }
-    // ЛС и гостевой «Написать Создателю» (messages.html?creator=1) — не дублируем в extra_allowed_routes
-    if (file === 'messages.html') {
-        return true;
-    }
+    // anime/* (view.html и SEO-slug страницы)
+    if (p.includes('/anime/')) return true;
 
     const extras = new Set(extraRoutes || []);
     for (const k of extras) {
@@ -429,26 +384,6 @@ if (!window.__reminkoMaintNavClickBound) {
                             '?id=' +
                             encodeURIComponent(id);
                     }
-                } else if (low.includes('/manga/view') || low.includes('/manga/reader')) {
-                    const id =
-                        sessionStorage.getItem('viewMangaId') ||
-                        sessionStorage.getItem('mangaId') ||
-                        sessionStorage.getItem('readerMangaId');
-                    if (id) {
-                        path =
-                            String(window.location.pathname || '/manga/view.html') +
-                            '?id=' +
-                            encodeURIComponent(id);
-                    }
-                }
-            }
-            if (low.includes('profile.html') && !sp.get('user') && !sp.get('id')) {
-                const uid = new URLSearchParams(window.location.search || '').get('user');
-                if (uid) {
-                    path =
-                        String(window.location.pathname || '/profile.html') +
-                        '?user=' +
-                        encodeURIComponent(uid);
                 }
             }
         } catch (_) {

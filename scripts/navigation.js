@@ -358,39 +358,6 @@ class NavigationManager {
         });
     }
 
-    // Загрузка жанров в боковую панель (только в каталогах)
-    loadSidebarGenres() {
-        if (!this.shouldShowCatalogFilters()) return;
-        
-        const genresContainer = document.getElementById('sidebarGenres');
-        if (!genresContainer) return;
-        
-        if (typeof getAllGenres !== 'function') {
-            console.error('getAllGenres не найдена');
-            return;
-        }
-        
-        const catalogPath = `${this.basePath}catalog/anime.html`;
-        
-        const adultHide =
-            (typeof window !== 'undefined' && Array.isArray(window.reminkoAdultGenreLabels)
-                ? window.reminkoAdultGenreLabels
-                : ['Хентай', 'Эротика', 'Этти', 'Яой', 'Юри']);
-        const allGenres = getAllGenres().filter((genre) => !adultHide.includes(genre));
-        
-        genresContainer.innerHTML = allGenres.map(genre => `
-            <a href="${catalogPath}?genre=${encodeURIComponent(genre)}" class="sidebar-genre-link" data-genre="${genre}">
-                <span>${genre}</span>
-            </a>
-        `).join('');
-        
-        const allGenresLink = document.createElement('a');
-        allGenresLink.href = catalogPath;
-        allGenresLink.className = 'sidebar-genre-link sidebar-genre-link-all';
-        allGenresLink.innerHTML = '<span>Все жанры →</span>';
-        genresContainer.appendChild(allGenresLink);
-    }
-
     /** Случайное аниме — кнопка со значком в шапке рядом с поиском */
     initTopRandomAnime() {
         const buttons = Array.from(document.querySelectorAll('[data-random-anime]'));
@@ -847,29 +814,6 @@ class NavigationManager {
     initModalHandlers() { /* auth modals removed */ }
 
 }
-
-/**
- * Бейдж непрочитанных ЛС у «Сообщения». У #dmBadge класс .hidden с !important — снимаем при показе.
- */
-window.reminkoUpdateDmBadge = function reminkoUpdateDmBadge() {
-    if (typeof DirectMessagesService === 'undefined' || typeof DirectMessagesService.getTotalUnread !== 'function') {
-        return;
-    }
-    DirectMessagesService.getTotalUnread()
-        .then((count) => {
-            const dmBadge = document.getElementById('dmBadge');
-            if (!dmBadge) return;
-            if (count > 0) {
-                dmBadge.textContent = count > 99 ? '99+' : String(count);
-                dmBadge.classList.remove('hidden');
-                dmBadge.style.display = 'flex';
-            } else {
-                dmBadge.classList.add('hidden');
-                dmBadge.style.display = 'none';
-            }
-        })
-        .catch(() => {});
-};
 
 // Глобальный экземпляр
 window.navigationManager = new NavigationManager();

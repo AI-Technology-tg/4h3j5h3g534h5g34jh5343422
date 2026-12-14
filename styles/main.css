@@ -521,17 +521,6 @@ html {
     box-sizing: border-box;
 }
 
-/* Hero history/favorites: compact badge, never stretch over the poster */
-.home-hero-watch-countdown.jikan-card-countdown,
-.home-hero-fav-countdown.jikan-card-countdown {
-    left: 3px;
-    right: auto;
-    top: 3px;
-    bottom: auto;
-    width: max-content;
-    max-width: calc(100% - 6px);
-}
-
 .anime-year {
     position: absolute;
     top: 0.5rem;
@@ -1930,10 +1919,7 @@ html {
 
     .page-container,
     .catalog-main,
-    .anime-detail-shell,
-    .profile-container,
-    .friends-page,
-    .messages-page {
+    .anime-detail-shell {
         width: 100%;
         max-width: 100%;
         padding: 0.85rem;
@@ -2221,9 +2207,6 @@ html {
     .page-container,
     .catalog-main,
     .anime-detail-shell,
-    .profile-container,
-    .friends-page,
-    .messages-page,
     .home-container,
     .content-section {
         padding-left: var(--reminko-mobile-page-x) !important;
@@ -2823,11 +2806,6 @@ html {
         padding-bottom: calc(var(--reminko-mobile-nav-h) + env(safe-area-inset-bottom, 0px) + 0.55rem) !important;
     }
 
-    /* Чат Minko сам резервирует место под таббар */
-    body.minko-ai-page .main-content-wrapper {
-        padding-bottom: 0 !important;
-    }
-
     .content-section,
     .section,
     .home-section {
@@ -3277,9 +3255,6 @@ img.reminko-avatar-img {
     .catalog-main,
     .calendar-main,
     .anime-detail-shell,
-    .profile-container,
-    .friends-page,
-    .messages-page,
     .info-page {
         width: 100% !important;
         max-width: 100% !important;

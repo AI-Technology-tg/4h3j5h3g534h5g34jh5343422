@@ -1,31 +1,31 @@
-// РљРѕРЅС„РёРіСѓСЂР°С†РёСЏ РїСЂРёР»РѕР¶РµРЅРёСЏ
-// Р’РђР–РќРћ: РќРµ РєРѕРјРјРёС‚СЊС‚Рµ СЌС‚РѕС‚ С„Р°Р№Р» СЃ СЂРµР°Р»СЊРЅС‹РјРё СЃРµРєСЂРµС‚Р°РјРё РІ РїСѓР±Р»РёС‡РЅС‹Р№ СЂРµРїРѕР·РёС‚РѕСЂРёР№!
-// РСЃРїРѕР»СЊР·СѓР№С‚Рµ РїРµСЂРµРјРµРЅРЅС‹Рµ РѕРєСЂСѓР¶РµРЅРёСЏ РёР»Рё РѕС‚РґРµР»СЊРЅС‹Р№ С„Р°Р№Р» config.local.js
-// 
-// Р”Р»СЏ Р»РѕРєР°Р»СЊРЅРѕР№ СЂР°Р·СЂР°Р±РѕС‚РєРё СЃРѕР·РґР°Р№С‚Рµ config.local.js РІ РєРѕСЂРЅРµ РїСЂРѕРµРєС‚Р°:
+// Конфигурация приложения
+// ВАЖНО: Не коммитьте этот файл с реальными секретами в публичный репозиторий!
+// Используйте переменные окружения или отдельный файл config.local.js
+//
+// Для локальной разработки создайте config.local.js в корне проекта:
 // window.APP_CONFIG = { supabase: { url: '...', anonKey: '...' }, ... }
 
-/** РЎСЃС‹Р»РєРё-Р·Р°РіР»СѓС€РєРё РёР· РїСЂРёРјРµСЂРѕРІ: РёРЅР°С‡Рµ РїРµСЂРµРєСЂС‹РІР°СЋС‚ Р°РІС‚Рѕ-URL С‚РѕРіРѕ Р¶Рµ РґРѕРјРµРЅР° РЅР° Netlify */
+/** Ссылки-заглушки из примеров: иначе перекрывают авто-URL того же домена на Netlify */
 function _isPlaceholderMinkoChatProxyUrl(url) {
     const s = String(url || '').trim().toLowerCase();
     if (!s) return true;
     if (s.includes('your-netlify-subdomain')) return true;
-    if (s.includes('РІР°С€-РїРѕРґРґРѕРјРµРЅ') || s.includes('РІР°С€-СЃР°Р№С‚')) return true;
-    if (s.includes('<РІР°С€') || s.includes('xxxx.netlify.app')) return true;
+    if (s.includes('ваш-поддомен') || s.includes('ваш-сайт')) return true;
+    if (s.includes('<ваш') || s.includes('xxxx.netlify.app')) return true;
     return false;
 }
 
-// РљРѕРЅС„РёРіСѓСЂР°С†РёСЏ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ (РґР»СЏ СЂР°Р·СЂР°Р±РѕС‚РєРё)
-// Р•СЃР»Рё РµСЃС‚СЊ window.APP_CONFIG РѕС‚ config.local.js, РёСЃРїРѕР»СЊР·СѓРµРј РµРіРѕ Р·РЅР°С‡РµРЅРёСЏ
+// Конфигурация по умолчанию (для разработки)
+// Если есть window.APP_CONFIG от config.local.js, используем его значения
 const APP_CONFIG = {
     /**
-     * РњРµРЅСЏР№С‚Рµ РїСЂРё РєР°Р¶РґРѕРј РґРµРїР»РѕРµ: РїРѕР»СЊР·РѕРІР°С‚РµР»Рё РїРѕР»СѓС‡Р°С‚ СЃРІРµР¶РёРµ HTML/JS Р±РµР· Ctrl+F5.
-     * Р”РѕР»Р¶РЅРѕ СЃРѕРІРїР°РґР°С‚СЊ СЃ REMINKO_ASSET_VERSION РІ scripts/desktop-only-guard.js.
+     * Меняйте при каждом деплое: пользователи получат свежие HTML/JS без Ctrl+F5.
+     * Должно совпадать с REMINKO_ASSET_VERSION в scripts/desktop-only-guard.js.
      */
-    assetVersion: '20260724e',
+    assetVersion: '20261214clean1',
     /**
-     * РџСѓР±Р»РёС‡РЅС‹Р№ URL СЃР°Р№С‚Р° Р±РµР· СЃР»СЌС€Р° РІ РєРѕРЅС†Рµ (РґР»СЏ СЃСЃС‹Р»РѕРє РёР· JS). РќР° РїСЂРѕРґРµ Р·Р°РґР°Р№С‚Рµ РІ config.local.js.
-     * Р”РѕР»Р¶РµРЅ СЃРѕРІРїР°РґР°С‚СЊ СЃ РґРѕРјРµРЅРѕРј РІ canonical (index.html) Рё sitemap.xml.
+     * Публичный URL сайта без слэша в конце (для ссылок из JS). На проде задайте в config.local.js.
+     * Должен совпадать с доменом в canonical (index.html) и sitemap.xml.
      */
     siteOrigin:
         typeof window.APP_CONFIG?.siteOrigin === 'string' && window.APP_CONFIG.siteOrigin.trim()
@@ -37,49 +37,38 @@ const APP_CONFIG = {
               ? window.location.origin
               : 'https://re-minko-anime.com',
 
-    /**
-     * UUID РїСЂРѕС„РёР»СЏ РЎРѕР·РґР°С‚РµР»СЏ РІ Supabase (auth.users / profiles) РґР»СЏ РіРѕСЃС‚РµРІРѕРіРѕ В«РќР°РїРёСЃР°С‚СЊ РЎРѕР·РґР°С‚РµР»СЋВ».
-     * РђРІС‚РѕСЂРёР·Р°С†РёСЏ РЅРµ РґРѕР»Р¶РЅР° РѕРїРёСЂР°С‚СЊСЃСЏ РЅР° username РёР»Рё РёР·РјРµРЅСЏРµРјС‹Рµ РїРѕР»СЏ profiles.
-     */
-    siteCreatorUserId: (() => {
-        const v = window.APP_CONFIG?.siteCreatorUserId;
-        if (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v.trim())) return v.trim();
-        // Subarik вЂ” Р·Р°РїР°СЃРЅРѕР№ UUID, РµСЃР»Рё config.local.js РЅРµ Р·Р°РґР°РЅ
-        return 'df1fe2c6-e1ad-4d7b-9676-0dc508ac04fb';
-    })(),
-
-    // Supabase РЅР°СЃС‚СЂРѕР№РєРё
+    // Supabase настройки
     supabase: {
         url: window.APP_CONFIG?.supabase?.url || 'https://ipsawgtsicxwkkkipchp.supabase.co',
-        // РџСѓР±Р»РёС‡РЅС‹Р№ РєР»СЋС‡: sb_publishable_вЂ¦ РёР»Рё legacy anon JWT. sb_secret_ / service_role вЂ” С‚РѕР»СЊРєРѕ РЅР° СЃРµСЂРІРµСЂРµ.
+        // Публичный ключ: sb_publishable_… или legacy anon JWT. sb_secret_ / service_role — только на сервере.
         anonKey:
             window.APP_CONFIG?.supabase?.anonKey ||
             'sb_publishable_dcESewUuxxhwdhag8VqsDg_NklGox9v'
     },
 
-    // Kodik: РІСЃС‚СЂР°РёРІР°РЅРёРµ С‡РµСЂРµР· Kodik API (kodik-api.com/search), РЅРµ С‡РµСЂРµР· kodik.info/find-player.
+    // Kodik: встраивание через Kodik API (kodik-api.com/search), не через kodik.info/find-player.
     kodik: {
-        /** РћСЃРЅРѕРІРЅРѕР№ РїР»РµРµСЂ (СЃСЃС‹Р»РєРё РёР· API РІРµРґСѓС‚ РЅР° kodikplayer.com) */
+        /** Основной плеер (ссылки из API ведут на kodikplayer.com) */
         playerOrigin:
             (window.APP_CONFIG?.kodik?.playerOrigin || 'https://kodikplayer.com').replace(
                 /\/$/,
                 ''
             ),
-        /** РџР»РµРµСЂ РґР»СЏ СЃРѕС†СЃРµС‚РµР№ */
+        /** Плеер для соцсетей */
         socialPlayerOrigin:
             (window.APP_CONFIG?.kodik?.socialPlayerOrigin || 'https://kodikonline.com').replace(
                 /\/$/,
                 ''
             ),
-        /** API Kodik (РґРѕРјРµРЅ Р·Р°РїСЂРѕСЃРѕРІ) */
+        /** API Kodik (домен запросов) */
         apiOrigin:
             (window.APP_CONFIG?.kodik?.apiOrigin || 'https://kodik-api.com').replace(/\/$/, ''),
         /**
-         * РўРѕРєРµРЅ Kodik API вЂ” С‚РѕР»СЊРєРѕ config.local.js (Р»РѕРєР°Р»СЊРЅР°СЏ СЂР°Р·СЂР°Р±РѕС‚РєР°).
-         * РќР° РїСЂРѕРґРµ: Netlify env KODIK_API_TOKEN + РїСЂРѕРєСЃРё apiProxyUrl (С‚РѕРєРµРЅ РЅРµ РІ С„Р°Р№Р»Р°С…).
+         * Токен Kodik API — только config.local.js (локальная разработка).
+         * На проде: Netlify env KODIK_API_TOKEN + прокси apiProxyUrl (токен не в файлах).
          */
         /**
-         * РџСЂРѕРєСЃРё Kodik РЅР° Netlify (/.netlify/functions/kodik-proxy). РќР° РїСЂРѕРґРµ Р±РµР· apiToken РІ config.local.js.
+         * Прокси Kodik на Netlify (/.netlify/functions/kodik-proxy). На проде без apiToken в config.local.js.
          */
         apiProxyUrl:
             typeof window.APP_CONFIG?.kodik?.apiProxyUrl === 'string' &&
@@ -89,33 +78,33 @@ const APP_CONFIG = {
         useKodikProxy:
             window.APP_CONFIG?.kodik?.useKodikProxy !== false,
         /**
-         * РљРѕРјРїР°РєС‚РЅС‹Р№ РєР°С‚Р°Р»РѕРі РёР· РґР°РјРїР° Kodik (СЃР±РѕСЂРєР°: node scripts/build/kodik-build-catalog.js)
+         * Компактный каталог из дампа Kodik (сборка: node scripts/build/kodik-build-catalog.js)
          */
         catalogPath:
             typeof window.APP_CONFIG?.kodik?.catalogPath === 'string' &&
             window.APP_CONFIG.kodik.catalogPath.trim()
                 ? window.APP_CONFIG.kodik.catalogPath.trim()
                 : 'data/kodik-anime-catalog.json',
-        /** РџР°РїРєР° СЃ СЃС‹СЂС‹РјРё РґР°РјРїР°РјРё Kodik (РѕР±РЅРѕРІР»РµРЅРёРµ СЂР°Р· РІ С‡Р°СЃ СЃ kodik-api.com) */
+        /** Папка с сырыми дампами Kodik (обновление раз в час с kodik-api.com) */
         dumpDir: window.APP_CONFIG?.kodik?.dumpDir || 'kodik base',
         apiToken:
             typeof window.APP_CONFIG?.kodik?.apiToken === 'string'
                 ? window.APP_CONFIG.kodik.apiToken.trim()
                 : '',
         /**
-         * РћРїС†РёРѕРЅР°Р»СЊРЅРѕ: РїРµСЂРµРѕРїСЂРµРґРµР»РµРЅРёРµ РґР»СЏ scripts/kodik-change-domains.js
+         * Опционально: переопределение для scripts/kodik-change-domains.js
          * (fromDomains, toDomain, onDomReady)
          */
         domainReplace: window.APP_CONFIG?.kodik?.domainReplace,
         /**
-         * Р—Р°РіСЂСѓР·РєР° change-domains.min.js СЃ kodik-add.com (РїРѕРґРјРµРЅР° СЃС‚Р°СЂС‹С… РґРѕРјРµРЅРѕРІ РІ СЃСЃС‹Р»РєР°С… РїР»РµРµСЂР°).
-         * РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ РІС‹РєР»СЋС‡РµРЅРѕ.
+         * Загрузка change-domains.min.js с kodik-add.com (подмена старых доменов в ссылках плеера).
+         * По умолчанию выключено.
          */
         loadChangeDomainsScript:
             window.APP_CONFIG?.kodik?.loadChangeDomainsScript === true
     },
 
-    /** Shikimori REST вЂ” РЅР° РїСЂРѕРґРµ С‡РµСЂРµР· /.netlify/functions/shikimori-proxy (CORS) */
+    /** Shikimori REST — на проде через /.netlify/functions/shikimori-proxy (CORS) */
     shikimori: {
         apiProxyUrl:
             typeof window.APP_CONFIG?.shikimori?.apiProxyUrl === 'string' &&
@@ -148,20 +137,9 @@ const APP_CONFIG = {
                 : '5a771606f77f3854920b81cafbb4df'
     },
 
-    /** РљР°С‚Р°Р»РѕРі СЂСѓСЃСЃРєРѕР№ РјР°РЅРіРё ReManga (СЃР±РѕСЂРєР°: node scripts/build/remanga-build-catalog.js) */
-    remanga: {
-        catalogPath:
-            typeof window.APP_CONFIG?.remanga?.catalogPath === 'string' &&
-            window.APP_CONFIG.remanga.catalogPath.trim()
-                ? window.APP_CONFIG.remanga.catalogPath.trim()
-                : 'data/remanga-manga-catalog.json',
-        siteOrigin:
-            (window.APP_CONFIG?.remanga?.siteOrigin || 'https://remanga.org').replace(/\/$/, ''),
-    },
-    
     /**
-     * URL РїСЂРѕРєСЃРё С‡Р°С‚Р° Minko (POST /chat). РќР° РїСЂРѕРґРµ вЂ” Netlify РёР· РїР°РїРєРё minko-netlify-proxy; РёРЅР°С‡Рµ localhost.
-     * РџРµСЂРµРѕРїСЂРµРґРµР»РёС‚Рµ РІ config.local.js, РµСЃР»Рё РґСЂСѓРіРѕР№ РїРѕРґРґРѕРјРµРЅ Netlify.
+     * URL прокси чата Minko (POST /chat). На проде — Netlify из папки minko-netlify-proxy; иначе localhost.
+     * Переопределите в config.local.js, если другой поддомен Netlify.
      */
     minkoChatProxy: (() => {
         const raw =
@@ -174,7 +152,7 @@ const APP_CONFIG = {
             const h = window.location?.hostname || '';
             const proto = window.location?.protocol || '';
             const isLocal = h === 'localhost' || h === '127.0.0.1';
-            // РћРґРёРЅ РґРµРїР»РѕР№ РЅР° Netlify: POST /chat РЅР° С‚РѕРј Р¶Рµ origin (РєРѕСЂРЅРµРІРѕР№ netlify.toml).
+            // Один деплой на Netlify: POST /chat на том же origin (корневой netlify.toml).
             if (!isLocal && h && (proto === 'https:' || proto === 'http:')) {
                 const origin = window.location.origin.replace(/\/$/, '');
                 if (origin) return `${origin}/chat`;
@@ -183,16 +161,16 @@ const APP_CONFIG = {
         return 'http://localhost:3334/chat';
     })(),
 
-    /** POST РіРµРЅРµСЂР°С†РёРё Р°РІР°С‚Р°СЂР° (OpenAI С‡РµСЂРµР· РїСЂРѕРєСЃРё BOT). РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ С‚РѕС‚ Р¶Рµ С…РѕСЃС‚, С‡С‚Рѕ Рё С‡Р°С‚, РїСѓС‚СЊ /avatar */
+    /** POST генерации аватара (OpenAI через прокси BOT). По умолчанию тот же хост, что и чат, путь /avatar */
     minkoAvatarProxy:
         typeof window.APP_CONFIG?.minkoAvatarProxy === 'string' && window.APP_CONFIG.minkoAvatarProxy.trim()
             ? window.APP_CONFIG.minkoAvatarProxy.trim()
             : null,
 
     /**
-     * POST/GET РіРµРЅРµСЂР°С†РёРё Р°РІР°С‚Р°СЂР° С‡РµСЂРµР· Grok (xAI) РЅР° Netlify.
-     * РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ: /.netlify/functions/minko-avatar-grok РЅР° С‚РѕРј Р¶Рµ origin (РЅРµ localhost).
-     * РќР° localhost Р·Р°РґР°Р№С‚Рµ РїРѕР»РЅС‹Р№ URL РґРµРїР»РѕСЏ РІ config.local.js.
+     * POST/GET генерации аватара через Grok (xAI) на Netlify.
+     * По умолчанию: /.netlify/functions/minko-avatar-grok на том же origin (не localhost).
+     * На localhost задайте полный URL деплоя в config.local.js.
      */
     minkoAvatarGrokUrl: (() => {
         const raw =
@@ -224,29 +202,29 @@ const APP_CONFIG = {
     })(),
 
     /**
-     * РћРїС†РёРѕРЅР°Р»СЊРЅРѕ: URL РґР»СЏ РїСЂРѕРІРµСЂРєРё В«РєР°СЂС‚РёРЅРѕС‡РЅРѕРіРѕВ» РїСЂРѕРєСЃРё (Grok) РІ СЃС‚Р°С‚СѓСЃРµ С‡Р°С‚Р°.
-     * РќР° РїСЂРѕРґРµ localhost:3333 РЅРµ РїРёРЅРіСѓРµРј; Р·Р°РґР°Р№С‚Рµ РїСѓР±Р»РёС‡РЅС‹Р№ health, РµСЃР»Рё РЅСѓР¶РµРЅ С‚РѕС‡РЅС‹Р№ С„Р»Р°Рі.
+     * Опционально: URL для проверки «картиночного» прокси (Grok) в статусе чата.
+     * На проде localhost:3333 не пингуем; задайте публичный health, если нужен точный флаг.
      */
     minkoGrokHealth:
         typeof window.APP_CONFIG?.minkoGrokHealth === 'string' && window.APP_CONFIG.minkoGrokHealth.trim()
             ? window.APP_CONFIG.minkoGrokHealth.trim()
             : null,
 
-    // Minko AI РёСЃРїРѕР»СЊР·СѓРµС‚ С‚РѕР»СЊРєРѕ Grok С‡РµСЂРµР· Р»РѕРєР°Р»СЊРЅС‹Р№ РїСЂРѕРєСЃРё
+    // Minko AI использует только Grok через локальный прокси
 
-    // РќР°СЃС‚СЂРѕР№РєРё РѕРєСЂСѓР¶РµРЅРёСЏ
+    // Настройки окружения
     environment: {
-        isDev: window.location.hostname === 'localhost' || 
+        isDev: window.location.hostname === 'localhost' ||
                window.location.hostname === '127.0.0.1' ||
                window.location.search.includes('debug=true'),
-        isProduction: !window.location.hostname.includes('localhost') && 
+        isProduction: !window.location.hostname.includes('localhost') &&
                       !window.location.hostname.includes('127.0.0.1')
     },
 
     /**
-     * Р РµРєР»Р°РјРЅС‹Рµ Р±Р»РѕРєРё РЇРЅРґРµРєСЃР° (Р РЎРЇ) РґР»СЏ РѕС‚РґРµР»СЊРЅС‹С… СЃС‚СЂР°РЅРёС†.
-     * ID Р±Р»РѕРєРѕРІ РІРёРґР° R-A-12345678-1 РёР· РєР°Р±РёРЅРµС‚Р° Р РЎРЇ в†’ РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ в†’ РљРѕРґ Р±Р»РѕРєР°.
-     * Р—Р°РґР°С‘С‚СЃСЏ РІ config.local.js: window.APP_CONFIG.yandexRtb = { infoPageBlockIds: ['R-A-...'] };
+     * Рекламные блоки Яндекса (РСЯ) для отдельных страниц.
+     * ID блоков вида R-A-12345678-1 из кабинета РСЯ → Конструктор → Код блока.
+     * Задаётся в config.local.js: window.APP_CONFIG.yandexRtb = { infoPageBlockIds: ['R-A-...'] };
      */
     yandexRtb: {
         infoPageBlockIds: Array.isArray(window.APP_CONFIG?.yandexRtb?.infoPageBlockIds)
@@ -257,10 +235,10 @@ const APP_CONFIG = {
     },
 
     /**
-     * в‰€4K: Р»РёРјРёС‚ СЂР°Р·РјРµСЂР° РѕРґРЅРѕРіРѕ С„Р°Р№Р»Р° РґР»СЏ Р·Р°РіСЂСѓР·РєРё РІ Supabase Storage (Р±Р°Р№С‚С‹).
-     * РќР° Free С‚Р°СЂРёС„Рµ РіР»РѕР±Р°Р»СЊРЅС‹Р№ Р»РёРјРёС‚ Supabase вЂ” 50 MB (bucket 5 GB РЅРµ РїРѕРјРѕРіР°РµС‚).
-     * РџРѕСЃР»Рµ Pro: Dashboard в†’ Storage в†’ Settings в†’ Global file size limit (РґРѕ 5 GB),
-     * Р·Р°С‚РµРј РІ config.local.js: anime4k: { maxUploadBytes: 5368709120 }
+     * ≈4K: лимит размера одного файла для загрузки в Supabase Storage (байты).
+     * На Free тарифе глобальный лимит Supabase — 50 MB (bucket 5 GB не помогает).
+     * После Pro: Dashboard → Storage → Settings → Global file size limit (до 5 GB),
+     * затем в config.local.js: anime4k: { maxUploadBytes: 5368709120 }
      */
     anime4k: {
         maxUploadBytes:
@@ -269,10 +247,10 @@ const APP_CONFIG = {
                 ? Number(window.APP_CONFIG.anime4k.maxUploadBytes)
                 : 52_428_800
     }
-    
+
 };
 
-// Р­РєСЃРїРѕСЂС‚РёСЂСѓРµРј РєРѕРЅС„РёРіСѓСЂР°С†РёСЋ
+// Экспортируем конфигурацию
 window.APP_CONFIG = APP_CONFIG;
 
 function reminkoAssetVersion() {
@@ -284,7 +262,7 @@ function reminkoAssetVersion() {
 }
 window.reminkoAssetVersion = reminkoAssetVersion;
 
-// Р”Р»СЏ РѕР±СЂР°С‚РЅРѕР№ СЃРѕРІРјРµСЃС‚РёРјРѕСЃС‚Рё
+// Для обратной совместимости
 if (typeof SUPABASE_URL === 'undefined') {
     window.SUPABASE_URL = APP_CONFIG.supabase.url;
     window.SUPABASE_ANON_KEY = APP_CONFIG.supabase.anonKey;

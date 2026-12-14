@@ -1949,8 +1949,7 @@
     }
 
     .anime-grid > .page-placeholder,
-    .catalog-grid > .page-placeholder,
-    .manga-grid > .page-placeholder {
+    .catalog-grid > .page-placeholder {
         grid-column: 1 / -1;
         width: 100%;
         min-height: 180px;
