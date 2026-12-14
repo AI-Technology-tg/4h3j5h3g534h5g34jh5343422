@@ -1,6 +1,6 @@
 // Страница просмотра аниме
 
-/** Куда вести «Назад»: история браузера → previousUrl → каталог (не профиль по умолчанию). */
+/** Куда вести «Назад»: история браузера → previousUrl → каталог. */
 function resolveAnimeBackHref() {
     try {
         const stored = sessionStorage.getItem('previousUrl');
@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         clearTimeout(loadingTimeout);
         const devDetail =
             typeof reminkoIsSiteCreatorView === 'function' && reminkoIsSiteCreatorView()
-                ? `<p class="reminko-dev-only-host">${typeof reminkoWrapDevOnlyHtml === 'function' ? reminkoWrapDevOnlyHtml(`Аниме с ID ${escapeHtmlText(animeId)} не существует в базе Kodik.`, 'Только для создателя') : `Аниме с ID ${escapeHtmlText(animeId)} не существует в базе.`}</p>`
+                ? `<p class="reminko-dev-only-host">${typeof reminkoWrapDevOnlyHtml === 'function' ? reminkoWrapDevOnlyHtml(`Аниме с ID ${escapeHtmlText(animeId)} не существует в базе Kodik.`, 'Служебная пометка') : `Аниме с ID ${escapeHtmlText(animeId)} не существует в базе.`}</p>`
                 : '<p>Такого аниме пока нет в каталоге. Попробуйте поиск или вернитесь на главную.</p>';
         document.getElementById('animeContent').innerHTML = `
             <div class="page-placeholder">
@@ -3073,7 +3073,7 @@ function toggleFullscreenPlayer() {
 }
 
 function closePlayer() {
-    /* no-op: activity / favorites UI removed */
+    /* no-op */
 }
 
 // Глобальные экспорты для плеера (необходимы для onclick в HTML)

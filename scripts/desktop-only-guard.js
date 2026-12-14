@@ -99,10 +99,9 @@
 (function reminkoSecurityMonitorBoot(w, d) {
     if (!w || w.__reminkoSecurityMonitorBoot) return;
     w.__reminkoSecurityMonitorBoot = true;
-    var path = w.location.pathname || '';
-    var root = /\/(catalog|manga|anime)\//i.test(path) ? '../' : '';
     var script = d.createElement('script');
-    script.src = root + 'scripts/security-monitor.js?v=20260727console1';
+    // Абсолютный путь: /anime/<slug>/ ломает относительный ../scripts/
+    script.src = '/scripts/security-monitor.js?v=20260727console1';
     script.defer = true;
     (d.head || d.documentElement).appendChild(script);
 })(window, document);

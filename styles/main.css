@@ -601,6 +601,9 @@ html {
 }
 
 .anime-poster-go-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     appearance: none;
     border: none;
     cursor: pointer;
@@ -3905,7 +3908,7 @@ iframe {
     }
 }
 
-/* Error pages 404/410 (folio actions) */
+/* Error page (folio actions) */
 @media (max-width: 900px) {
     .folio-actions {
         display: flex;

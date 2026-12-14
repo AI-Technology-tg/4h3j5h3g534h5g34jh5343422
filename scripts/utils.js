@@ -520,7 +520,7 @@ function createAnimeCard(anime, clickHandler) {
         <a class="anime-card-seo-link" href="${reminkoEscapeHtml(seoHref)}" tabindex="-1" aria-hidden="true">${reminkoEscapeHtml(stats.title)}</a>
         <div class="anime-poster" style="${reminkoEscapeHtml(posterStyle)}">
             <div class="anime-poster-hover" aria-hidden="true">
-                <button type="button" class="anime-poster-go-btn">Перейти</button>
+                <span class="anime-poster-go-btn">Перейти</span>
             </div>
             <div class="anime-year">${reminkoEscapeHtml(stats.year)}</div>
             ${effectiveStatus ? `<div class="anime-status">${reminkoEscapeHtml(effectiveStatus)}</div>` : ''}

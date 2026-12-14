@@ -1499,6 +1499,9 @@ html.home-carousel-auto-off .home-section--kodik .home-horizontal-scroll {
 }
 
 .jikan-card-go-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     appearance: none;
     border: none;
     cursor: pointer;

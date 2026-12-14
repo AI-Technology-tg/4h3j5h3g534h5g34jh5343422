@@ -82,7 +82,7 @@ function reminkoPathIsInfoPage(pathname) {
     return false;
 }
 
-/** Юридические страницы — всегда доступны (OAuth, подвал меню, регистрация). */
+/** Юридические страницы — всегда доступны при техработах. */
 function reminkoPathIsLegalPage(pathname) {
     const p = String(pathname || '').toLowerCase().replace(/\\/g, '/');
     const file = p.split('/').filter(Boolean).pop() || '';

@@ -30,10 +30,7 @@ const APP_CONFIG = {
     siteOrigin:
         typeof window.APP_CONFIG?.siteOrigin === 'string' && window.APP_CONFIG.siteOrigin.trim()
             ? window.APP_CONFIG.siteOrigin.trim().replace(/\/$/, '')
-            : typeof window !== 'undefined' &&
-                window.location?.origin &&
-                !window.location.hostname.includes('localhost') &&
-                !window.location.hostname.includes('127.0.0.1')
+            : typeof window !== 'undefined' && window.location?.origin
               ? window.location.origin
               : 'https://re-minko-anime.com',
 
@@ -212,7 +209,6 @@ const APP_CONFIG = {
             ? window.APP_CONFIG.minkoGrokHealth.trim()
             : null,
 
-    // Minko AI использует только Grok через локальный прокси
 
     // Настройки окружения
     environment: {

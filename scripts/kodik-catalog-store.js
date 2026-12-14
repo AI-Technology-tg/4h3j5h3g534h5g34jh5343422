@@ -19,7 +19,13 @@
             (global.location && global.location.origin) ||
             '';
         const path = rel.replace(/^\//, '');
-        if (base && !base.includes('localhost') && !String(global.location?.protocol).startsWith('file')) {
+        const host = String((global.location && global.location.hostname) || '');
+        const isLocalHost =
+            host === 'localhost' ||
+            host === '127.0.0.1' ||
+            host === '[::1]' ||
+            String(global.location?.protocol || '').startsWith('file');
+        if (base && !isLocalHost && !base.includes('localhost') && !base.includes('127.0.0.1')) {
             return base.replace(/\/$/, '') + '/' + path;
         }
         const depth =

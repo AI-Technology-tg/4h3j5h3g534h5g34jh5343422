@@ -1180,9 +1180,6 @@
 #giveawayStatsBlock[hidden],
 .gw-stats[hidden],
 #giveawayAddSocialBlock[hidden],
-#giveawayLoginHint[hidden] {
-    display: none !important;
-}
 
 .gw-join.is-form-open #giveawayJoinBtn {
     display: none;

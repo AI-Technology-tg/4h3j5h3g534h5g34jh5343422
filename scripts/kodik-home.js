@@ -48,7 +48,13 @@
             (global.APP_CONFIG && global.APP_CONFIG.siteOrigin) ||
             (global.location && global.location.origin) ||
             '';
-        if (base && !base.includes('localhost') && !String(global.location?.protocol).startsWith('file')) {
+        const host = String((global.location && global.location.hostname) || '');
+        const isLocal =
+            host === 'localhost' ||
+            host === '127.0.0.1' ||
+            host === '[::1]' ||
+            String(global.location?.protocol || '').startsWith('file');
+        if (base && !isLocal && !base.includes('localhost') && !base.includes('127.0.0.1')) {
             return base.replace(/\/$/, '') + '/' + path.replace(/^\//, '');
         }
         const depth =
@@ -1321,7 +1327,7 @@
         <div class="jikan-card-poster">
             <img src="${global.reminkoEscapeHtml(imgUrl || placeholder)}" alt="" decoding="async" loading="${loadingAttr}" referrerpolicy="no-referrer" data-poster-fallback="1">
             <div class="jikan-card-poster-hover" aria-hidden="true">
-                <button type="button" class="jikan-card-go-btn">Перейти</button>
+                <span class="jikan-card-go-btn">Перейти</span>
             </div>
             ${score !== '—' ? `<div class="jikan-card-score">${global.reminkoEscapeHtml(score)}</div>` : ''}
             ${status ? `<div class="jikan-card-status">${global.reminkoEscapeHtml(status)}</div>` : ''}
@@ -1390,7 +1396,10 @@
         const card = document.createElement('a');
         card.className = 'jikan-card kodik-home-card kodik-home-see-all';
         card.href = href || 'catalog/anime.html';
-        card.setAttribute('aria-label', label ? `Посмотреть все: ${label}` : 'Посмотреть все');
+        const accessible = label
+            ? `Посмотреть все ${label}. В каталог. Все тайтлы раздела`
+            : 'Посмотреть все. В каталог. Все тайтлы раздела';
+        card.setAttribute('aria-label', accessible);
         card.innerHTML = `
         <div class="jikan-card-poster kodik-home-see-all__poster">
             <div class="kodik-home-see-all__inner">
@@ -1652,7 +1661,7 @@
                 const stats = document.getElementById('heroStats');
                 if (stats) stats.hidden = false;
                 // Полный 17MB каталог на главной НЕ грузим автоматически —
-                // только по запросу (поиск / история / избранное вне strips).
+                // полный каталог — только по запросу вне strips.
             } finally {
                 signalHomeReady();
             }

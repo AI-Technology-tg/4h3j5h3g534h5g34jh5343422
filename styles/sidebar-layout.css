@@ -454,47 +454,11 @@
     background: var(--hover-bg);
 }
 
-.btn-top-login,
-.btn-top-register {
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-    color: var(--text-color);
-    padding: 0.4rem 1rem;
-    border-radius: 5px;
-    box-shadow: var(--neon-glow);
-    border: 1px solid rgba(168, 85, 247, 0.5);
-}
 
-.btn-top-login:hover,
-.btn-top-register:hover {
-    box-shadow: var(--neon-glow-strong);
-    transform: translateY(-2px);
-}
 
-.btn-top-register {
-    background: rgba(168, 85, 247, 0.7);
-}
 
-.btn-top-register:hover {
-    background: rgba(168, 85, 247, 0.9);
-}
 
-.btn-top-logout {
-    background: rgba(239, 68, 68, 0.15);
-    color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.85rem;
-    transition: all 0.3s;
-}
 
-.btn-top-logout:hover {
-    background: rgba(239, 68, 68, 0.25);
-    color: #fca5a5;
-    border-color: rgba(239, 68, 68, 0.5);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
-}
 
 /* Основной layout */
 .main-layout {

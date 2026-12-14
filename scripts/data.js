@@ -781,7 +781,7 @@ function normalizeCatalogJikanFromDb(jRaw, malIdColumn) {
 }
 
 /**
- * Подтягивает глобальный каталог Jikan с Supabase (панель создателя).
+ * Подтягивает глобальный каталог Jikan с Supabase (служебный источник).
  */
 async function hydrateSiteCatalogJikanFromSupabase() {
     if (typeof window === 'undefined') return;

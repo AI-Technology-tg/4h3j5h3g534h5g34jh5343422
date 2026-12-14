@@ -886,7 +886,7 @@ function createJikanCard(anime) {
         <div class="jikan-card-poster">
             <img src="${reminkoEscapeHtml(imgSrc)}" alt="" decoding="async" loading="${loadingAttr}" referrerpolicy="no-referrer" data-jikan-poster="1">
             <div class="jikan-card-poster-hover" aria-hidden="true">
-                <button type="button" class="jikan-card-go-btn">Перейти</button>
+                <span class="jikan-card-go-btn">Перейти</span>
             </div>
             ${score !== '—' ? `<div class="jikan-card-score">${reminkoEscapeHtml(score)}</div>` : ''}
             ${status ? `<div class="jikan-card-status">${reminkoEscapeHtml(status)}</div>` : ''}

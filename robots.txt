@@ -1,8 +1,7 @@
 User-agent: *
 Allow: /
 
-# Служебные пути закрыты. Удалённые страницы старого сайта
-# отдают 410 Gone через netlify.toml — их не перечисляем в Disallow.
+# Служебные пути закрыты.
 Disallow: /data/
 Disallow: /.netlify/
 

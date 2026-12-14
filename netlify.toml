@@ -61,202 +61,251 @@
   status = 200
   force = true
 
-# Удалённые / устаревшие страницы → 410 Gone (контент больше не существует)
+# Несуществующие/снятые пути → HTTP 410 + тело обычной 404-страницы (без особого текста)
 [[redirects]]
   from = "/r/:code"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/admin"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/admin.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/reset-password"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/reset-password.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/account-deletion"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/account-deletion.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/friends.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/messages"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/messages.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/watch-together"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/watch-together.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/minko-ai"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/minko-ai.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/minko-edit"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/minko-edit.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/favorites"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/favorites.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/favorites-manga"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/favorites-manga.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/history"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/history.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/profile"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/profile.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/catalog/manga.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/manga/*"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/catalog/calendar.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/catalog/anime-4k.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/anime/view-4k.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/info.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/payment-success.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/cancel-success.html"
-  to = "/410.html"
+  to = "/404.html"
   status = 410
   force = true
 
 [[redirects]]
   from = "/Mini Game Minko/*"
-  to = "/410.html"
+  to = "/404.html"
+  status = 410
+  force = true
+
+
+[[redirects]]
+  from = "/mobile"
+  to = "/404.html"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/mobile/*"
+  to = "/404.html"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/login"
+  to = "/404.html"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/login.html"
+  to = "/404.html"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/register"
+  to = "/404.html"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/register.html"
+  to = "/404.html"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/auth"
+  to = "/404.html"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/auth/*"
+  to = "/404.html"
   status = 410
   force = true
 

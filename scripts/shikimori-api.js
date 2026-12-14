@@ -66,6 +66,10 @@
                     extra.forEach((v, k) => url.searchParams.set(k, v));
                 }
                 res = await fetch(url.toString(), { headers: shikiHeaders(), credentials: 'omit' });
+            } else if (isLocalDevHost()) {
+                // Прямой Shikimori CORS с localhost шумит в консоли (Lighthouse BP) —
+                // без Netlify-прокси локально не дергаем API.
+                return null;
             } else {
                 res = await fetch(`${SHIKI_BASE}${apiPath}`, { headers: shikiHeaders(), credentials: 'omit' });
             }
