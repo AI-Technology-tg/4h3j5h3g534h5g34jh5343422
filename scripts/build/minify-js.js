@@ -19,7 +19,6 @@ const filesToMinify = [
     'kodik-catalog-resolve.js',
     'kodik-change-domains.js',
     'network-utils.js',
-    'form-validation.js',
     'supabase-config.js',
     'utils.js',
     'api.js',
@@ -32,7 +31,6 @@ const filesToMinify = [
     'catalog.js',
     'anime-view.js',
     'anime-stats.js',
-    'anilist-api.js',
     'apply-navigation.js',
 ];
 

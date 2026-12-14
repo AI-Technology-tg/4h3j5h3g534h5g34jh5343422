@@ -7,9 +7,8 @@
   functions = "minko-netlify-proxy/netlify/functions"
 
 [build.environment]
-  # config.local.js вЂ” С‚РѕР»СЊРєРѕ РґР»СЏ РџРљ; РЅР° Netlify СЃРµРєСЂРµС‚С‹ РІ Environment variables
-  # assetlinks содержит SHA256 fingerprint APK — иначе Secrets Scan валит билд
-  SECRETS_SCAN_OMIT_PATHS = "config.local.js,assetlinks.json,.well-known/assetlinks.json,public-build/assetlinks.json,public-build/.well-known/assetlinks.json"
+  # config.local.js — только для ПК; на Netlify секреты в Environment variables
+  SECRETS_SCAN_OMIT_PATHS = "config.local.js"
 
 [functions]
   node_bundler = "esbuild"
@@ -40,13 +39,6 @@
 [[redirects]]
   from = "/pc-installer-download-track"
   to = "/.netlify/functions/pc-installer-download-track"
-  status = 200
-  force = true
-
-# Приватные обновления мобильного APK (ключ в заголовке/query)
-[[redirects]]
-  from = "/mobile/update"
-  to = "/.netlify/functions/mobile-apk"
   status = 200
   force = true
 
@@ -163,19 +155,6 @@
   from = "/Mini Game Minko/*"
   to = "/index.html"
   status = 301
-
-# Android App Links: verification file (оба пути кладутся в public-build)
-[[headers]]
-  for = "/.well-known/assetlinks.json"
-  [headers.values]
-    Content-Type = "application/json"
-    Cache-Control = "public, max-age=3600"
-
-[[headers]]
-  for = "/assetlinks.json"
-  [headers.values]
-    Content-Type = "application/json"
-    Cache-Control = "public, max-age=3600"
 
 # HTML — всегда проверять обновления на сервере (без залипания старых страниц в кэше)
 [[headers]]

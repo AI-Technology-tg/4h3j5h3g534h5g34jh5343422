@@ -17,10 +17,7 @@ const PUBLIC_DATA_FILES = [
 const ROOT_PUBLIC_FILES = [
     '_headers',
     '_redirects',
-    'ads.txt',
     'allohatv.txt',
-    'assetlinks.json',
-    '.well-known/assetlinks.json',
     'config.local.stub.js',
     'favicon.ico',
     'googled5f0682df83b4e0e.html',
@@ -235,7 +232,6 @@ function main() {
     });
     copyTree('catalog', (source) => path.extname(source).toLowerCase() === '.html');
     copyTree('styles', (source) => path.extname(source).toLowerCase() === '.css');
-    copyTree('sound', (source) => path.extname(source).toLowerCase() === '.mp3');
     copyTree('Fons', (source) => MEDIA_EXTENSIONS.has(path.extname(source).toLowerCase()));
     copyTree('scripts', (source, relative) => {
         const normalized = relative.split(path.sep).join('/');
