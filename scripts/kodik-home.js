@@ -8,8 +8,8 @@
     const KODIK_HOME_LIMIT = 20;
     const KODIK_ANNOUNCED_LIMIT = 15;
     const KODIK_POPULAR_LIMIT = 36;
-    const CATALOG_ANNOUNCED_HREF = 'catalog/anime.html?status=' + encodeURIComponent('Анонс');
-    const CATALOG_AIRING_HREF = 'catalog/anime.html?status=' + encodeURIComponent('Онгоинг');
+    const CATALOG_ANNOUNCED_HREF = '/catalog/anime.html?status=announced';
+    const CATALOG_AIRING_HREF = '/catalog/anime.html?status=ongoing';
     const POPULAR_YEAR_FROM = 2022;
     const POPULAR_YEAR_TO = 2026;
     const POPULAR_MIN_RATING = 7.7;
@@ -1484,7 +1484,8 @@
     function createSeeAllHomeCard(href, label) {
         const card = document.createElement('a');
         card.className = 'jikan-card kodik-home-card kodik-home-see-all';
-        card.href = href || 'catalog/anime.html';
+        card.href = href || '/catalog/anime.html';
+        card.setAttribute('draggable', 'false');
         const accessible = label
             ? `Посмотреть все ${label}. В каталог. Все тайтлы раздела`
             : 'Посмотреть все. В каталог. Все тайтлы раздела';
@@ -1501,6 +1502,17 @@
             <div class="jikan-card-title">В каталог</div>
             <div class="jikan-card-meta"><span>Все тайтлы раздела</span></div>
         </div>`;
+        // Явный переход: drag-scroll ленты иначе глотает click по <a>
+        card.addEventListener(
+            'click',
+            (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const target = card.getAttribute('href') || '/catalog/anime.html';
+                global.location.href = target;
+            },
+            true
+        );
         return card;
     }
 

@@ -7,9 +7,43 @@ const CATALOG_ALLOWED_SORTS = new Set(['rating-desc', 'year-desc']);
 const CATALOG_DEFAULT_SORT = 'year-desc';
 
 function catalogFindInputByValue(panelId, value) {
+    const raw = String(value == null ? '' : value);
+    const normalized =
+        panelId === 'filterStatusPanel' ? normalizeCatalogStatusValue(raw) : raw;
     return [...document.querySelectorAll(`#${panelId} input`)].find(
-        (input) => input.value === String(value)
+        (input) => input.value === normalized || input.value === raw
     );
+}
+
+/** URL aliases → значения чекбоксов каталога (shareable ?status=ongoing). */
+function normalizeCatalogStatusValue(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw) return raw;
+    const key = raw.toLowerCase().replace(/\s+/g, '');
+    const map = {
+        ongoing: 'Онгоинг',
+        airing: 'Онгоинг',
+        currentlyairing: 'Онгоинг',
+        онгоинг: 'Онгоинг',
+        announced: 'Анонс',
+        anons: 'Анонс',
+        upcoming: 'Анонс',
+        анонс: 'Анонс',
+        finished: 'Завершён',
+        completed: 'Завершён',
+        released: 'Завершён',
+        завершён: 'Завершён',
+        завершен: 'Завершён'
+    };
+    return map[key] || raw;
+}
+
+function catalogStatusToUrlSlug(value) {
+    const label = normalizeCatalogStatusValue(value);
+    if (label === 'Онгоинг') return 'ongoing';
+    if (label === 'Анонс') return 'announced';
+    if (label === 'Завершён') return 'finished';
+    return label;
 }
 
 function normalizeCatalogSort(sortValue) {
@@ -526,17 +560,25 @@ function loadFilters() {
         updateFilterButtonText('filterTypeBtn', [params.type]);
     }
     
-    // Статусы (чекбоксы)
+    // Статусы (чекбоксы) — поддержка ?status=ongoing|announced|finished и кириллицы
     if (params.status && Array.isArray(params.status)) {
-        params.status.forEach(status => {
-            const checkbox = catalogFindInputByValue('filterStatusPanel', status);
-            if (checkbox) checkbox.checked = true;
+        const labels = [];
+        params.status.forEach((status) => {
+            const label = normalizeCatalogStatusValue(status);
+            const checkbox = catalogFindInputByValue('filterStatusPanel', label);
+            if (checkbox) {
+                checkbox.checked = true;
+                labels.push(checkbox.value);
+            }
         });
-        updateFilterButtonText('filterStatusBtn', params.status);
+        updateFilterButtonText('filterStatusBtn', labels);
     } else if (params.status) {
-        const checkbox = catalogFindInputByValue('filterStatusPanel', params.status);
-        if (checkbox) checkbox.checked = true;
-        updateFilterButtonText('filterStatusBtn', [params.status]);
+        const label = normalizeCatalogStatusValue(params.status);
+        const checkbox = catalogFindInputByValue('filterStatusPanel', label);
+        if (checkbox) {
+            checkbox.checked = true;
+            updateFilterButtonText('filterStatusBtn', [checkbox.value]);
+        }
     }
     
     // Год ОТ
@@ -1183,7 +1225,9 @@ function updateFiltersInUrl(filters) {
     if (filters.search) params.search = filters.search;
     if (filters.genre.length > 0) params.genre = filters.genre;
     if (filters.type.length > 0) params.type = filters.type;
-    if (filters.status.length > 0) params.status = filters.status;
+    if (filters.status.length > 0) {
+        params.status = filters.status.map(catalogStatusToUrlSlug);
+    }
     if (filters.yearFrom) params.yearFrom = filters.yearFrom;
     if (filters.yearTo) params.yearTo = filters.yearTo;
     if (filters.sort) params.sort = filters.sort;

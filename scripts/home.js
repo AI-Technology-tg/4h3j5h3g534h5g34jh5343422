@@ -806,8 +806,9 @@ function enhanceHomeHorizontalScroll(container) {
         'click',
         (e) => {
             if (container.dataset.suppressJikanClick !== '1') return;
-            // После свайпа ленты глотаем «фантомный» клик по постеру, но не блокируем явное нажатие «Перейти»
-            if (e.target.closest('.jikan-card-go-btn')) {
+            // После свайпа ленты глотаем «фантомный» клик по постеру, но не блокируем
+            // «Перейти» и карточку «Посмотреть все» (каталог с фильтром).
+            if (e.target.closest('.jikan-card-go-btn, a.kodik-home-see-all, .kodik-home-see-all')) {
                 delete container.dataset.suppressJikanClick;
                 return;
             }

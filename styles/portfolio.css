@@ -715,8 +715,13 @@ body {
         border: 1px solid rgba(255, 255, 255, 0.12);
         background: rgba(12, 10, 18, 0.72);
         color: #c9c1b6;
-        font-size: 0.86rem;
-        line-height: 1.4;
+        font-size: clamp(0.78rem, 2.7vw, 0.86rem);
+        line-height: 1.45;
+        max-width: 100%;
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        hyphens: auto;
     }
 
     .folio-faq {
