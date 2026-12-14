@@ -1,31 +1,6 @@
 // Универсальный скрипт для применения навигации ко всем страницам
 // Добавляется в конец body перед закрывающим тегом
 
-(function injectEmailConfirmScript() {
-    if (typeof window === 'undefined' || window.__reminkoEmailConfirmInjected) return;
-    window.__reminkoEmailConfirmInjected = true;
-    try {
-        var cur = document.currentScript;
-        if (!cur || !cur.src) {
-            var list = document.querySelectorAll('script[src*="apply-navigation"]');
-            cur = list[list.length - 1];
-        }
-        if (!cur || !cur.src) return;
-        var base = cur.src.replace(/[^/]+$/, '');
-        var av =
-            (typeof window.reminkoAssetVersion === 'function' && window.reminkoAssetVersion()) ||
-            window.REMINKO_ASSET_VERSION ||
-            (window.APP_CONFIG && window.APP_CONFIG.assetVersion) ||
-            '1';
-        var s = document.createElement('script');
-        s.src = base + 'email-confirm.js?v=' + encodeURIComponent(av);
-        s.async = false;
-        (document.head || document.documentElement).appendChild(s);
-    } catch (e) {
-        console.warn('[Email confirm] inject:', e);
-    }
-})();
-
 (function injectRemThemeTransform() {
     if (typeof window === 'undefined' || window.__remThemeBootInject) return;
     window.__remThemeBootInject = true;
@@ -52,7 +27,7 @@
     
     // Проверяем, нужно ли применять навигацию
     const path = window.location.pathname;
-    const skipPages = ['reset-password.html', 'payment-success.html', 'cancel-success.html'];
+    const skipPages = ['payment-success.html', 'cancel-success.html'];
     const shouldSkip = skipPages.some(page => path.includes(page));
     
     if (shouldSkip) {

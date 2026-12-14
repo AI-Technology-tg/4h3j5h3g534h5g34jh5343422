@@ -23,25 +23,17 @@ const filesToMinify = [
     'supabase-config.js',
     'utils.js',
     'api.js',
-    'auth.js',
     'mature-content.js',
     'data.js',
     'main.js',
     'navigation.js',
     'utils-notifications.js',
-    'register.js',
-    'email-confirm.js',
-    'password-reset.js',
-    'loading.js',
     'home.js',
     'catalog.js',
     'anime-view.js',
     'anime-stats.js',
-    'watch-history.js',
     'anilist-api.js',
-    'oauth-auth.js',
     'apply-navigation.js',
-    'loading-phrases.js'
 ];
 
 async function minifyFile(filePath, outputPath) {

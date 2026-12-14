@@ -30,10 +30,9 @@ function initSupabase() {
     try {
         supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
             auth: {
-                flowType: 'pkce',
-                autoRefreshToken: true,
-                persistSession: true,
-                detectSessionInUrl: true
+                autoRefreshToken: false,
+                persistSession: false,
+                detectSessionInUrl: false
             }
         });
         if (typeof logger !== 'undefined') logger.log('✅ Supabase клиент инициализирован');
@@ -52,139 +51,17 @@ window.supabaseClient = supabaseClient;
 
 // Функция для проверки подключения
 async function checkSupabaseConnection() {
-    if (!supabaseClient) {
-        if (typeof logger !== 'undefined') logger.error('Supabase клиент не инициализирован');
-        return false;
-    }
-    
-    try {
-        // Проверяем подключение через auth.getSession() - это более надежный способ
-        const { data, error } = await supabaseClient.auth.getSession();
-        
-        // Если нет ошибки или ошибка связана только с отсутствием сессии - подключение работает
-        if (!error || error.message?.includes('session') || error.message?.includes('JWT')) {
-            if (typeof logger !== 'undefined') logger.log('✅ Supabase подключение успешно');
-            return true;
-        }
-        
-        // Если другая ошибка - возможно проблема с подключением
-        if (typeof logger !== 'undefined') logger.warn('⚠️ Предупреждение при проверке подключения:', error);
-        return true; // Все равно считаем что подключение работает, так как клиент создан
-    } catch (error) {
-        // Если ошибка сети - это проблема
-        if (error.message?.includes('fetch') || error.message?.includes('network')) {
-            if (typeof logger !== 'undefined') logger.error('❌ Ошибка сети при подключении к Supabase:', error);
-            return false;
-        }
-        if (typeof logger !== 'undefined') logger.warn('⚠️ Предупреждение при проверке подключения:', error);
-        return true; // В остальных случаях считаем что подключение работает
-    }
+    if (!supabaseClient) return false;
+    return true;
 }
 
-// Проверяем подключение при загрузке
 if (supabaseClient) {
     checkSupabaseConnection();
 }
 
-function reminkoSyncAuthStorage(session) {
-    if (session && session.user) {
-        localStorage.setItem('isAuth', 'true');
-        localStorage.setItem('userId', session.user.id);
-        let prev = {};
-        try {
-            prev = JSON.parse(sessionStorage.getItem('currentUser') || '{}');
-        } catch (_) {
-            prev = {};
-        }
-        const prevAv = String(prev.avatar || '')
-            .trim()
-            .replace(/^\/+/, '');
-        sessionStorage.setItem(
-            'currentUser',
-            JSON.stringify({
-                id: session.user.id,
-                email: session.user.email || prev.email || '',
-                username:
-                    prev.username ||
-                    (session.user.email && session.user.email.split('@')[0]) ||
-                    'Пользователь',
-                // Не затираем реальный аватар дефолтом и без ведущего «/»
-                avatar: prevAv || 'Fons/1 b.jpg'
-            })
-        );
-    } else {
-        localStorage.removeItem('isAuth');
-        localStorage.removeItem('userId');
-        sessionStorage.removeItem('currentUser');
-    }
-    if (typeof window.clearUserCache === 'function') {
-        window.clearUserCache();
-    }
-    if (window.navigationManager && typeof window.navigationManager.updateAuthLinks === 'function') {
-        queueMicrotask(() => window.navigationManager.updateAuthLinks());
-    }
-    if (typeof window.checkAuth === 'function') {
-        queueMicrotask(() => window.checkAuth());
-    }
-}
+function reminkoSyncAuthStorage() { /* site auth removed */ }
 window.reminkoSyncAuthStorage = reminkoSyncAuthStorage;
 
-function reminkoScheduleServerAuthValidate(reason) {
-    const run = () => {
-        if (typeof window.reminkoValidateServerAuthOrSignOut === 'function') {
-            window.reminkoValidateServerAuthOrSignOut(reason);
-        }
-    };
-    setTimeout(run, 0);
-}
-
-if (supabaseClient) {
-    supabaseClient.auth.getSession().then(({ data: { session } }) => {
-        if (session && session.user) {
-            reminkoSyncAuthStorage(session);
-            reminkoScheduleServerAuthValidate('initial');
-        }
-    });
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT') {
-            reminkoSyncAuthStorage(null);
-            return;
-        }
-        if (event === 'INITIAL_SESSION') {
-            if (session && session.user) {
-                reminkoSyncAuthStorage(session);
-                reminkoScheduleServerAuthValidate('initial');
-            } else {
-                reminkoSyncAuthStorage(null);
-            }
-            return;
-        }
-        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session && session.user) {
-            reminkoSyncAuthStorage(session);
-            if (event === 'TOKEN_REFRESHED') {
-                reminkoScheduleServerAuthValidate('token');
-            }
-            if (event === 'SIGNED_IN' && session.user) {
-                try {
-                    const k = 'reminko_login_evt_' + session.user.id;
-                    if (!sessionStorage.getItem(k)) {
-                        sessionStorage.setItem(k, '1');
-                        if (typeof window.reminkoTrackSiteEvent === 'function') {
-                            void window.reminkoTrackSiteEvent('login', {
-                                provider: session.user.app_metadata?.provider || 'session'
-                            });
-                        }
-                    }
-                } catch (_) {
-                    /* ignore */
-                }
-            }
-        }
-        if (typeof window.reminkoApplySidebarMaintenanceLocks === 'function') {
-            queueMicrotask(() => window.reminkoApplySidebarMaintenanceLocks());
-        }
-    });
-}
 
 const REMINKO_CREATOR_EMAIL = 'creator@reminko.com';
 const REMINKO_MAINT_STORAGE_KEY = 'reminko_maintenance_v1';
@@ -212,8 +89,7 @@ function reminkoPathIsLegalPage(pathname) {
     const file = p.split('/').filter(Boolean).pop() || '';
     if (file === 'privacy-policy.html' || file === 'privacy-policy.htm') return true;
     if (file === 'terms-of-service.html' || file === 'terms-of-service.htm') return true;
-    if (file === 'account-deletion.html' || file === 'account-deletion.htm') return true;
-    if (p.includes('privacy-policy') || p.includes('terms-of-service') || p.includes('account-deletion')) return true;
+    if (p.includes('privacy-policy') || p.includes('terms-of-service')) return true;
     return false;
 }
 
@@ -289,7 +165,7 @@ function reminkoPathAllowedDuringMaintenance(pathname, extraRoutes) {
     if (p.includes('/anime/') && file === 'view.html') return true;
     if (p.includes('/catalog/manga') || (file === 'manga.html' && p.includes('catalog'))) return true;
     if (p.includes('/manga/') && (file === 'view.html' || file === 'reader.html')) return true;
-    if (file === 'reset-password.html' || file === 'payment-success.html' || file === 'cancel-success.html') {
+    if (file === 'payment-success.html' || file === 'cancel-success.html') {
         return true;
     }
     // ЛС и гостевой «Написать Создателю» (messages.html?creator=1) — не дублируем в extra_allowed_routes
@@ -339,25 +215,7 @@ async function reminkoFetchMaintenanceConfig() {
     return data;
 }
 
-async function reminkoIsUserSiteCreator() {
-    if (!supabaseClient) return false;
-    try {
-        const {
-            data: { session }
-        } = await supabaseClient.auth.getSession();
-        if (!session || !session.user) return false;
-        const em = (session.user.email || '').toLowerCase().trim();
-        if (em === REMINKO_CREATOR_EMAIL) return true;
-        const { data: ok, error } = await supabaseClient.rpc('is_site_creator_user_id', {
-            user_id: session.user.id
-        });
-        if (!error && ok === true) return true;
-    } catch (_) {
-        /* ignore */
-    }
-    return false;
-}
-
+async function reminkoIsUserSiteCreator() { return false; }
 window.reminkoIsUserSiteCreator = reminkoIsUserSiteCreator;
 
 let __reminkoMaintGatePromise = null;
@@ -524,7 +382,6 @@ if (!window.__reminkoMaintNavClickBound) {
         try {
             const p = (window.location.pathname || '').toLowerCase();
             const f = p.split('/').pop() || '';
-            if (f === 'admin.html') return true;
         } catch (_) {
             /* ignore */
         }

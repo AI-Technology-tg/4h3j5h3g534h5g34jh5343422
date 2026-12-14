@@ -6,25 +6,7 @@
       /* Первый кадр до загрузки внешних CSS: тёмный фон и полноэкранный лоадер (антимигание FOUC) */
       html { background-color: #0b0b12; }
       body { margin: 0; background-color: #0b0b12; color: #e5e7eb; }
-      #loadingScreen {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100% !important;
-        min-height: 100vh !important;
-        z-index: 2147483646 !important;
-        background: #000000 !important;
-        display: flex !important;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        box-sizing: border-box;
-      }
-      body:not(.reminko-content-revealed) .main-layout {
-        opacity: 0 !important;
-        visibility: hidden !important;
-        pointer-events: none !important;
-      }
-    </style>
+      </style>
     <script src="scripts/desktop-only-guard.js?v=20261022light1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Re — Minko — программа для Windows: аниме, манга и совместный просмотр</title>
@@ -192,30 +174,10 @@
     <link rel="stylesheet" href="styles/main.css?v=20260727consist1">
     <link rel="stylesheet" href="styles/sidebar-layout.css?v=20260917clean2">
     <link rel="stylesheet" href="styles/home.css?v=20261022poster1">
-    <link rel="stylesheet" href="styles/loading.css?v=20260725u">
-    <link rel="stylesheet" href="styles/register-flow.css?v=20260726mobile1">
     <link rel="stylesheet" href="styles/portfolio.css?v=20261213seo1">
 </head>
-<body>
-    <!-- Экран загрузки -->
-    <div class="loading-screen" id="loadingScreen">
-        <div class="loading-video-container">
-            <video
-                class="loading-video"
-                src="Fons/loading.mp4"
-                muted
-                loop
-                playsinline
-                autoplay
-                preload="auto"
-                aria-hidden="true"
-            ></video>
-        </div>
-        <div class="loading-spinner"></div>
-        <div class="loading-text">Загрузка<span class="loading-dots"></span></div>
-        <div class="loading-character"></div>
-        <div class="loading-anime"></div>
-    </div>
+<body class="reminko-content-revealed">
+    
 
     <!-- Верхняя панель будет добавлена через navigation.js -->
     
@@ -408,10 +370,7 @@
 
         </main>
     </div>
-
-    <!-- Модальные окна создаются через navigation.js (ensureModalsExist) -->
-
-    <!-- Scripts -->
+<!-- Scripts -->
     <script src="scripts/logger.js"></script>
     <script src="scripts/boot-manager.js?v=20260726stage2"></script>
     <script src="config.local.js" onerror="window.__reminkoNoLocalConfig=true"></script>
@@ -423,8 +382,6 @@
     <script src="scripts/form-validation.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.0"></script>
     <script src="scripts/supabase-config.js?v=20261201paths1"></script>
-<script src="scripts/oauth-auth.js"></script>
-    <script src="scripts/oauth-profile-setup.js?v=20260727security3"></script>
     <script src="scripts/mature-content.js?v=20260727genre1" defer></script>
     <script src="scripts/kodik-announced-filter.js?v=20260725q" defer></script>
     <script src="scripts/data.js?v=20261013cache1" defer></script>
@@ -435,14 +392,9 @@
     <script src="scripts/api.js" defer></script>
     <script src="scripts/utils.js?v=20261201paths1"></script>
     <script src="scripts/utils-notifications.js" defer></script>
-    <script src="scripts/auth.js?v=20260726boot1"></script>
 <script src="scripts/anime-stats.js" defer></script>
-    <script src="scripts/loading-phrases.js" defer></script>
-<script src="scripts/register.js?v=20260726stage2" defer></script>
     <script src="scripts/navigation.js?v=20261201paths1" defer></script>
-    <script src="scripts/password-reset.js" defer></script>
 <script src="scripts/main.js"></script>
-    <script src="scripts/loading.js?v=20261201paths1" defer></script>
     <script src="scripts/release-countdown.js?v=20261013cache1" defer></script>
     <script src="scripts/home.js?v=20261201paths1" defer></script>
     <script src="scripts/pc-release.js?v=20261213telemetry" defer></script>

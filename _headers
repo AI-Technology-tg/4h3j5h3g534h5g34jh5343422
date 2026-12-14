@@ -66,9 +66,6 @@
 /terms-of-service.html
   X-Robots-Tag: noindex, nofollow, noarchive
 
-/account-deletion.html
-  X-Robots-Tag: noindex, nofollow, noarchive
-
 /mobile/update.json
   Cache-Control: public, max-age=0, must-revalidate
   Access-Control-Allow-Origin: *

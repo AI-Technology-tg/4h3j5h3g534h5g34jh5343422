@@ -15,8 +15,6 @@ if (!fs.existsSync(distDir)) {
 const filesToMinify = [
     'main.css',
     'sidebar-layout.css',
-    'loading.css',
-    'register-flow.css',
     'catalog.css',
     'anime-view.css'
 ];

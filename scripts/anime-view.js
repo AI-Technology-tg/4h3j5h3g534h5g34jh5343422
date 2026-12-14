@@ -3110,16 +3110,11 @@ function handleAddToFavorites(animeId) {
         return;
     }
 
-    const isAuth =
-        typeof isAuthenticatedSync === 'function'
-            ? isAuthenticatedSync()
-            : localStorage.getItem('isAuth') === 'true';
-    if (!isAuth) {
-        showWarning('Для добавления в избранное необходимо войти в аккаунт');
-        const loginModal = document.getElementById('loginModal');
-        if (loginModal) loginModal.classList.add('active');
-        return;
+    // Site auth removed — favorites live in the desktop app.
+    if (typeof showWarning === 'function') {
+        showWarning('Избранное доступно в программе Re — Minko для Windows');
     }
+    return;
 
     if (typeof window.addToFavorites === 'undefined') {
         showError('Ошибка: функция добавления в избранное не найдена');

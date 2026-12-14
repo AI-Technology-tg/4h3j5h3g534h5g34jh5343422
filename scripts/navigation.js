@@ -26,7 +26,6 @@ class NavigationManager {
             return 'home';
         }
         if (filename.includes('anime.html')) return 'catalog';
-        if (filename === 'admin.html') return 'admin';
         if (filename.includes('view.html') && path.includes('/anime/')) return 'anime-view';
         if (path.endsWith('/')) return 'home';
 
@@ -80,10 +79,7 @@ class NavigationManager {
                             aria-label="Случайное аниме"
                         >
                     </span>
-                    <div class="top-nav-actions">
-                        <a href="#" class="top-nav-link btn-top-login" id="topLoginBtn" hidden>Войти</a>
-                        <a href="#" class="top-nav-link btn-top-logout" id="topLogoutBtn" hidden>Выйти</a>
-                    </div>
+                    <div class="top-nav-actions"></div>
                 </div>
             </nav>
         `;
@@ -117,12 +113,6 @@ class NavigationManager {
                         <span>Каталог аниме</span>
                     </a>
                     <div class="sidebar-divider"></div>
-                    <a href="${this.basePath}admin.html" class="sidebar-link sidebar-link-creator ${activeClass('admin')}" id="sidebarCreatorAdminLink" data-page="admin" style="display: none;" title="Панель Создателя" data-maint-lock="admin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        </svg>
-                        <span>Создатель</span>
-                    </a>
                     <div class="sidebar-analytics-footer" aria-hidden="true">
                         <div class="sidebar-liveinternet-wrap">
                             <!--LiveInternet counter (скрыт, учёт через img)-->
@@ -614,7 +604,6 @@ class NavigationManager {
         this.initNavigationPrefetch();
         this.initProtectedLinks();
         this.initDisabledNavLinks();
-        this.updateAuthLinks();
         const initLateCounters = () => {
             this.initLiveInternetCounter();
         };
@@ -624,26 +613,6 @@ class NavigationManager {
             setTimeout(initLateCounters, 5000);
         }
         this.initYandexMetrika();
-        const initIdleNetwork = () => {
-            if (
-                typeof reminkoEnsureSiteCreatorUserIdCached === 'function' &&
-                typeof supabaseClient !== 'undefined'
-            ) {
-                void reminkoEnsureSiteCreatorUserIdCached();
-            }
-        };
-        if (window.ReminkoBoot && typeof window.ReminkoBoot.on === 'function') {
-            window.ReminkoBoot.on('Idle', initIdleNetwork);
-        } else {
-            setTimeout(initIdleNetwork, 1200);
-        }
-
-        const navManagerInstance = this;
-        if (typeof initLoginRegisterHandlers === 'function') {
-            setTimeout(() => {
-                initLoginRegisterHandlers();
-            }, 100);
-        }
 
         // Обработчики делегированы document; тяжёлый DOM модалок создаётся
         // только при первом реальном открытии.
@@ -866,467 +835,17 @@ class NavigationManager {
         this.finishNavigationInit();
     }
     
-    // Обновление ссылок в зависимости от авторизации
-    async updateAuthLinks() {
-        if (typeof getCurrentUser !== 'function') return;
-        try {
-            const user = await getCurrentUser();
-            const topLoginBtn = document.getElementById('topLoginBtn');
-            const topRegisterBtn = document.getElementById('topRegisterBtn');
-            const topLogoutBtn = document.getElementById('topLogoutBtn');
-            const onCreatorPage = /admin\.html$/i.test(window.location.pathname || '');
-            const resetAuthButtons = (mode) => {
-                if (topLoginBtn) {
-                    topLoginBtn.textContent = 'Войти';
-                    topLoginBtn.hidden = !(mode === 'creator-guest' && onCreatorPage);
-                }
-                if (topRegisterBtn) topRegisterBtn.hidden = true;
-                if (topLogoutBtn) topLogoutBtn.hidden = mode !== 'creator';
-            };
-            const creatorAdminLink = document.getElementById('sidebarCreatorAdminLink');
-            if (user && !user.isAnonymous) {
-                let isSiteCreatorAcc =
-                    typeof window.reminkoIsSiteCreatorProfile === 'function' &&
-                    window.reminkoIsSiteCreatorProfile(user);
-                if (!isSiteCreatorAcc && typeof window.reminkoIsUserSiteCreator === 'function') {
-                    try {
-                        isSiteCreatorAcc = await window.reminkoIsUserSiteCreator();
-                    } catch (_) {
-                        /* ignore */
-                    }
-                }
-                if (creatorAdminLink) {
-                    const em = (user.email || '').toLowerCase().trim();
-                    creatorAdminLink.style.display =
-                        isSiteCreatorAcc || em === 'creator@reminko.com' ? '' : 'none';
-                }
-                resetAuthButtons(isSiteCreatorAcc || (user.email || '').toLowerCase().trim() === 'creator@reminko.com' ? 'creator' : 'guest');
-            } else {
-                if (creatorAdminLink) creatorAdminLink.style.display = 'none';
-                resetAuthButtons('creator-guest');
-            }
-        } catch (e) {
-            /* ignore */
-        }
-    }
+    async updateAuthLinks() { /* auth removed */ }
 
     updateNotificationBadge() {}
 
     initNotifications() {}
 
     // Убедиться, что модальные окна есть на странице
-    ensureModalsExist() {
-        // Модальное окно входа
-        if (!document.getElementById('loginModal')) {
-            const loginModal = document.createElement('div');
-            loginModal.id = 'loginModal';
-            loginModal.className = 'modal';
-            loginModal.innerHTML = `
-                <div class="modal-content auth-modal">
-                    <span class="close" id="closeLoginModal">&times;</span>
-                    <h2 class="modal-title">Вход на сайт</h2>
-                    <form class="login-form" id="loginForm" onsubmit="event.preventDefault(); const btn = document.getElementById('loginSubmit'); if(btn) btn.click(); return false;">
-                        <div class="form-group">
-                            <label for="loginEmail">Почта:</label>
-                            <input type="email" id="loginEmail" placeholder="Введите вашу почту" required autocomplete="email">
-                        </div>
-                        <div class="form-group">
-                            <label for="loginPassword">Пароль:</label>
-                            <div style="position: relative;">
-                                <input type="password" id="loginPassword" placeholder="Введите пароль" required autocomplete="current-password" style="padding-right: 45px;">
-                                <button type="button" id="toggleLoginPassword" class="password-toggle-btn" title="Показать/скрыть пароль" aria-label="Показать/скрыть пароль">
-                                    <svg id="loginPasswordEyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                        <circle cx="12" cy="12" r="3"></circle>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="form-options">
-                            <label class="checkbox-label">
-                                <input type="checkbox"> Не запоминать меня
-                            </label>
-                            <a href="#" class="forgot-password">Забыли пароль?</a>
-                        </div>
-                        <div id="loginError" class="error-message"></div>
-                        <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">Войти на сайт</button>
-                        <div class="divider">
-                            <span>или</span>
-                        </div>
-                        <button type="button" class="btn btn-google" id="googleLogin">
-                            <svg width="20" height="20" viewBox="0 0 24 24">
-                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                            </svg>
-                            Войти через Google
-                        </button>
-                        <div class="register-link">
-                            <p>Нет аккаунта? <a href="#" id="switchToRegister" data-maint-lock="register">Регистрация</a></p>
-                        </div>
-                    </form>
-                </div>
-            `;
-            document.body.appendChild(loginModal);
-        }
-        
-        // Модальное окно регистрации
-        if (!document.getElementById('registerModal')) {
-            const registerModal = document.createElement('div');
-            registerModal.id = 'registerModal';
-            registerModal.className = 'modal';
-            registerModal.innerHTML = `
-                <div class="modal-content auth-modal">
-                    <span class="close" id="closeRegisterModal">&times;</span>
-                    <h2 class="modal-title">Регистрация</h2>
-                    <div class="login-form">
-                        <div class="form-group">
-                            <label for="registerEmail">Почта:</label>
-                            <input type="email" id="registerEmail" placeholder="Введите вашу почту" required autocomplete="email">
-                        </div>
-                        <div class="form-group">
-                            <label for="registerPassword">Пароль:</label>
-                            <input type="password" id="registerPassword" placeholder="Введите пароль (минимум 6 символов)" required autocomplete="new-password">
-                        </div>
-                        <div class="form-group">
-                            <label for="registerUsername">Имя пользователя:</label>
-                            <input type="text" id="registerUsername" placeholder="Введите имя" required autocomplete="username">
-                        </div>
-                        <div class="form-group">
-                            <span class="form-label">Ваш пол:</span>
-                            <div class="gender-selection">
-                                <label class="gender-label">
-                                    <input type="radio" name="registerGender" value="male" checked class="gender-radio">
-                                    Мужской
-                                </label>
-                                <label class="gender-label">
-                                    <input type="radio" name="registerGender" value="female" class="gender-radio">
-                                    Женский
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <span class="form-label">Выберите аватар:</span>
-                            <div class="avatar-selection-grid" id="avatarSelectionGrid"></div>
-                        </div>
-                        <div id="registerError" class="error-message"></div>
-                        <button type="button" class="btn btn-primary btn-block" id="registerSubmit" data-maint-lock="register">Зарегистрироваться</button>
-                        <div class="register-link">
-                            <p>Уже есть аккаунт? <a href="#" id="switchToLogin">Войти</a></p>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(registerModal);
-        }
-        
-        // Модальное окно восстановления пароля
-        if (!document.getElementById('passwordResetModal')) {
-            const passwordResetModal = document.createElement('div');
-            passwordResetModal.id = 'passwordResetModal';
-            passwordResetModal.className = 'modal';
-            passwordResetModal.innerHTML = `
-                <div class="modal-content auth-modal">
-                    <span class="close" id="closePasswordResetModal">&times;</span>
-                    <h2 class="modal-title">Восстановление пароля</h2>
-                    <div class="login-form">
-                        <div class="text-center mb-1-5">
-                            <div class="font-size-3rem mb-1">🔐</div>
-                            <p class="text-secondary mb-0-5">
-                                Введите email, на который мы отправим ссылку для восстановления пароля
-                            </p>
-                        </div>
-                        <div class="form-group">
-                            <label for="passwordResetEmail">Email:</label>
-                            <input type="email" id="passwordResetEmail" placeholder="Введите ваш email" required autocomplete="email">
-                        </div>
-                        <div id="passwordResetError" class="error-message"></div>
-                        <div id="passwordResetSuccess" class="success-message success-message-custom hidden">
-                            Письмо с инструкцией по восстановлению пароля отправлено на ваш email. Проверьте почту (включая папку "Спам").
-                        </div>
-                        <button class="btn btn-primary btn-block" id="passwordResetSubmit">Отправить письмо</button>
-                        <div class="text-center mt-1">
-                            <a href="#" id="backToLogin" class="link-primary">Вернуться к входу</a>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(passwordResetModal);
-        }
-        
-        // Модальное окно подтверждения email (если нужно)
-        if (!document.getElementById('emailConfirmModal')) {
-            const emailConfirmModal = document.createElement('div');
-            emailConfirmModal.id = 'emailConfirmModal';
-            emailConfirmModal.className = 'modal';
-            emailConfirmModal.innerHTML = `
-                <div class="modal-content auth-modal">
-                    <span class="close" id="closeEmailConfirmModal">&times;</span>
-                    <h2 class="modal-title">Подтверждение email</h2>
-                    <div class="login-form">
-                        <div class="text-center mb-1-5">
-                            <div class="font-size-3rem mb-1">📧</div>
-                            <p class="text-secondary mb-0-5">
-                                Мы отправили код подтверждения на ваш email
-                            </p>
-                            <p id="confirmEmailAddress" class="font-bold text-primary"></p>
-                        </div>
-                        <div class="form-group">
-                            <label for="emailConfirmCode">Код подтверждения:</label>
-                            <input type="text" id="emailConfirmCode" placeholder="Введите код из 6–8 цифр" maxlength="8" pattern="[0-9]{6,8}" required autocomplete="one-time-code">
-                            <small class="text-secondary font-size-0-85em mt-1 display-block">
-                                Проверьте папку "Спам", если письмо не пришло
-                            </small>
-                        </div>
-                        <div id="emailConfirmError" class="error-message"></div>
-                        <button type="button" class="btn btn-primary btn-block" id="emailConfirmSubmit">Подтвердить email</button>
-                        <div class="text-center mt-1">
-                            <button type="button" class="btn btn-link btn-link-reset" id="resendConfirmCode">
-                                Отправить код повторно
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(emailConfirmModal);
-        }
-        
-        // Модальное окно подтверждения отмены регистрации
-        if (!document.getElementById('cancelRegistrationModal')) {
-            const cancelModal = document.createElement('div');
-            cancelModal.id = 'cancelRegistrationModal';
-            cancelModal.className = 'modal hidden';
-            cancelModal.innerHTML = `
-                <div class="modal-content auth-modal modal-max-width-500">
-                    <h2 class="modal-title text-center mb-1-5">Ну ты кудаа? 😊</h2>
-                    <div class="login-form">
-                        <div class="text-center mb-1-5">
-                            <div style="font-size: 3rem; margin-bottom: 1rem;">🤔</div>
-                            <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.6;">
-                                Тебе чуточек осталось! Осталось всего лишь ввести код и нажать кнопку "Подтвердить email".
-                            </p>
-                            <p style="color: var(--text-secondary); font-size: 1rem; margin-top: 1rem;">
-                                Но если так хочешь, то ладно... 😔
-                            </p>
-                        </div>
-                        
-                        <div class="flex gap-1 mt-2">
-                            <button type="button" class="btn btn-secondary btn-secondary-custom flex-1" id="cancelRegistrationCancel">
-                                Отмена
-                            </button>
-                            <button type="button" class="btn btn-primary flex-1" id="cancelRegistrationConfirm">
-                                Да, отменить
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(cancelModal);
-        }
-        
-        const avatarGrid = document.getElementById('avatarSelectionGrid');
-        if (
-            avatarGrid &&
-            !avatarGrid.children.length &&
-            typeof window.loadAvatarOptions === 'function'
-        ) {
-            window.loadAvatarOptions();
-        } else if (
-            avatarGrid &&
-            !avatarGrid.children.length &&
-            typeof loadAvatarOptions === 'function'
-        ) {
-            loadAvatarOptions();
-        }
+    ensureModalsExist() { /* auth modals removed */ }
 
-        if (!this._authModalsReadySignaled) {
-            this._authModalsReadySignaled = true;
-            try {
-                window.dispatchEvent(new CustomEvent('reminko:auth-modals-created'));
-            } catch (_) {
-                /* ignore */
-            }
-        }
+    initModalHandlers() { /* auth modals removed */ }
 
-        // Инициализируем обработчики для динамически созданных модальных окон
-        this.initModalHandlers();
-    }
-    
-    // Инициализация обработчиков модальных окон
-    initModalHandlers() {
-        if (this._modalHandlersBound) return;
-        this._modalHandlersBound = true;
-
-        const openLoginModalSafe = () => {
-            this.ensureModalsExist();
-            const loginModal = document.getElementById('loginModal');
-            if (loginModal) loginModal.classList.add('active');
-        };
-        const openRegisterModalSafe = () => {
-            this.ensureModalsExist();
-            const registerModal = document.getElementById('registerModal');
-            if (registerModal) registerModal.classList.add('active');
-        };
-
-        // Закрытие модальных окон по ESC (кроме окна подтверждения email)
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' || e.keyCode === 27) {
-                const modals = document.querySelectorAll('.modal.active');
-                modals.forEach(modal => {
-                    // Не закрываем окно подтверждения email по ESC
-                    if (modal.id !== 'emailConfirmModal') {
-                        modal.classList.remove('active');
-                    }
-                });
-            }
-        });
-        
-        // Используем делегирование событий для закрытия модальных окон
-        document.addEventListener('click', (e) => {
-            // Резерв: глобальное открытие входа/регистрации из любой вкладки.
-            const openLoginBtn = e.target.closest('#topLoginBtn, #loginBtn, .btn-top-login, .btn-login');
-            if (openLoginBtn) {
-                e.preventDefault();
-                openLoginModalSafe();
-                return;
-            }
-            const openRegisterBtn = e.target.closest('#topRegisterBtn, #registerBtn, .btn-top-register, .btn-register');
-            if (openRegisterBtn) {
-                e.preventDefault();
-                openRegisterModalSafe();
-                return;
-            }
-
-            // Закрытие модального окна входа
-            if (e.target.id === 'closeLoginModal' || (e.target.classList.contains('close') && e.target.closest('#loginModal'))) {
-                const loginModal = document.getElementById('loginModal');
-                if (loginModal) {
-                    loginModal.classList.remove('active');
-                }
-            }
-            
-            // Закрытие модального окна регистрации
-            if (e.target.id === 'closeRegisterModal' || (e.target.classList.contains('close') && e.target.closest('#registerModal'))) {
-                const registerModal = document.getElementById('registerModal');
-                if (registerModal) {
-                    registerModal.classList.remove('active');
-                }
-            }
-            
-            // Закрытие модального окна восстановления пароля
-            if (e.target.id === 'closePasswordResetModal' || (e.target.classList.contains('close') && e.target.closest('#passwordResetModal'))) {
-                const passwordResetModal = document.getElementById('passwordResetModal');
-                if (passwordResetModal) {
-                    passwordResetModal.classList.remove('active');
-                }
-            }
-            
-            // Закрытие модального окна подтверждения email обрабатывается в email-confirm.js
-            // Не закрываем здесь, чтобы не было конфликтов
-            
-            // Ссылка "Забыли пароль?"
-            if (e.target.classList.contains('forgot-password') || e.target.closest('.forgot-password')) {
-                e.preventDefault();
-                const loginModal = document.getElementById('loginModal');
-                const passwordResetModal = document.getElementById('passwordResetModal');
-                if (loginModal) loginModal.classList.remove('active');
-                if (passwordResetModal) passwordResetModal.classList.add('active');
-            }
-            
-            // Переключение между входом и регистрацией
-            if (e.target.id === 'switchToRegister' || e.target.closest('#switchToRegister')) {
-                e.preventDefault();
-                const loginModal = document.getElementById('loginModal');
-                const registerModal = document.getElementById('registerModal');
-                if (loginModal) loginModal.classList.remove('active');
-                if (registerModal) registerModal.classList.add('active');
-            }
-            
-            if (e.target.id === 'switchToLogin' || e.target.closest('#switchToLogin')) {
-                e.preventDefault();
-                const registerModal = document.getElementById('registerModal');
-                const loginModal = document.getElementById('loginModal');
-                if (registerModal) registerModal.classList.remove('active');
-                if (loginModal) loginModal.classList.add('active');
-            }
-            
-            // Возврат к форме входа из восстановления пароля
-            if (e.target.id === 'backToLogin' || e.target.closest('#backToLogin')) {
-                e.preventDefault();
-                const passwordResetModal = document.getElementById('passwordResetModal');
-                const loginModal = document.getElementById('loginModal');
-                if (passwordResetModal) passwordResetModal.classList.remove('active');
-                if (loginModal) loginModal.classList.add('active');
-            }
-            
-            // Обработка кнопки просмотра пароля
-            if (e.target.id === 'toggleLoginPassword' || e.target.closest('#toggleLoginPassword')) {
-                e.preventDefault();
-                e.stopPropagation();
-                const loginPassword = document.getElementById('loginPassword');
-                const loginPasswordEyeIcon = document.getElementById('loginPasswordEyeIcon');
-                
-                if (loginPassword && loginPasswordEyeIcon) {
-                    if (loginPassword.type === 'password') {
-                        loginPassword.type = 'text';
-                        loginPasswordEyeIcon.innerHTML = `
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                            <line x1="1" y1="1" x2="23" y2="23"></line>
-                        `;
-                    } else {
-                        loginPassword.type = 'password';
-                        loginPasswordEyeIcon.innerHTML = `
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                        `;
-                    }
-                }
-            }
-
-            // Fallback входа: если main.js не загрузился, но loginUser доступен.
-            if (e.target.id === 'loginSubmit' && !window.__reminkoMainScriptLoaded) {
-                e.preventDefault();
-                const email = (document.getElementById('loginEmail')?.value || '').trim();
-                const password = document.getElementById('loginPassword')?.value || '';
-                const errorDiv = document.getElementById('loginError');
-                if (!email || !password) {
-                    if (errorDiv) {
-                        errorDiv.textContent = 'Заполните почту и пароль';
-                        errorDiv.style.display = 'block';
-                    }
-                    return;
-                }
-                if (typeof loginUser !== 'function') return;
-                Promise.resolve(loginUser(email, password))
-                    .then(async (result) => {
-                        if (result && result.success) {
-                            if (errorDiv) {
-                                errorDiv.textContent = '';
-                                errorDiv.style.display = 'none';
-                            }
-                            const loginModal = document.getElementById('loginModal');
-                            if (loginModal) loginModal.classList.remove('active');
-                            if (typeof this.updateAuthLinks === 'function') {
-                                await this.updateAuthLinks();
-                            }
-                            if (typeof showSuccess === 'function') showSuccess(result.message || 'Вход выполнен');
-                            return;
-                        }
-                        if (errorDiv) {
-                            errorDiv.textContent = (result && result.message) || 'Ошибка входа';
-                            errorDiv.style.display = 'block';
-                        }
-                    })
-                    .catch((err) => {
-                        if (errorDiv) {
-                            errorDiv.textContent = err?.message || 'Ошибка входа';
-                            errorDiv.style.display = 'block';
-                        }
-                    });
-            }
-        });
-    }
 }
 
 /**

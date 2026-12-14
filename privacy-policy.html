@@ -6,25 +6,7 @@
       /* Первый кадр до загрузки внешних CSS: тёмный фон и полноэкранный лоадер (антимигание FOUC) */
       html { background-color: #0b0b12; }
       body { margin: 0; background-color: #0b0b12; color: #e5e7eb; }
-      #loadingScreen {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100% !important;
-        min-height: 100vh !important;
-        z-index: 2147483646 !important;
-        background: #000000 !important;
-        display: flex !important;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        box-sizing: border-box;
-      }
-      body:not(.reminko-content-revealed) .main-layout {
-        opacity: 0 !important;
-        visibility: hidden !important;
-        pointer-events: none !important;
-      }
-    </style>
+      </style>
     <script src="scripts/desktop-only-guard.js?v=20260905rust1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Политика конфиденциальности | Re-Minko</title>
@@ -41,18 +23,11 @@
     <link rel="manifest" href="Fons/vavo/site.webmanifest">
     <link rel="stylesheet" href="styles/main.css?v=20260727consist1">
     <link rel="stylesheet" href="styles/sidebar-layout.css?v=20260917clean2">
-    <link rel="stylesheet" href="styles/loading.css">
-    <link rel="stylesheet" href="styles/register-flow.css?v=20260726mobile1">
 <link rel="stylesheet" href="styles/info-page.css?v=20260726mobile2">
     <link rel="stylesheet" href="styles/portfolio.css?v=20261126app1">
 </head>
-<body>
-    <div class="loading-screen" id="loadingScreen">
-        <div class="loading-spinner"></div>
-        <div class="loading-text">Загрузка<span class="loading-dots"></span></div>
-        <div class="loading-character"></div>
-        <div class="loading-anime"></div>
-    </div>
+<body class="reminko-content-revealed">
+    
 
     <div class="main-layout">
         <main class="main-content-wrapper info-page">
@@ -206,7 +181,7 @@
                             <li>Отозвать согласие на обработку, если оно было дано (при этом часть функций может стать недоступной).</li>
                             <li>Обратиться в уполномоченный орган по защите персональных данных в вашей стране.</li>
                         </ul>
-                        <p>Запросы направляйте на <a href="mailto:re.minko.anime.com@gmail.com">re.minko.anime.com@gmail.com</a> или через страницу <a href="account-deletion.html">удаления аккаунта</a>. Срок ответа — до 30 дней, если иное не предусмотрено законом.</p>
+                        <p>Запросы направляйте на <a href="mailto:re.minko.anime.com@gmail.com">re.minko.anime.com@gmail.com</a> на <a href="mailto:re.minko.anime.com@gmail.com">re.minko.anime.com@gmail.com</a>. Срок ответа — до 30 дней, если иное не предусмотрено законом.</p>
                     </article>
 
                     <article class="info-card info-card--wide">
@@ -264,14 +239,8 @@
     <script src="scripts/utils-notifications.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.0"></script>
     <script src="scripts/supabase-config.js?v=20261201paths1"></script>
-<script src="scripts/oauth-auth.js"></script>
-    <script src="scripts/oauth-profile-setup.js?v=20260727security3"></script>
     <script src="scripts/navigation.js?v=20261201paths1"></script>
-    <script src="scripts/auth.js"></script>
-    <script src="scripts/loading-phrases.js"></script>
-<script src="scripts/register.js"></script>
     <script src="scripts/main.js"></script>
-    <script src="scripts/loading.js"></script>
     <script src="scripts/apply-navigation.js?v=20261022site2"></script>
 </body>
 </html>

@@ -12,7 +12,6 @@ const USER_ROUTES = [
     '/anime/view.html?id=1',
     '/terms-of-service.html',
     '/privacy-policy.html',
-    '/account-deletion.html',
     '/reset-password.html'
 ];
 

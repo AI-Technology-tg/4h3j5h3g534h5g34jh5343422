@@ -260,204 +260,31 @@
     if (typeof window === 'undefined' || window.__reminkoDesktopGuardRan) return;
     window.__reminkoDesktopGuardRan = true;
 
-    var PHONE_MAX_LONG_SIDE = 1000;
-    var PHONE_MAX_SHORT_SIDE = 540;
     var MOBILE_PREVIEW_CLASS = 'reminko-mobile-preview';
     var MOBILE_LAYOUT_MQ = '(max-width: 900px)';
 
-    function isLikelySearchOrPreviewBot(userAgent) {
-        var ua = userAgent || '';
-        return /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|bingbot|YandexBot|YandexImages|Slurp|DuckDuckBot|facebookexternalhit|Facebot|TelegramBot|vkShare|Twitterbot|LinkedInBot|Applebot|ia_archiver/i.test(
-            ua
-        );
-    }
-
-    function isLikelyDesktopOs(userAgent) {
-        var ua = userAgent || '';
-        if (/iPhone|iPod|iPad|Android.*Mobile|Mobile Safari|IEMobile|Opera Mini/i.test(ua)) {
-            return false;
-        }
-        if (/Windows NT|Win64|WOW64|Win32/i.test(ua)) return true;
-        if (/Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad|iPod/i.test(ua)) return true;
-        if (/CrOS/i.test(ua)) return true;
-        if (/Linux|X11/i.test(ua) && !/Android/i.test(ua)) return true;
-        return false;
-    }
-
-    function hasMobileClientHintsSync() {
+    function syncMobileLayout() {
         try {
-            if (navigator.userAgentData && navigator.userAgentData.mobile === true) return true;
-        } catch (_) {
-            /* ignore */
-        }
-        return false;
-    }
-
-    /** Android / iOS ? Client Hints ? ???? ??? ??????? ??? ??? ? Chrome. */
-    function hasMobilePlatformHintSync() {
-        try {
-            var platform = navigator.userAgentData && navigator.userAgentData.platform;
-            if (platform && /Android|iOS/i.test(String(platform))) return true;
-        } catch (_) {
-            /* ignore */
-        }
-        return false;
-    }
-
-    function hasFinePointerAndHover() {
-        try {
-            if (!window.matchMedia) return false;
-            return (
-                window.matchMedia('(pointer: fine)').matches &&
-                window.matchMedia('(hover: hover)').matches
-            );
-        } catch (_) {
-            return false;
-        }
-    }
-
-    /**
-     * ????????? ??/???????: ?????????? UA + ??? mobile-hints + ??????? ????? ??? ????.
-     * ?? ?????? ? ????????? ? ?????? ??????? ??? ??? (??? UA ??????????, ?? hints/????? ? ???).
-     */
-    function isLikelyRealDesktop(userAgent) {
-        var ua = userAgent || '';
-        if (!isLikelyDesktopOs(ua)) return false;
-        if (hasMobileClientHintsSync()) return false;
-        if (hasMobilePlatformHintSync()) return false;
-        if (hasMobileApplePlatform()) return false;
-
-        var sides = getScreenSides();
-        if (sides.max > PHONE_MAX_LONG_SIDE && sides.min > PHONE_MAX_SHORT_SIDE) return true;
-        if (hasFinePointerAndHover() && sides.max > PHONE_MAX_LONG_SIDE) return true;
-        return false;
-    }
-
-    function hasMobileUserAgent(userAgent) {
-        var ua = userAgent || '';
-        if (/iPhone|iPod|Android.*Mobile|webOS|BlackBerry|IEMobile|Opera Mini|Mobile Safari|Silk|Kindle|KFAPWI/i.test(ua)) {
-            return true;
-        }
-        if (/iPad/i.test(ua)) return true;
-        if (/Android/i.test(ua)) return true;
-        return false;
-    }
-
-    function hasMobileApplePlatform() {
-        try {
-            var p = navigator.platform || '';
-            if (/iPhone|iPad|iPod/i.test(p)) return true;
-        } catch (_) {
-            /* ignore */
-        }
-        return false;
-    }
-
-    function getScreenSides() {
-        var sw = (window.screen && window.screen.width) || 0;
-        var sh = (window.screen && window.screen.height) || 0;
-        return {
-            max: Math.max(sw, sh),
-            min: Math.min(sw, sh)
-        };
-    }
-
-    /** ?????????? ????? ???????? + ??? ? ??????????? ???? ??? ?????????? UA. */
-    function hasPhoneLikeHardware() {
-        var sides = getScreenSides();
-        if (sides.max <= 0 || sides.min <= 0) return false;
-        if (sides.max > PHONE_MAX_LONG_SIDE || sides.min > PHONE_MAX_SHORT_SIDE) return false;
-
-        var touch = 0;
-        try {
-            touch = navigator.maxTouchPoints || 0;
-        } catch (_) {
-            /* ignore */
-        }
-
-        var coarse = false;
-        var noHover = false;
-        try {
-            if (window.matchMedia) {
-                coarse = window.matchMedia('(pointer: coarse)').matches;
-                noHover = window.matchMedia('(hover: none)').matches;
-            }
-        } catch (_) {
-            /* ignore */
-        }
-
-        if (coarse && noHover && touch >= 1) return true;
-        // ??????? ??? ??? ? Chrome: UA ??????????, ?? ????? ???????? ? ??? ????????
-        if (touch >= 1 && sides.max <= PHONE_MAX_LONG_SIDE) return true;
-
-        return false;
-    }
-
-    function isReminkoNativeApp(userAgent) {
-        var ua = userAgent || navigator.userAgent || '';
-        if (/ReMinkoMobile\//i.test(ua)) return true;
-        if (/ReMinkoTV\//i.test(ua)) return true;
-        try {
-            if (window.__reminkoNativeApp === true) return true;
-            if (window.__reminkoTvApp === true) return true;
-            if (document.documentElement && document.documentElement.getAttribute('data-reminko-app') === '1') {
-                return true;
-            }
-            if (document.documentElement && document.documentElement.getAttribute('data-reminko-tv') === '1') {
-                return true;
-            }
-            var q = window.location && window.location.search ? window.location.search : '';
-            if (/[?&]app=native(?:&|$)/i.test(q)) return true;
-            if (/[?&]app=tv(?:&|$)/i.test(q)) return true;
-        } catch (_) {
-            /* ignore */
-        }
-        return false;
-    }
-
-    function shouldBlockMobileBrowsing(userAgent) {
-        if (isReminkoNativeApp(userAgent)) return false;
-        var ua = userAgent || navigator.userAgent || '';
-        if (!ua) return false;
-        if (isLikelySearchOrPreviewBot(ua)) return false;
-        if (isLikelyRealDesktop(ua)) return false;
-        if (hasMobileClientHintsSync()) return true;
-        if (hasMobilePlatformHintSync()) return true;
-        if (hasMobileUserAgent(ua)) return true;
-        if (hasMobileApplePlatform()) return true;
-        if (hasPhoneLikeHardware()) return true;
-        return false;
-    }
-
-    function isNarrowViewport() {
-        try {
-            return window.matchMedia && window.matchMedia(MOBILE_LAYOUT_MQ).matches;
-        } catch (_) {
-            return false;
-        }
-    }
-
-    function markMobilePreviewAllowed() {
-        try {
+            var narrow = window.matchMedia && window.matchMedia(MOBILE_LAYOUT_MQ).matches;
             var root = document.documentElement;
-            if (root) {
-                root.classList.add(MOBILE_PREVIEW_CLASS);
-                root.setAttribute('data-reminko-mobile-preview', '1');
+            if (narrow) {
+                if (root) {
+                    root.classList.add(MOBILE_PREVIEW_CLASS);
+                    root.setAttribute('data-reminko-mobile-preview', '1');
+                }
+                if (document.body) document.body.classList.add(MOBILE_PREVIEW_CLASS);
+                window.__reminkoMobilePreviewAllowed = true;
+            } else {
+                if (root) {
+                    root.classList.remove(MOBILE_PREVIEW_CLASS);
+                    root.removeAttribute('data-reminko-mobile-preview');
+                }
+                if (document.body) document.body.classList.remove(MOBILE_PREVIEW_CLASS);
             }
-            if (document.body) document.body.classList.add(MOBILE_PREVIEW_CLASS);
-            window.__reminkoMobilePreviewAllowed = true;
             var wall = document.getElementById('reminko-desktop-only-wall');
             if (wall) wall.remove();
-            if (document.body) document.body.style.overflow = '';
-            if (root) root.style.overflow = '';
         } catch (_) {
             /* ignore */
-        }
-    }
-
-    function syncMobileLayout() {
-        if (shouldBlockMobileBrowsing() || isNarrowViewport()) {
-            markMobilePreviewAllowed();
         }
     }
 
@@ -466,11 +293,8 @@
         try {
             var mq = window.matchMedia(MOBILE_LAYOUT_MQ);
             if (mq) {
-                if (typeof mq.addEventListener === 'function') {
-                    mq.addEventListener('change', syncMobileLayout);
-                } else if (typeof mq.addListener === 'function') {
-                    mq.addListener(syncMobileLayout);
-                }
+                if (typeof mq.addEventListener === 'function') mq.addEventListener('change', syncMobileLayout);
+                else if (typeof mq.addListener === 'function') mq.addListener(syncMobileLayout);
             }
         } catch (_) {
             /* ignore */
@@ -480,4 +304,13 @@
 
     if (document.body) boot();
     else document.addEventListener('DOMContentLoaded', boot);
+})();
+
+
+(function reminkoLoadingStubs(){
+  if (typeof window === 'undefined') return;
+  window.showLoading = window.showLoading || function(){};
+  window.hideLoading = window.hideLoading || function(){
+    try { document.body && document.body.classList.add('reminko-content-revealed'); } catch(_){}
+  };
 })();
