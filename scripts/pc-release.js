@@ -6,12 +6,11 @@
     var FILE_DIRECT =
         'https://api.re-minko-anime.com/data/installers/Re-Minko-Installer.exe';
     var TRACK_ENDPOINT = '/pc-installer-download-track';
-    var PHONE_NOTE =
-        'Re — Minko пока только для ПК с Windows 10/11. Версия для телефонов появится позже, а смотреть аниме можно прямо здесь, в браузере.';
     var LOCK_LABEL = 'Только для ПК';
+    var LOCK_SUB = 'Версия для телефонов — скоро';
     var UNLOCK_LABEL = 'Скачать';
     var LOCK_SVG =
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     var DEDUP_KEY = 'reminko_pc_download_tracked_v1';
     var ATTR_KEY = 'reminko_pc_attr_v1';
     var LAUNCH_BANNER_KEY = 'reminko_pc_launch_banner_dismissed_v1';
@@ -520,9 +519,17 @@
         var label = btn.querySelector('[data-pc-download-label], .pc-download-label');
         if (label) label.textContent = LOCK_LABEL;
         var when = btn.id === 'pcDownloadBtn' ? document.getElementById('pcDownloadWhen') : null;
-        if (when) when.textContent = 'Windows 10/11';
+        if (when) when.textContent = LOCK_SUB;
         var phoneNote = document.getElementById('pcDownloadPhoneNote');
-        if (phoneNote) phoneNote.textContent = PHONE_NOTE;
+        if (phoneNote) {
+            phoneNote.hidden = true;
+            phoneNote.setAttribute('aria-hidden', 'true');
+        }
+        var desc = document.getElementById('pcDownloadNote');
+        if (desc) {
+            desc.hidden = true;
+            desc.setAttribute('aria-hidden', 'true');
+        }
     }
 
     function unlockDownload(btn) {
@@ -544,7 +551,14 @@
         if (when) when.textContent = 'для Windows';
         var note = document.getElementById('pcDownloadNote');
         if (note) {
+            note.hidden = false;
+            note.removeAttribute('aria-hidden');
             note.textContent = 'Установщик для Windows — приложение для просмотра аниме на ПК.';
+        }
+        var phoneNote = document.getElementById('pcDownloadPhoneNote');
+        if (phoneNote) {
+            phoneNote.hidden = true;
+            phoneNote.setAttribute('aria-hidden', 'true');
         }
     }
 
