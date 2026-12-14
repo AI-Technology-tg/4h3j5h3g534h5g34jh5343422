@@ -118,7 +118,15 @@ function resolvePublicReference(ownerFile, rawReference) {
     }
 
     const clean = raw.split(/[?#]/, 1)[0];
-    if (!clean || clean.startsWith('/.netlify/') || clean === '/chat' || clean.startsWith('/r/')) {
+    if (
+        !clean ||
+        clean.startsWith('/.netlify/') ||
+        clean === '/chat' ||
+        clean === '/pc-installer-download' ||
+        clean === '/pc-installer-download-track' ||
+        clean.startsWith('/desktop/') ||
+        clean.startsWith('/r/')
+    ) {
         return null;
     }
 
