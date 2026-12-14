@@ -287,8 +287,20 @@ document.addEventListener('DOMContentLoaded', () => {
             scheduleHomeHeroRowsRefresh();
         }
 
+        // Ранний опрос meta: счётчик не должен ждать ленты / Shikimori
+        let heroPollLeft = 12;
+        const heroPoll = setInterval(() => {
+            updateHeroStats();
+            const el = document.getElementById('statAnimeCount');
+            heroPollLeft -= 1;
+            if ((el && el.dataset.ready === '1') || heroPollLeft <= 0) {
+                clearInterval(heroPoll);
+            }
+        }, 400);
+
         // Абсолютный таймаут: убрать «Загрузка каталога…» и показать meta-счётчик
         setTimeout(() => {
+            clearInterval(heroPoll);
             updateHeroStats();
             document.querySelectorAll('.home-loading-placeholder').forEach((el) => {
                 if (/Загрузка/i.test(el.textContent || '')) {
@@ -300,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (_) {
                 /* ignore */
             }
-        }, 8000);
+        }, 6000);
     }
 
     initHome();

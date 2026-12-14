@@ -74,10 +74,11 @@
                 res = await fetch(`${SHIKI_BASE}${apiPath}`, { headers: shikiHeaders(), credentials: 'omit' });
             }
 
-            if (res.status === 429 && attempt < 6) {
+            // Не более 2 повторов и потолок ожидания — иначе главная/таймеры висят на 429
+            if (res.status === 429 && attempt < 2) {
                 const ra = parseInt(res.headers.get('Retry-After') || '', 10);
-                const base = Number.isFinite(ra) && ra > 0 ? ra * 1000 : 2500;
-                await sleep(base + attempt * 800);
+                const base = Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 1500) : 800;
+                await sleep(base + attempt * 400);
                 lastRequestAt = 0;
                 return shikiFetch(path, attempt + 1);
             }

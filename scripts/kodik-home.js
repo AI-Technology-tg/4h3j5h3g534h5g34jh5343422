@@ -111,6 +111,7 @@
             if (_homeStripsMeta && typeof global.KodikCatalogStore?.setLightMeta === 'function') {
                 global.KodikCatalogStore.setLightMeta(_homeStripsMeta);
             }
+            bumpHeroStats();
             return !!_homeStrips;
         } catch (e) {
             console.warn('[kodik-home] home-strips:', e);
@@ -118,6 +119,24 @@
             _homeStripsMeta = null;
             return false;
         }
+    }
+
+    function bumpHeroStats() {
+        try {
+            if (typeof global.updateHeroStats === 'function') global.updateHeroStats();
+        } catch (_) {
+            /* ignore */
+        }
+    }
+
+    function withTimeout(promise, ms, label) {
+        return Promise.race([
+            Promise.resolve(promise).catch((e) => {
+                console.warn('[kodik-home]', label || 'task', e);
+                return null;
+            }),
+            new Promise((resolve) => setTimeout(() => resolve(null), ms)),
+        ]);
     }
 
     /**
@@ -132,7 +151,9 @@
             if (typeof global.KodikCatalogStore?.setLightMeta === 'function') {
                 global.KodikCatalogStore.setLightMeta(_homeStripsMeta);
             }
-            return Number.isFinite(Number(_homeStripsMeta.catalogCount || _homeStripsMeta.count));
+            const ok = Number.isFinite(Number(_homeStripsMeta.catalogCount || _homeStripsMeta.count));
+            if (ok) bumpHeroStats();
+            return ok;
         };
         if (_homeStripsMeta && applyMeta(_homeStripsMeta)) return true;
         try {
@@ -190,20 +211,22 @@
 
     async function loadCalendarMalIds() {
         try {
+            // Сначала локальный kodik-calendar.json (быстро). Shikimori — отдельно с таймаутом:
+            // 429 + Retry-After не должен блокировать ленты главной.
             if (typeof global.reminkoLoadCalendarData === 'function') {
-                _kodikCalendarItems = (await global.reminkoLoadCalendarData()) || [];
+                _kodikCalendarItems = (await withTimeout(global.reminkoLoadCalendarData(), 2500, 'kodik-calendar')) || [];
             }
-            if (typeof global.reminkoLoadAllCalendarData === 'function') {
-                await global.reminkoLoadAllCalendarData();
-            } else if (typeof global.reminkoLoadCalendarData === 'function') {
-                await global.reminkoLoadCalendarData();
+            if (typeof global.reminkoLoadShikimoriCalendarData === 'function') {
+                await withTimeout(global.reminkoLoadShikimoriCalendarData(), 2500, 'shiki-calendar');
+            } else if (typeof global.reminkoLoadAllCalendarData === 'function') {
+                await withTimeout(global.reminkoLoadAllCalendarData(), 2500, 'all-calendar');
             }
             if (typeof global.reminkoMergedCalendarItems === 'function') {
-                _calendarItems = global.reminkoMergedCalendarItems();
+                _calendarItems = global.reminkoMergedCalendarItems() || _kodikCalendarItems || [];
             } else if (_kodikCalendarItems.length) {
                 _calendarItems = _kodikCalendarItems;
-            } else if (typeof global.reminkoLoadCalendarData === 'function') {
-                _calendarItems = (await global.reminkoLoadCalendarData()) || [];
+            } else {
+                _calendarItems = [];
             }
             const set = new Set();
             for (const row of _calendarItems) {
@@ -1694,19 +1717,14 @@
             signalHomeReady();
 
             try {
-                // 1) Лёгкие JSON → анонсы + ленты (без 5–18 MB каталога)
+                // 1) Лёгкие JSON → ленты + счётчик. Календарь Shikimori НЕ блокирует рендер
+                // (429 retries иначе держат «Загрузка каталога…» десятки секунд).
                 await Promise.all([
-                    loadKodikAnnouncedItems(),
+                    withTimeout(loadKodikAnnouncedItems(), 3000, 'announced'),
                     loadHomeStrips(),
-                    loadCalendarMalIds(),
                     ensureHeroCountFromMeta(),
                 ]);
-                // Счётчик сразу из meta.catalogCount / firstpage — не ждём ленты
-                try {
-                    if (typeof global.updateHeroStats === 'function') global.updateHeroStats();
-                } catch (_) {
-                    /* ignore */
-                }
+                bumpHeroStats();
                 await reminkoYieldFrame();
                 try {
                     await renderAnnouncedSection('serial');
@@ -1719,7 +1737,7 @@
                 if (!_homeStrips) {
                     if (typeof global.KodikCatalogStore?.loadFirstPage === 'function') {
                         try {
-                            await global.KodikCatalogStore.loadFirstPage();
+                            await withTimeout(global.KodikCatalogStore.loadFirstPage(), 4000, 'firstpage');
                         } catch (_) {
                             /* ignore */
                         }
@@ -1750,19 +1768,22 @@
 
                 const stats = document.getElementById('heroStats');
                 if (stats) stats.hidden = false;
-                try {
-                    if (typeof global.updateHeroStats === 'function') global.updateHeroStats();
-                } catch (_) {
-                    /* ignore */
-                }
+                bumpHeroStats();
+
+                // Таймеры серий — в фоне; при успехе мягко обновим онгоинги
+                void withTimeout(loadCalendarMalIds(), 4000, 'calendar-bg').then(() => {
+                    try {
+                        const airing = KODIK_SECTIONS.find((c) => c && c.id === 'airing');
+                        if (airing) renderSection(airing, 'serial');
+                    } catch (_) {
+                        /* ignore */
+                    }
+                    bumpHeroStats();
+                });
                 // Полный каталог на главной НЕ грузим автоматически.
             } finally {
                 signalHomeReady();
-                try {
-                    if (typeof global.updateHeroStats === 'function') global.updateHeroStats();
-                } catch (_) {
-                    /* ignore */
-                }
+                bumpHeroStats();
             }
         })();
 
