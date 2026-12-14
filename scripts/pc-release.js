@@ -474,22 +474,6 @@
         );
     }
 
-    function loadMangaCount() {
-        var node = document.getElementById('statMangaCount');
-        if (!node) return;
-        fetch('data/manga-count.json', { cache: 'no-store' })
-            .then(function (response) {
-                if (!response.ok) throw new Error('manga count');
-                return response.json();
-            })
-            .then(function (data) {
-                var count = parseInt(data && data.count, 10);
-                if (!count) return;
-                node.textContent = String(count);
-            })
-            .catch(function () {});
-    }
-
     function unlockDownload(btn) {
         if (!btn) return;
         btn.href = FILE;
@@ -500,7 +484,7 @@
         if (when) when.textContent = 'для Windows';
         var note = document.getElementById('pcDownloadNote');
         if (note) {
-            note.textContent = 'Установщик для Windows — аниме, манга и всё остальное в одном приложении.';
+            note.textContent = 'Установщик для Windows — приложение для просмотра аниме на ПК.';
         }
     }
 
@@ -581,7 +565,6 @@
     function start() {
         captureFirstTouchAttribution();
         setupLaunchBanner();
-        loadMangaCount();
         bindDownloadTracking(document);
 
         setupVisibility();

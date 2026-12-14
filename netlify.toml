@@ -61,171 +61,204 @@
   status = 200
   force = true
 
+# Удалённые / устаревшие страницы → 410 Gone (контент больше не существует)
 [[redirects]]
   from = "/r/:code"
-  to = "/index.html?gref=:code"
-  status = 302
+  to = "/410.html"
+  status = 410
+  force = true
 
-# Удалённые / устаревшие страницы → главная (чтобы краулеры прошли 301)
 [[redirects]]
   from = "/admin"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/admin.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/reset-password"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/reset-password.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/account-deletion"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/account-deletion.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/friends.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/messages"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/messages.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/watch-together"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/watch-together.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/minko-ai"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/minko-ai.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/minko-edit"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/minko-edit.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/favorites"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/favorites.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/favorites-manga"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/favorites-manga.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/history"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/history.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/profile"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/profile.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/catalog/manga.html"
-  to = "/catalog/anime.html"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/manga/*"
-  to = "/catalog/anime.html"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/catalog/calendar.html"
-  to = "/catalog/anime.html"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/catalog/anime-4k.html"
-  to = "/catalog/anime.html"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/anime/view-4k.html"
-  to = "/anime/view.html"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/info.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/payment-success.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/cancel-success.html"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 [[redirects]]
   from = "/Mini Game Minko/*"
-  to = "/"
-  status = 301
+  to = "/410.html"
+  status = 410
+  force = true
 
 # HTML — всегда проверять обновления на сервере (без залипания старых страниц в кэше)
 [[headers]]

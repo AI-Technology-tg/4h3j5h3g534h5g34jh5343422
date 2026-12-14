@@ -24,9 +24,6 @@
 /Fons/Sociale/*
   Cache-Control: public, max-age=31536000, immutable
 
-/Fons/androids.png
-  Cache-Control: public, max-age=31536000, immutable
-
 /Fons/reminko.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -45,23 +42,15 @@
 /Fons/loading.mp4
   Cache-Control: public, max-age=2592000
 
-# Манга временно не должна попадать в поиск: раздел доступен пользователям,
-# но Google должен убрать каталог, карточки и читалку из индекса.
-/catalog/manga.html
-  X-Robots-Tag: noindex, nofollow, noarchive
-
-/manga/*
-  X-Robots-Tag: noindex, nofollow, noarchive
-
-/favorites-manga.html
-  X-Robots-Tag: noindex, nofollow, noarchive
-
-/data/remanga-manga-catalog.json
-  X-Robots-Tag: noindex, nofollow, noarchive
-
 # Юридические: на сайте есть, в Google/Яндекс не индексируем
 /privacy-policy.html
   X-Robots-Tag: noindex, nofollow, noarchive
 
 /terms-of-service.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/404.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/410.html
   X-Robots-Tag: noindex, nofollow, noarchive

@@ -11,12 +11,13 @@ const PUBLIC_DATA_FILES = [
     'kodik-announced.json',
     'kodik-calendar.json',
     'kodik-home-strips.json',
-    'catalog-manifest.json',
-    'manga-count.json'
+    'catalog-manifest.json'
 ];
 const ROOT_PUBLIC_FILES = [
     '_headers',
     '_redirects',
+    '404.html',
+    '410.html',
     'allohatv.txt',
     'config.local.stub.js',
     'favicon.ico',

@@ -110,21 +110,7 @@ const HOME_SOCIAL_INFO = {
         url: 'https://discord.gg/mFmu7fq35c',
         goLabel: 'Открыть Discord',
         widgetId: '1503491999519473814',
-        text: 'Официальный сервер сообщества Re — Minko: новости, помощь по сайту и Windows-программе, рекомендации аниме и совместный просмотр.',
-    },
-    android: {
-        title: 'Приложения Re-Minko',
-        img: 'Fons/androids.webp',
-        imgFallback: 'Fons/Sociale/ReMinkoAndroid.svg',
-        imgLarge: true,
-        hideTitle: true,
-        isAppsHub: true,
-        text: 'Все версии сейчас в разработке. Следите за новостями в Telegram — ссылки на скачивание появятся здесь.',
-        appDownloads: [
-            { label: 'Скачать для Android', sub: 'Телефон и планшет' },
-            { label: 'Скачать для ПК', sub: 'Windows' },
-            { label: 'Скачать для TV', sub: 'Smart TV, Android TV' },
-        ],
+        text: 'Официальный сервер сообщества Re — Minko: новости, помощь по сайту и Windows-программе, рекомендации аниме.',
     },
 };
 
