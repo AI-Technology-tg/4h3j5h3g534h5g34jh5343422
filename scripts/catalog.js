@@ -1294,3 +1294,73 @@ window.addEventListener('reminko-site-catalog-jikan-loaded', () => {
 });
 
 reminkoBindCatalogFilterDelegation();
+
+(function initCatalogFiltersCollapse() {
+    const bar = document.getElementById('filters');
+    const btn = document.getElementById('catalogFiltersToggle');
+    const toolbar = document.getElementById('catalogFiltersToolbar');
+    if (!bar || !btn || !toolbar) return;
+
+    const storageKey = 'reminko-catalog-filters-expanded';
+    const labelEl = btn.querySelector('.anime-fb-collapse-btn__label');
+    const mq = window.matchMedia('(max-width: 900px)');
+
+    function setExpanded(expanded) {
+        bar.classList.toggle('is-filters-expanded', expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (labelEl) {
+            labelEl.textContent = expanded
+                ? labelEl.getAttribute('data-expanded-label') || 'Скрыть'
+                : labelEl.getAttribute('data-collapsed-label') || 'Показать';
+        }
+        try {
+            sessionStorage.setItem(storageKey, expanded ? '1' : '0');
+        } catch (_) {
+            /* ignore */
+        }
+    }
+
+    function syncForViewport() {
+        const mobile = mq.matches;
+        btn.hidden = !mobile;
+        if (!mobile) {
+            bar.classList.add('is-filters-expanded');
+            btn.setAttribute('aria-expanded', 'true');
+            return;
+        }
+        let expanded = false;
+        try {
+            expanded = sessionStorage.getItem(storageKey) === '1';
+        } catch (_) {
+            expanded = false;
+        }
+        // URL query filters: open panel so the user sees applied constraints.
+        if (!expanded) {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                expanded = ['genre', 'status', 'type', 'q', 'search', 'yearFrom', 'yearTo'].some(
+                    (key) => params.has(key) && String(params.get(key) || '').trim() !== ''
+                );
+            } catch (_) {
+                /* ignore */
+            }
+        }
+        setExpanded(expanded);
+    }
+
+    btn.addEventListener('click', () => {
+        setExpanded(!bar.classList.contains('is-filters-expanded'));
+    });
+
+    if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', syncForViewport);
+    } else if (typeof mq.addListener === 'function') {
+        mq.addListener(syncForViewport);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncForViewport, { once: true });
+    } else {
+        syncForViewport();
+    }
+})();

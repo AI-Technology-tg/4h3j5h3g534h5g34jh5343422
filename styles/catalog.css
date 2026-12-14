@@ -396,6 +396,52 @@
     color: #e300ff;
 }
 
+.anime-fb-collapse-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-left: auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(227, 0, 255, 0.35);
+    background: rgba(227, 0, 255, 0.12);
+    color: #f3e8ff;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.anime-fb-collapse-btn[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    .anime-fb-collapse-btn:not([hidden]) {
+        display: inline-flex !important;
+    }
+}
+
+.anime-fb-collapse-btn::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin-top: -0.15rem;
+    transition: transform 0.18s ease;
+}
+
+.catalog-filter-bar--anime.is-filters-expanded .anime-fb-collapse-btn::after {
+    transform: rotate(-135deg);
+    margin-top: 0.15rem;
+}
+
 .catalog-filter-bar--anime .anime-fb-search {
     flex: 1;
     min-width: 200px;
@@ -1757,11 +1803,27 @@
     }
 
     .catalog-filter-bar--anime .anime-fb-top {
-        flex-direction: column;
-        align-items: stretch;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.55rem 0.65rem;
+    }
+
+    .catalog-filter-bar--anime .anime-fb-title {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .anime-fb-collapse-btn {
+        display: inline-flex !important;
+        grid-column: 2;
+        grid-row: 1;
+        margin-left: 0;
     }
 
     .catalog-filter-bar--anime .anime-fb-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
         width: 100%;
         min-width: 0;
     }
@@ -1779,10 +1841,17 @@
     }
 
     .catalog-filter-bar--anime .anime-fb-toolbar {
-        display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: stretch;
         overflow: visible;
+    }
+
+    .catalog-filter-bar--anime:not(.is-filters-expanded) > .anime-fb-toolbar {
+        display: none !important;
+    }
+
+    .catalog-filter-bar--anime.is-filters-expanded > .anime-fb-toolbar {
+        display: grid !important;
     }
 
     .catalog-filter-bar--anime .filter-chip-wrap {

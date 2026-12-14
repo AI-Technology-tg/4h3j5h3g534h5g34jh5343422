@@ -665,11 +665,17 @@
 }
 
 /* Главный контент */
+html {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
 .main-content-wrapper {
     flex: 1;
+    min-width: 0;
     padding: 1.25rem;
-    max-width: calc(100% - 220px);
-    overflow-x: hidden;
+    max-width: min(100%, calc(100% - 220px));
+    overflow-x: clip;
 }
 
 /* Юридические ссылки в конце бокового меню */

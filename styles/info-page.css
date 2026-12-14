@@ -6,11 +6,16 @@
     --ip-muted: #94a3b8;
     --ip-card: rgba(22, 22, 40, 0.92);
     --ip-border: rgba(227, 0, 255, 0.22);
+    max-width: 100%;
+    min-width: 0;
 }
 
 .info-page .page-container {
     padding-top: 1.25rem;
     padding-bottom: 3rem;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .info-hero {

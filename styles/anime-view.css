@@ -1341,7 +1341,13 @@ a.anime-franchise-card--current .anime-franchise-card__go-btn {
         justify-content: flex-start;
     }
 
-    .anime-player-source-tabs,
+    .anime-player-source-tabs {
+        flex-wrap: wrap;
+        max-width: 100%;
+        gap: 0.45rem;
+        overflow: visible;
+    }
+
     .episodes-list,
     .episode-list,
     .anime-inline-ep-nav {
@@ -1353,7 +1359,6 @@ a.anime-franchise-card--current .anime-franchise-card__go-btn {
         scrollbar-width: none;
     }
 
-    .anime-player-source-tabs::-webkit-scrollbar,
     .episodes-list::-webkit-scrollbar,
     .episode-list::-webkit-scrollbar,
     .anime-inline-ep-nav::-webkit-scrollbar {
@@ -1364,12 +1369,31 @@ a.anime-franchise-card--current .anime-franchise-card__go-btn {
     .episode-card,
     .episode-btn,
     .anime-inline-ep-nav .nav-btn {
-        flex: 0 0 auto;
+        flex: 1 1 auto;
         min-height: 44px;
     }
 
     .anime-source-tab {
-        min-width: 112px;
+        min-width: min(100%, 112px);
+        flex: 1 1 calc(50% - 0.45rem);
+    }
+
+    .anime-kodik-frame-wrap,
+    .anime-trailer-wrap--tabbed,
+    .anime-inline-player {
+        aspect-ratio: 16 / 9;
+        height: auto;
+        padding-bottom: 0;
+        min-height: 0;
+    }
+
+    .anime-kodik-iframe,
+    .anime-trailer-wrap--tabbed iframe,
+    .anime-inline-player iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
     }
 
     .anime-inline-ep-select {
@@ -1446,16 +1470,39 @@ a.anime-franchise-card--current .anime-franchise-card__go-btn {
     .reminko-player .player-seasons,
     .reminko-player .player-sources,
     .reminko-player .player-navigation {
-        flex-wrap: nowrap;
-        overflow-x: auto;
+        flex-wrap: wrap;
+        overflow: visible;
+        gap: 0.45rem;
         padding-bottom: 0.15rem;
-        scrollbar-width: none;
+    }
+
+    .reminko-player .player-seasons,
+    .reminko-player .player-navigation {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
     }
 
     .reminko-player .season-select,
     .reminko-player #episodeSelect {
+        width: 100%;
+        min-width: 0;
         min-height: 44px;
         font-size: 16px;
+    }
+
+    .anime-inline-ep-nav {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.4rem;
+        align-items: center;
+        overflow: visible;
+        flex-wrap: wrap;
+    }
+
+    .anime-inline-ep-select {
+        width: 100%;
+        max-width: 100%;
     }
 }
 

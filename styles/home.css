@@ -1,5 +1,14 @@
 /* ===== HOME PAGE ===== */
 
+.home-page,
+.home-hero,
+.home-section,
+.home-horizontal-scroll {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
 /* Hero */
 .home-hero {
     position: relative;

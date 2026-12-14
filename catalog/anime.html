@@ -29,11 +29,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/main.css?v=20261214clean1">
-    <link rel="stylesheet" href="../styles/sidebar-layout.css?v=20261214clean1">
-    <link rel="stylesheet" href="../styles/catalog.css?v=20261214clean1">
-    <link rel="stylesheet" href="../styles/home.css?v=20261214clean1">
-    <link rel="stylesheet" href="../styles/portfolio.css?v=20261214clean1">
+    <link rel="stylesheet" href="../styles/main.css?v=20261214resp1">
+    <link rel="stylesheet" href="../styles/sidebar-layout.css?v=20261214resp1">
+    <link rel="stylesheet" href="../styles/catalog.css?v=20261214resp1">
+    <link rel="stylesheet" href="../styles/home.css?v=20261214resp1">
+    <link rel="stylesheet" href="../styles/portfolio.css?v=20261214resp1">
 </head>
 <body class="reminko-content-revealed">
     
@@ -55,12 +55,15 @@
                         <svg class="anime-fb-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                         Фильтры
                     </h2>
+                    <button type="button" class="anime-fb-collapse-btn" id="catalogFiltersToggle" aria-expanded="false" aria-controls="catalogFiltersToolbar" hidden>
+                        <span class="anime-fb-collapse-btn__label" data-collapsed-label="Показать" data-expanded-label="Скрыть">Показать</span>
+                    </button>
                     <div class="filter-bar-search anime-fb-search">
                         <svg class="filter-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
                         <input type="text" id="catalogSearch" placeholder="Поиск по названию..." class="filter-search-input">
                     </div>
                 </div>
-                <div class="anime-fb-toolbar">
+                <div class="anime-fb-toolbar" id="catalogFiltersToolbar">
                     <div class="filter-chip-wrap filter-multi-select" data-panel="filterGenrePanel">
                         <button type="button" class="filter-chip filter-select-btn anime-fb-dd" id="filterGenreBtn" data-target="filterGenrePanel">
                             <svg class="anime-fb-dd-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
@@ -174,7 +177,7 @@
     <script src="../scripts/anime-stats.js"></script>
     <script src="../scripts/main.js"></script>
     <script src="../scripts/release-countdown.js?v=20261013cache1"></script>
-    <script src="../scripts/catalog.js?v=20261214clean1"></script>
+    <script src="../scripts/catalog.js?v=20261214resp1"></script>
     <script src="../scripts/apply-navigation.js?v=20261214clean1"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
