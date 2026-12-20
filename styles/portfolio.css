@@ -841,3 +841,88 @@ html.reminko-pc-download-locked #pcDownloadPhoneNote {
         box-shadow: inset 0 -2px 0 #e300ff;
     }
 }
+
+/* Нижние SEO-тексты: спокойный блок внизу страницы, без смены раскладки */
+.reminko-seo-copy {
+    max-width: 1080px;
+    margin: 1.75rem auto 2.25rem;
+    padding: 1.15rem 1.1rem 1.25rem;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(12, 10, 20, 0.86);
+    color: #d8cbe6;
+}
+
+.reminko-seo-copy h2 {
+    margin: 0 0 0.7rem;
+    font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    font-weight: 750;
+    color: #f4efe6;
+}
+
+.reminko-seo-copy h3 {
+    margin: 1.05rem 0 0.45rem;
+    font-size: 1.02rem;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: #efe8dc;
+}
+
+.reminko-seo-copy p {
+    margin: 0 0 0.75rem;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: #d8cbe6;
+}
+
+.reminko-seo-copy p:last-child {
+    margin-bottom: 0;
+}
+
+.reminko-seo-copy a {
+    color: #f4efe6;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.reminko-seo-copy a:hover {
+    color: #ffffff;
+}
+
+.reminko-seo-copy ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1.15rem;
+}
+
+.reminko-seo-copy li {
+    margin: 0 0 0.35rem;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: #d8cbe6;
+}
+
+.catalog-main > .reminko-seo-copy,
+.anime-view-container > .reminko-seo-copy {
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 900px) {
+    .reminko-seo-copy {
+        margin: 1.25rem 0 1.75rem;
+        padding: 1rem 0.9rem 1.1rem;
+        border-radius: 16px;
+    }
+
+    .reminko-seo-copy h2 {
+        font-size: 1.12rem;
+    }
+
+    .reminko-seo-copy p,
+    .reminko-seo-copy li {
+        font-size: 0.94rem;
+    }
+}
