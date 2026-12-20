@@ -83,6 +83,21 @@ function generateAnimePage(anime, template) {
         ...(anime.genres && anime.genres.length > 0 && { genre: anime.genres })
     };
 
+    const factBits = [];
+    if (anime.year) factBits.push(`год ${escapeHtml(anime.year)}`);
+    if (anime.type) factBits.push(escapeHtml(String(anime.type).toLowerCase()));
+    if (anime.status) factBits.push(`статус «${escapeHtml(anime.status)}»`);
+    if (anime.episodes) factBits.push(`эпизоды: ${escapeHtml(anime.episodes)}`);
+    else if (anime.totalEpisodes) factBits.push(`серий: ${escapeHtml(anime.totalEpisodes)}`);
+    if (anime.studio) factBits.push(`студия ${escapeHtml(anime.studio)}`);
+    const factsSentence = factBits.length
+        ? ` По данным каталога: ${factBits.join(', ')}.`
+        : '';
+    const genreSentence =
+        anime.genres && anime.genres.length > 0
+            ? ` Жанры: ${anime.genres.map((g) => escapeHtml(g)).join(', ')}.`
+            : '';
+
     // Генерируем блок с информацией об аниме для SSR
     const infoBlockHtml = `
         <div class="anime-seo-info">
@@ -99,6 +114,7 @@ function generateAnimePage(anime, template) {
             </div>
             ` : ''}
             ${anime.episodes ? `<div class="anime-episodes">Эпизоды: ${escapeHtml(anime.episodes)}</div>` : ''}
+            ${!anime.episodes && anime.totalEpisodes ? `<div class="anime-episodes">Серий: ${escapeHtml(anime.totalEpisodes)}</div>` : ''}
             ${anime.studio ? `<div class="anime-studio">Студия: ${escapeHtml(anime.studio)}</div>` : ''}
             ${description ? `
             <div class="anime-description">
@@ -106,6 +122,22 @@ function generateAnimePage(anime, template) {
             </div>
             ` : ''}
         </div>
+    `;
+
+    // Нижний SEO-текст вне #animeContent — остаётся после гидрации JS
+    const seoFooterHtml = `
+        <section class="reminko-seo-copy" id="animeSeoCopy" aria-labelledby="animeSeoCopyTitle">
+            <h2 id="animeSeoCopyTitle">Смотреть «${escapeHtml(title)}» на Re — Minko</h2>
+            <p>
+                Страница тайтла в каталоге <strong>Re — Minko</strong> (Re-Minko / Ре-Минко): описание,
+                постер и онлайн-просмотр через плееры Kodik и Alloha.${factsSentence}${genreSentence}
+            </p>
+            <p>
+                Другие сериалы и фильмы — в
+                <a href="/catalog/anime.html">каталоге аниме</a>. Бесплатную программу для Windows можно
+                скачать на <a href="/">главной Re — Minko</a>.
+            </p>
+        </section>
     `;
 
     // Заменяем базовые мета-теги и добавляем Open Graph, canonical, JSON-LD
@@ -180,6 +212,19 @@ ${JSON.stringify(jsonLd, null, 2)}
             ${infoBlockHtml}
         </div>`
     );
+
+    // Уникальный нижний SEO-текст (не трогается anime-view.js)
+    if (html.includes('id="animeSeoCopy"')) {
+        html = html.replace(
+            /<section class="reminko-seo-copy" id="animeSeoCopy"[\s\S]*?<\/section>/,
+            seoFooterHtml.trim()
+        );
+    } else {
+        html = html.replace(
+            '</main>',
+            `${seoFooterHtml}\n        </main>`
+        );
+    }
 
     return { html, slug };
 }
