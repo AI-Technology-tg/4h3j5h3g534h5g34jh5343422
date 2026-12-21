@@ -11,7 +11,8 @@
     var UNLOCK_LABEL = 'Скачать';
     var LOCK_SVG =
         '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-    var DEDUP_KEY = 'reminko_pc_download_tracked_v1';
+    var DEDUP_KEY = 'reminko_pc_download_tracked_at_v2';
+    var DEDUP_MS = 8000;
     var ATTR_KEY = 'reminko_pc_attr_v1';
     var LAUNCH_BANNER_KEY = 'reminko_pc_launch_banner_dismissed_v1';
     var OWN_HOST_RE = /^(?:www\.)?re-minko-anime\.com$/i;
@@ -19,6 +20,8 @@
     var CLICK_IDS = ['ref', 'fbclid', 'gclid', 'yclid', 'ttclid'];
     var POLL_MS = 8000;
     var ANIM_MS = 520;
+    var FEEDBACK_LABEL = 'Скачивание началось…';
+    var FEEDBACK_WHEN = 'файл сейчас откроется';
 
     var currentCount = null;
     var pollTimer = null;
@@ -412,25 +415,45 @@
         return payload;
     }
 
+    function markTrackedNow() {
+        try {
+            sessionStorage.setItem(DEDUP_KEY, String(Date.now()));
+        } catch (_) {}
+    }
+
+    function wasRecentlyTracked() {
+        try {
+            var raw = sessionStorage.getItem(DEDUP_KEY);
+            if (!raw) return false;
+            // legacy permanent lock from v1 → treat as expired so recount can resume
+            if (raw === '1') {
+                sessionStorage.removeItem(DEDUP_KEY);
+                return false;
+            }
+            var at = parseInt(raw, 10);
+            if (!isFinite(at) || at <= 0) return false;
+            return Date.now() - at < DEDUP_MS;
+        } catch (_) {
+            return false;
+        }
+    }
+
     function handleTrackResponse(data) {
         if (data && data.success && data.total != null) {
             applyCount(parseInt(data.total, 10), { animate: true });
-            try {
-                sessionStorage.setItem(DEDUP_KEY, '1');
-            } catch (_) {}
+            markTrackedNow();
             return;
         }
         loadDownloadCount({ force: true, animate: true });
     }
 
     function trackDownload(downloadSource) {
-        try {
-            var tracked = sessionStorage.getItem(DEDUP_KEY);
-            if (tracked) {
-                loadDownloadCount({ force: true, animate: true });
-                return;
-            }
-        } catch (_) {}
+        if (wasRecentlyTracked()) {
+            loadDownloadCount({ force: true, animate: true });
+            return;
+        }
+        // Mark before network so rapid double-clicks / server+client race don't spam
+        markTrackedNow();
 
         var payload = buildTrackPayload(downloadSource);
         var body = JSON.stringify(payload);
@@ -471,6 +494,34 @@
                 loadDownloadCount({ force: true, animate: true });
             }
         }
+    }
+
+    function showClickFeedback(el) {
+        if (!el || el.__reminkoPcFeedbackBusy) return;
+        // Early feedback from desktop-only-guard may already be visible
+        try {
+            if (el.classList.contains('is-starting')) return;
+            var existingLabel = el.querySelector('[data-pc-download-label], .pc-download-label');
+            if (existingLabel && existingLabel.getAttribute('data-pc-label-prev')) return;
+        } catch (_) {}
+        el.__reminkoPcFeedbackBusy = true;
+        try {
+            el.classList.add('is-starting');
+        } catch (_) {}
+        var label = el.querySelector('[data-pc-download-label], .pc-download-label');
+        var when = el.id === 'pcDownloadBtn' ? document.getElementById('pcDownloadWhen') : null;
+        var prevLabel = label ? label.textContent : null;
+        var prevWhen = when ? when.textContent : null;
+        if (label) label.textContent = FEEDBACK_LABEL;
+        if (when) when.textContent = FEEDBACK_WHEN;
+        window.setTimeout(function () {
+            try {
+                el.classList.remove('is-starting');
+            } catch (_) {}
+            if (label && prevLabel != null) label.textContent = prevLabel;
+            if (when && prevWhen != null) when.textContent = prevWhen;
+            el.__reminkoPcFeedbackBusy = false;
+        }, 2200);
     }
 
     function resolveDownloadSource(el) {
@@ -680,6 +731,7 @@
                         } catch (_) {}
                         return;
                     }
+                    showClickFeedback(el);
                     trackDownload(resolveDownloadSource(el));
                 },
                 true
@@ -690,6 +742,7 @@
     function start() {
         captureFirstTouchAttribution();
         setupLaunchBanner();
+        // Unlock CTA immediately — do not wait for cdn.jsdelivr / supabaseClient
         bindDownloadTracking(document);
 
         setupVisibility();

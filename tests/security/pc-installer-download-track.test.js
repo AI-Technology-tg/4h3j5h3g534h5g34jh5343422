@@ -281,4 +281,20 @@ test('pc-release.js has valid syntax and attribution hooks', () => {
     assert.match(source, /external_referrer/);
     assert.match(source, /landing_url/);
     assert.equal(source.includes('TRACK_ENDPOINT'), true);
+    assert.match(source, /DEDUP_MS\s*=\s*8000/);
+    assert.match(source, /wasRecentlyTracked/);
+    assert.match(source, /Скачивание началось/);
+});
+
+test('SQL migration replaces lifetime UNIQUE(ip_hash) with 24h cooldown', () => {
+    const migration = path.join(
+        ROOT,
+        'supabase/migrations/20261221000000_pc_installer_download_24h_cooldown.sql'
+    );
+    const sql = fs.readFileSync(migration, 'utf8');
+    assert.match(sql, /DROP INDEX IF EXISTS\s+public\.idx_pc_installer_ip_hash_unique/i);
+    assert.match(sql, /CREATE INDEX IF NOT EXISTS\s+idx_pc_installer_ip_hash_downloaded_at/i);
+    assert.match(sql, /INTERVAL '24 hours'/i);
+    assert.match(sql, /CREATE OR REPLACE FUNCTION\s+public\.pc_installer_record_download/i);
+    assert.equal(/\bON CONFLICT\s*\(\s*ip_hash\s*\)/i.test(sql), false);
 });

@@ -1,18 +1,49 @@
 /**
  * Early PC-installer lock: phones/tablets never see an active download button.
  * Default CSS is locked until html.reminko-pc-download-unlocked is set (desktop).
+ * Desktop unlock happens here (before deferred JS / cdn.jsdelivr) so the CTA is clickable immediately.
  */
 (function reminkoPcDownloadDeviceGate() {
     if (typeof window === 'undefined' || window.__reminkoPcDownloadGate) return;
     window.__reminkoPcDownloadGate = true;
 
-    function isPhoneOrTablet() {
-        var ua = '';
+    function readUa() {
         try {
-            ua = String(navigator.userAgent || navigator.vendor || '');
+            return String(navigator.userAgent || navigator.vendor || '');
         } catch (_) {
-            ua = '';
+            return '';
         }
+    }
+
+    function isLikelyDesktopOs(ua) {
+        var s = String(ua || '');
+        if (/Windows NT|Win64|Win32|Linux x86_64|X11; Linux|CrOS|Chrome OS/i.test(s)) {
+            return true;
+        }
+        try {
+            var platform = String(navigator.platform || '');
+            if (/Win32|Win64|Windows|Linux/i.test(platform) && !/android/i.test(s)) {
+                return true;
+            }
+        } catch (_) {
+            /* ignore */
+        }
+        try {
+            var ch = navigator.userAgentData;
+            if (ch && ch.platform) {
+                var p = String(ch.platform || '');
+                if (/Windows|Linux|Chrome OS|ChromeOS/i.test(p) && ch.mobile !== true) {
+                    return true;
+                }
+            }
+        } catch (_) {
+            /* ignore */
+        }
+        return false;
+    }
+
+    function isPhoneOrTablet() {
+        var ua = readUa();
         if (/Re-Minko(?:-WinUI|-Installer|-Desktop)?/i.test(ua)) return false;
         if (
             /(?:iphone|ipod|ipad|android|webos|blackberry|bb10|iemobile|opera mini|opera mobi|mobile(?:\s|;|\/)|tablet|kindle|silk|playbook|fennec|instagram|fbav|fb_iab|micromessenger|tiktok|bytedance|vk_app|vkandroid|vkios|telegram(?:-android|-ios)?|ya(?:ndex)?(?:search)?app|samsungbrowser)/i.test(
@@ -38,17 +69,113 @@
         } catch (_) {
             /* ignore */
         }
-        // Узкий экран + touch (Playwright isMobile / «Desktop site» на телефоне)
+        // Узкий экран + touch (Playwright isMobile / «Desktop site» на телефоне),
+        // но НЕ Windows/Linux touchscreen ноутбуки с узким окном.
         try {
             var touchPoints = Number(navigator.maxTouchPoints || 0);
             var narrow =
                 window.matchMedia &&
                 window.matchMedia('(max-width: 900px)').matches;
-            if (touchPoints > 0 && narrow) return true;
+            if (touchPoints > 0 && narrow && !isLikelyDesktopOs(ua)) return true;
         } catch (_) {
             /* ignore */
         }
         return false;
+    }
+
+    function unlockPrimaryDownloadButton() {
+        var btn = document.getElementById('pcDownloadBtn');
+        if (!btn) return;
+        btn.classList.remove('is-locked', 'is-disabled');
+        btn.removeAttribute('aria-disabled');
+        btn.tabIndex = 0;
+        if (btn.tagName === 'A') {
+            btn.setAttribute('href', '/pc-installer-download');
+            btn.setAttribute('download', '');
+        }
+        var icon = btn.querySelector('.pc-download-lock');
+        if (icon) icon.remove();
+        var label = btn.querySelector('[data-pc-download-label], .pc-download-label');
+        if (label) label.textContent = 'Скачать';
+        var when = document.getElementById('pcDownloadWhen');
+        if (when) when.textContent = 'для Windows';
+        var note = document.getElementById('pcDownloadNote');
+        if (note) {
+            note.hidden = false;
+            note.removeAttribute('aria-hidden');
+        }
+        var phoneNote = document.getElementById('pcDownloadPhoneNote');
+        if (phoneNote) {
+            phoneNote.hidden = true;
+            phoneNote.setAttribute('aria-hidden', 'true');
+        }
+    }
+
+    function showDownloadStartedFeedback(el) {
+        if (!el) return;
+        try {
+            el.classList.add('is-starting');
+        } catch (_) {
+            /* ignore */
+        }
+        var label = el.querySelector('[data-pc-download-label], .pc-download-label');
+        var when = el.id === 'pcDownloadBtn' ? document.getElementById('pcDownloadWhen') : null;
+        if (label) {
+            if (!label.getAttribute('data-pc-label-prev')) {
+                label.setAttribute('data-pc-label-prev', label.textContent || 'Скачать');
+            }
+            label.textContent = 'Скачивание началось…';
+        }
+        if (when) {
+            if (!when.getAttribute('data-pc-when-prev')) {
+                when.setAttribute('data-pc-when-prev', when.textContent || 'для Windows');
+            }
+            when.textContent = 'файл сейчас откроется';
+        }
+        window.setTimeout(function () {
+            try {
+                el.classList.remove('is-starting');
+            } catch (_) {
+                /* ignore */
+            }
+            if (label) {
+                var prev = label.getAttribute('data-pc-label-prev');
+                if (prev) label.textContent = prev;
+                label.removeAttribute('data-pc-label-prev');
+            }
+            if (when) {
+                var prevWhen = when.getAttribute('data-pc-when-prev');
+                if (prevWhen) when.textContent = prevWhen;
+                when.removeAttribute('data-pc-when-prev');
+            }
+        }, 2200);
+    }
+
+    function bindEarlyDesktopClickFeedback() {
+        if (window.__reminkoPcDownloadEarlyClick) return;
+        window.__reminkoPcDownloadEarlyClick = true;
+        document.addEventListener(
+            'click',
+            function (event) {
+                if (window.__reminkoPcDownloadLocked) return;
+                var target = event.target;
+                if (!target || !target.closest) return;
+                var el = target.closest(
+                    '#pcDownloadBtn, a.pc-download, a[data-pc-download], a[href*="pc-installer-download"]'
+                );
+                if (!el) return;
+                if (el.getAttribute('aria-disabled') === 'true') return;
+                if (el.classList.contains('is-locked')) return;
+                showDownloadStartedFeedback(el);
+            },
+            true
+        );
+    }
+
+    function applyDesktopUnlockDom() {
+        if (window.__reminkoPcDownloadLocked) return;
+        unlockPrimaryDownloadButton();
+        bindEarlyDesktopClickFeedback();
     }
 
     var locked = false;
@@ -66,6 +193,11 @@
         }
     } catch (_) {
         /* ignore */
+    }
+
+    if (!locked) {
+        if (document.body) applyDesktopUnlockDom();
+        else document.addEventListener('DOMContentLoaded', applyDesktopUnlockDom, { once: true });
     }
 })();
 
@@ -139,7 +271,7 @@
     if (typeof window === 'undefined' || window.__reminkoAssetVersionGate) return;
     window.__reminkoAssetVersionGate = true;
 
-    var V = '20261214clean1';
+    var V = '20261221dl1';
     window.REMINKO_ASSET_VERSION = V;
     var KEY = 'reminko_asset_v';
 

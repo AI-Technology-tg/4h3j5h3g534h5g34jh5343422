@@ -331,6 +331,13 @@ html.reminko-pc-download-unlocked .pc-download:not(.is-locked):not([aria-disable
     transform: translateY(-1px);
 }
 
+html.reminko-pc-download-unlocked .pc-download.is-starting:not(.is-locked):not([aria-disabled='true']) {
+    background: #9a00ad;
+    box-shadow: 0 0 22px rgba(177, 0, 199, 0.28);
+    transform: none;
+    opacity: 0.94;
+}
+
 .pc-download.is-locked,
 .pc-download.is-disabled,
 .pc-download[aria-disabled='true'] {
