@@ -1742,10 +1742,10 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
                 <div class="anime-detail-studio">${escapeHtmlText(studios)}</div>
                 ${genres.length > 0 ? `<div class="anime-detail-genres">${genres.map((g) => `<span class="genre-tag">${escapeHtmlText(g)}</span>`).join('')}</div>` : ''}
                 <p class="anime-detail-description">${escapeHtmlText(synopsis)}</p>
-                ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
-                <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
             </div>
         </div>
+        ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
+        <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
         ${generateInlineKodikSection(virtualAnime, { trailerUrl: trailerRaw, countdownIso, announcedOnly: isAnnounced })}
         </div>
         <div class="anime-detail-section anime-similar-section" id="animeSimilarSection">
@@ -2030,11 +2030,11 @@ async function renderAnimeDetail(anime) {
                             <a class="genre-tag" href="../catalog/anime.html?genre=${encodeURIComponent(String(genre))}">${escapeHtmlText(genre)}</a>
                         `).join('')}
                     </div>
-
-                    ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
-                    <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
                 </div>
             </div>
+
+            ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
+            <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
             
             ${generateInlineKodikSection(anime, { ...catalogAnimeTrailerOpts(anime), announcedOnly: isAnnounced })}
         </div>

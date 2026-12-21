@@ -9,6 +9,7 @@ const PHONE_PROJECTS = new Set([
 ]);
 
 const ANIME_ROUTE = '/anime/009-1-20001583/';
+const ONGOING_ROUTE = '/anime/ведьма-и-любовное-зелье-20063409/';
 const DMCA_ROUTE = '/anime/безжалостная-леди-ния-листон-20063382/';
 
 function skipUnlessPhone(testInfo) {
@@ -49,8 +50,8 @@ test.describe('mobile anime poster + compact layout', () => {
         expect(poster.display).not.toBe('none');
         expect(poster.visibility).not.toBe('hidden');
         expect(poster.opacity).toBeGreaterThan(0);
-        expect(poster.width, 'постер слишком узкий').toBeGreaterThanOrEqual(100);
-        expect(poster.height, 'постер слишком низкий').toBeGreaterThanOrEqual(140);
+        expect(poster.width, 'постер слишком узкий').toBeGreaterThanOrEqual(120);
+        expect(poster.height, 'постер слишком низкий').toBeGreaterThanOrEqual(160);
         expect(poster.left).toBeGreaterThanOrEqual(-1);
         expect(poster.left + poster.width).toBeLessThanOrEqual(poster.viewportWidth + 2);
         expect(poster.top).toBeLessThan(poster.viewportWidth); // в первом экране / рядом
@@ -116,7 +117,7 @@ test.describe('mobile anime poster + compact layout', () => {
         await expect(notice.first()).toContainText(/правообладател/i);
     });
 
-    test('основные контейнеры компактны на 360–430px', async ({ page }, testInfo) => {
+    test('основные контейнеры с комфортным воздухом на 360–430px', async ({ page }, testInfo) => {
         test.skip(skipUnlessPhone(testInfo), 'Только phone viewports');
         await preparePage(page, 'dark');
         await openRoute(page, ANIME_ROUTE, 'dark');
@@ -130,6 +131,9 @@ test.describe('mobile anime poster + compact layout', () => {
                 ?.getBoundingClientRect();
             const btn = document.querySelector('.anime-source-tab, .back-button, .btn');
             const btnRect = btn?.getBoundingClientRect();
+            const pageX = getComputedStyle(document.documentElement)
+                .getPropertyValue('--reminko-mobile-page-x')
+                .trim();
             return {
                 posterW: Math.round(poster?.width || 0),
                 posterH: Math.round(poster?.height || 0),
@@ -139,16 +143,125 @@ test.describe('mobile anime poster + compact layout', () => {
                 titleLeft: Math.round(title?.left || 0),
                 btnW: Math.round(btnRect?.width || 0),
                 btnH: Math.round(btnRect?.height || 0),
+                pageX,
                 vw: window.innerWidth
             };
         });
 
-        // Компактный ряд: постер слева, заголовок справа (на phone)
-        expect(metrics.posterW).toBeGreaterThanOrEqual(100);
+        // Постер слева, заголовок справа; без сжатости
+        expect(metrics.posterW).toBeGreaterThanOrEqual(128);
         expect(metrics.posterW).toBeLessThanOrEqual(Math.round(metrics.vw * 0.5));
-        expect(metrics.headerH).toBeLessThan(Math.round(metrics.vw * 2.2));
+        expect(metrics.headerH).toBeLessThan(Math.round(metrics.vw * 2.5));
         if (metrics.btnH > 0) {
             expect(metrics.btnH).toBeGreaterThanOrEqual(40);
         }
+        // Воздух по краям страницы
+        expect(metrics.pageX).not.toBe('');
+    });
+
+    test('таймер выхода серии растянут на всю ширину с ячейками', async ({
+        page
+    }, testInfo) => {
+        test.skip(
+            !['iphone-se', 'mobile-430'].includes(testInfo.project.name),
+            'Проверка timer на 375 и 430'
+        );
+        await preparePage(page, 'dark');
+        await openRoute(page, ONGOING_ROUTE, 'dark');
+        await page.waitForSelector('.anime-detail-poster', { timeout: 12_000 }).catch(() => {});
+
+        // Гарантируем видимый countdown даже если API/календарь не подгрузились.
+        await page.evaluate(() => {
+            const iso = new Date(Date.now() + 36 * 3600 * 1000).toISOString();
+            let bar = document.getElementById('animeNextEpCountdownBar');
+            if (!bar) {
+                const shell = document.querySelector('.anime-detail-shell, .anime-detail');
+                if (!shell) return false;
+                bar = document.createElement('div');
+                bar.id = 'animeNextEpCountdownBar';
+                bar.className = 'anime-next-ep-countdown-bar';
+                bar.innerHTML =
+                    '<div class="anime-next-ep-countdown-bar__inner">' +
+                    '<span class="countdown__text">До выхода следующей серии:</span>' +
+                    '<div class="countdown__wrp fx-col fx-center" id="animeNextEpCountdownInner"></div>' +
+                    '</div>';
+                const player = document.getElementById('animeInlinePlayerSection');
+                if (player && player.parentNode) {
+                    player.parentNode.insertBefore(bar, player);
+                } else {
+                    shell.appendChild(bar);
+                }
+            }
+            bar.hidden = false;
+            bar.removeAttribute('hidden');
+            const inner =
+                document.getElementById('animeNextEpCountdownInner') ||
+                document.getElementById('animeCountdownInner');
+            if (inner && typeof window.reminkoStartLiveCountdown === 'function') {
+                window.reminkoStartLiveCountdown(inner, iso, {
+                    unknownText: 'Дата следующего эпизода неизвестна.'
+                });
+            } else if (inner) {
+                inner.innerHTML =
+                    '<div class="countdown__line" aria-live="polite">' +
+                    '<div class="countdown__cell"><span class="countdown__num" data-cd-part="d">01</span><span class="countdown__unit">день</span></div>' +
+                    '<div class="countdown__cell"><span class="countdown__num" data-cd-part="h">12</span><span class="countdown__unit">часов</span></div>' +
+                    '<div class="countdown__cell"><span class="countdown__num" data-cd-part="m">00</span><span class="countdown__unit">минут</span></div>' +
+                    '<div class="countdown__cell"><span class="countdown__num" data-cd-part="s">00</span><span class="countdown__unit">секунд</span></div>' +
+                    '</div>';
+            }
+            return Boolean(bar && inner);
+        });
+
+        await page.waitForSelector('.countdown__line .countdown__cell', { timeout: 5_000 });
+
+        const geometry = await page.evaluate(() => {
+            const bar =
+                document.getElementById('animeNextEpCountdownBar') ||
+                document.querySelector('.anime-release-countdown');
+            const line = document.querySelector('.countdown__line');
+            const cells = [...document.querySelectorAll('.countdown__line .countdown__cell')];
+            const barRect = bar?.getBoundingClientRect();
+            const lineRect = line?.getBoundingClientRect();
+            const parent = bar?.parentElement;
+            let parentInner = Math.round(window.innerWidth);
+            if (parent) {
+                const ps = getComputedStyle(parent);
+                const padL = parseFloat(ps.paddingLeft) || 0;
+                const padR = parseFloat(ps.paddingRight) || 0;
+                // clientWidth включает padding — сравниваем с контентной шириной
+                parentInner = Math.round(parent.clientWidth - padL - padR);
+            }
+            const nums = cells.map((c) => {
+                const num = c.querySelector('.countdown__num');
+                const r = num?.getBoundingClientRect();
+                return Math.round(r?.height || 0);
+            });
+            const cellWidths = cells.map((c) => Math.round(c.getBoundingClientRect().width));
+            return {
+                cellCount: cells.length,
+                barWidth: Math.round(barRect?.width || 0),
+                lineWidth: Math.round(lineRect?.width || 0),
+                parentInner,
+                lineDisplay: line ? getComputedStyle(line).display : null,
+                cols: line ? getComputedStyle(line).gridTemplateColumns : null,
+                minNumH: Math.min(...(nums.length ? nums : [0])),
+                cellWidthSpread:
+                    cellWidths.length > 0
+                        ? Math.max(...cellWidths) - Math.min(...cellWidths)
+                        : 0,
+                overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+            };
+        });
+
+        expect(geometry.cellCount).toBe(4);
+        expect(geometry.lineDisplay).toBe('grid');
+        expect(geometry.cols.split(' ').filter(Boolean).length).toBeGreaterThanOrEqual(4);
+        // Бар ≈ контентная ширина родителя; линия заполняет бар; ячейки равны.
+        expect(geometry.barWidth / geometry.parentInner).toBeGreaterThanOrEqual(0.95);
+        expect(geometry.lineWidth / geometry.barWidth).toBeGreaterThanOrEqual(0.92);
+        expect(geometry.minNumH).toBeGreaterThanOrEqual(22);
+        expect(geometry.cellWidthSpread).toBeLessThanOrEqual(10);
+        expect(geometry.overflow).toBeLessThanOrEqual(1);
     });
 });

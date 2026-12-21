@@ -193,13 +193,22 @@
         const m = String(parts.mins).padStart(2, '0');
         const sec = String(parts.secs).padStart(2, '0');
         return `<div class="countdown__line" aria-live="polite">
-            <span class="countdown__num" data-cd-part="d">${d}</span> <span class="countdown__unit">${reminkoRuUnit(parts.days, 'день', 'дня', 'дней')}</span>
-            <span class="countdown__colon"> : </span>
-            <span class="countdown__num" data-cd-part="h">${h}</span> <span class="countdown__unit">${reminkoRuUnit(parts.hours, 'час', 'часа', 'часов')}</span>
-            <span class="countdown__colon"> : </span>
-            <span class="countdown__num" data-cd-part="m">${m}</span> <span class="countdown__unit">${reminkoRuUnit(parts.mins, 'минута', 'минуты', 'минут')}</span>
-            <span class="countdown__colon"> : </span>
-            <span class="countdown__num" data-cd-part="s">${sec}</span> <span class="countdown__unit">${reminkoRuUnit(parts.secs, 'секунда', 'секунды', 'секунд')}</span>
+            <div class="countdown__cell">
+                <span class="countdown__num" data-cd-part="d">${d}</span>
+                <span class="countdown__unit" data-cd-unit="d">${reminkoRuUnit(parts.days, 'день', 'дня', 'дней')}</span>
+            </div>
+            <div class="countdown__cell">
+                <span class="countdown__num" data-cd-part="h">${h}</span>
+                <span class="countdown__unit" data-cd-unit="h">${reminkoRuUnit(parts.hours, 'час', 'часа', 'часов')}</span>
+            </div>
+            <div class="countdown__cell">
+                <span class="countdown__num" data-cd-part="m">${m}</span>
+                <span class="countdown__unit" data-cd-unit="m">${reminkoRuUnit(parts.mins, 'минута', 'минуты', 'минут')}</span>
+            </div>
+            <div class="countdown__cell">
+                <span class="countdown__num" data-cd-part="s">${sec}</span>
+                <span class="countdown__unit" data-cd-unit="s">${reminkoRuUnit(parts.secs, 'секунда', 'секунды', 'секунд')}</span>
+            </div>
         </div>`;
     }
 
@@ -230,7 +239,8 @@
             return;
         }
         let line = root.querySelector('.countdown__line');
-        if (!line) {
+        // Старая inline-разметка без ячеек — пересобираем под полноширинный grid.
+        if (!line || !line.querySelector('.countdown__cell')) {
             root.innerHTML = reminkoCountdownMarkupHtml(parts);
             return;
         }
@@ -240,9 +250,19 @@
             m: String(parts.mins).padStart(2, '0'),
             s: String(parts.secs).padStart(2, '0')
         };
+        const units = {
+            d: reminkoRuUnit(parts.days, 'день', 'дня', 'дней'),
+            h: reminkoRuUnit(parts.hours, 'час', 'часа', 'часов'),
+            m: reminkoRuUnit(parts.mins, 'минута', 'минуты', 'минут'),
+            s: reminkoRuUnit(parts.secs, 'секунда', 'секунды', 'секунд')
+        };
         line.querySelectorAll('[data-cd-part]').forEach((el) => {
             const k = el.getAttribute('data-cd-part');
             if (k && map[k] != null) el.textContent = map[k];
+        });
+        line.querySelectorAll('[data-cd-unit]').forEach((el) => {
+            const k = el.getAttribute('data-cd-unit');
+            if (k && units[k] != null) el.textContent = units[k];
         });
     }
 
