@@ -38,6 +38,16 @@
         } catch (_) {
             /* ignore */
         }
+        // Узкий экран + touch (Playwright isMobile / «Desktop site» на телефоне)
+        try {
+            var touchPoints = Number(navigator.maxTouchPoints || 0);
+            var narrow =
+                window.matchMedia &&
+                window.matchMedia('(max-width: 900px)').matches;
+            if (touchPoints > 0 && narrow) return true;
+        } catch (_) {
+            /* ignore */
+        }
         return false;
     }
 

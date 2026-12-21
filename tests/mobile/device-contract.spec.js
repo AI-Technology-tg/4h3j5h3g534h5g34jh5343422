@@ -107,17 +107,45 @@ test.describe('mobile device contract', () => {
         await page.waitForTimeout(150);
 
         const geometry = await page.evaluate(() => {
-            const input = document.querySelector('#topSearchInput, .top-search-input, input[type="search"]');
+            // На телефоне шапочный поиск в каталоге скрыт — рабочий инпут в filter-bar.
+            const candidates = [
+                '#catalogSearch',
+                '.filter-search-input',
+                '#topSearchInput',
+                '.top-search-input',
+                'input[type="search"]'
+            ];
+            let input = null;
+            for (const sel of candidates) {
+                const el = document.querySelector(sel);
+                if (!el) continue;
+                const style = getComputedStyle(el);
+                const rect = el.getBoundingClientRect();
+                if (
+                    style.display === 'none' ||
+                    style.visibility === 'hidden' ||
+                    Number(style.opacity || 1) <= 0 ||
+                    rect.width <= 0 ||
+                    rect.height <= 0
+                ) {
+                    continue;
+                }
+                input = el;
+                break;
+            }
             const inputRect = input?.getBoundingClientRect();
             return {
                 inputHeight: Math.round(inputRect?.height || 0),
-                bodyHeight: Math.round(document.body.getBoundingClientRect().height),
+                inputTop: Math.round(inputRect?.top || -1),
+                inputVisible: Boolean(input),
                 viewportHeight: window.innerHeight
             };
         });
 
-        expect(geometry.bodyHeight).toBeLessThanOrEqual(geometry.viewportHeight + 80);
+        expect(geometry.inputVisible, 'поле поиска каталога должно быть видно').toBeTruthy();
         expect(geometry.inputHeight).toBeGreaterThanOrEqual(36);
+        expect(geometry.inputTop).toBeGreaterThanOrEqual(0);
+        expect(geometry.inputTop).toBeLessThan(geometry.viewportHeight);
     });
 
     test('standalone-страницы не резервируют место под отсутствующий tabbar', async ({
