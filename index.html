@@ -11,8 +11,9 @@
       html.reminko-pc-download-locked .pc-release-note,
       html.reminko-pc-download-locked .pc-download-phone-note { display:none!important; }
       html.reminko-pc-download-unlocked .pc-download:not(.is-locked):not([aria-disabled="true"]) { background:#b100c7!important; color:#fff!important; border:none!important; box-shadow:0 0 28px rgba(177,0,199,.35)!important; pointer-events:auto!important; cursor:pointer!important; }
+      html.reminko-pc-download-unlocked .pc-download.is-starting { opacity:.92!important; }
       </style>
-    <script src="scripts/desktop-only-guard.js?v=20261221mob3"></script>
+    <script src="scripts/desktop-only-guard.js?v=20261221dl1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Re — Minko — каталог аниме и программа для Windows</title>
     <meta
@@ -174,7 +175,7 @@
     <link rel="stylesheet" href="styles/main.css?v=20261221mob3">
     <link rel="stylesheet" href="styles/sidebar-layout.css?v=20261221mob3">
     <link rel="stylesheet" href="styles/home.css?v=20261221mob3">
-    <link rel="stylesheet" href="styles/portfolio.css?v=20261221mob3">
+    <link rel="stylesheet" href="styles/portfolio.css?v=20261221dl1">
 </head>
 <body class="reminko-content-revealed">
     
@@ -406,7 +407,7 @@
                 <p>
                     Программа полностью бесплатная. Если зашёл с компьютера на Windows 10 или Windows 11, жми
                     «Скачать» на странице или сразу забирай официальный файл
-                    <a href="/pc-installer-download">Re-Minko-Installer.exe</a>.
+                    <a href="/pc-installer-download" data-pc-download data-pc-download-source="seo" data-pc-installer-gate="1">Re-Minko-Installer.exe</a>.
                     Версию под Android и телефоны мы ещё готовим, но сайт отлично открывается и в мобильном браузере —
                     смотреть аниме можно уже сейчас.
                 </p>
@@ -445,7 +446,7 @@
 <script src="scripts/main.js?v=20261214fix1"></script>
     <script src="scripts/release-countdown.js?v=20261221mob3" defer></script>
     <script src="scripts/home.js?v=20261214fix6" defer></script>
-    <script src="scripts/pc-release.js?v=20261221mob3" defer></script>
+    <script src="scripts/pc-release.js?v=20261221dl1" defer></script>
     <script src="scripts/kodik-home.js?v=20261214fix5" defer></script>
     <script src="scripts/apply-navigation.js?v=20261221mob3" defer></script>
     <div id="homeSocialPanel" class="home-social-panel" hidden>

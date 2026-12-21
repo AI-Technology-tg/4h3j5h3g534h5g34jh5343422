@@ -104,6 +104,85 @@ test.describe('mobile anime poster + compact layout', () => {
         expect(state.pointerEvents).toBe('none');
     });
 
+    test('кнопка Windows на desktop кликабельна сразу (без ожидания CDN)', async ({
+        page
+    }, testInfo) => {
+        test.skip(testInfo.project.name !== 'desktop-1280', 'Один desktop smoke');
+        await preparePage(page, 'dark');
+        await openRoute(page, '/', 'dark');
+
+        const state = await page.evaluate(() => {
+            const root = document.documentElement;
+            const btn = document.getElementById('pcDownloadBtn');
+            const label = btn?.querySelector('[data-pc-download-label], .pc-download-label');
+            return {
+                lockedClass: root.classList.contains('reminko-pc-download-locked'),
+                unlockedClass: root.classList.contains('reminko-pc-download-unlocked'),
+                ariaDisabled: btn?.getAttribute('aria-disabled'),
+                isLocked: btn?.classList.contains('is-locked'),
+                label: (label?.textContent || '').trim(),
+                href: btn?.getAttribute('href') || '',
+                pointerEvents: btn ? getComputedStyle(btn).pointerEvents : null
+            };
+        });
+
+        expect(state.unlockedClass, 'html должен быть reminko-pc-download-unlocked').toBeTruthy();
+        expect(state.lockedClass).toBeFalsy();
+        expect(state.ariaDisabled).not.toBe('true');
+        expect(state.isLocked).toBeFalsy();
+        expect(state.label).toMatch(/Скачать/i);
+        expect(state.href).toContain('pc-installer-download');
+        expect(state.pointerEvents).toBe('auto');
+    });
+
+    test('Windows touchscreen + узкое окно не лочит кнопку скачивания', async ({
+        page
+    }, testInfo) => {
+        test.skip(testInfo.project.name !== 'desktop-901', 'Один narrow Windows smoke');
+        await page.setViewportSize({ width: 800, height: 900 });
+        await page.addInitScript(() => {
+            Object.defineProperty(navigator, 'maxTouchPoints', {
+                configurable: true,
+                get() {
+                    return 10;
+                }
+            });
+            Object.defineProperty(navigator, 'platform', {
+                configurable: true,
+                get() {
+                    return 'Win32';
+                }
+            });
+            Object.defineProperty(navigator, 'userAgent', {
+                configurable: true,
+                get() {
+                    return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+                }
+            });
+        });
+        await preparePage(page, 'dark');
+        await openRoute(page, '/', 'dark');
+
+        const state = await page.evaluate(() => {
+            const root = document.documentElement;
+            const btn = document.getElementById('pcDownloadBtn');
+            return {
+                locked: root.classList.contains('reminko-pc-download-locked'),
+                unlocked: root.classList.contains('reminko-pc-download-unlocked'),
+                pointerEvents: btn ? getComputedStyle(btn).pointerEvents : null,
+                label: (
+                    btn?.querySelector('[data-pc-download-label], .pc-download-label')
+                        ?.textContent || ''
+                ).trim()
+            };
+        });
+
+        expect(state.unlocked).toBeTruthy();
+        expect(state.locked).toBeFalsy();
+        expect(state.pointerEvents).toBe('auto');
+        expect(state.label).toMatch(/Скачать/i);
+    });
+
     test('DMCA-табличка видна на заблокированном тайтле', async ({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'mobile-360', 'Один DMCA smoke');
         await preparePage(page, 'dark');
