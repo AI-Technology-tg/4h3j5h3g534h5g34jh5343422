@@ -2471,7 +2471,41 @@ async function fetchJikanAnimeByMalId(malId, opts) {
     return null;
 }
 
+function isDmcaBlockedTitle(anime) {
+    if (window.ReminkoDmca && typeof window.ReminkoDmca.isBlocked === 'function') {
+        return !!window.ReminkoDmca.isBlocked(anime, { type: 'anime' });
+    }
+    // Fallback на старых prerender-страницах без dmca-blocked.js (до следующего prerender).
+    const id = String(
+        (anime && anime.id) ||
+            (typeof window !== 'undefined' && window.__PRERENDERED_ANIME_ID__) ||
+            ''
+    );
+    const slug = String(
+        (anime && anime.slug) ||
+            (typeof window !== 'undefined' && window.__PRERENDERED_ANIME_SLUG__) ||
+            ''
+    ).toLowerCase();
+    const mal = String((anime && (anime.mal_id || anime.malId)) || '');
+    return (
+        id === '20063382' ||
+        mal === '63382' ||
+        slug === 'безжалостная-леди-ния-листон-20063382' ||
+        /безжалостная-леди-ния-листон-20063382/i.test(slug)
+    );
+}
+
 function generateInlineKodikSection(anime, opts = {}) {
+    if (isDmcaBlockedTitle(anime)) {
+        if (window.ReminkoDmca && typeof window.ReminkoDmca.noticeHtml === 'function') {
+            return window.ReminkoDmca.noticeHtml();
+        }
+        return (
+            '<div class="anime-detail-section anime-inline-kodik anime-dmca-blocked" id="animeInlinePlayerSection" data-dmca-blocked="1" role="status">' +
+            '<div class="anime-dmca-notice"><p class="anime-dmca-notice__text">Контент удалён по требованию правообладателя</p></div></div>'
+        );
+    }
+
     const trailerUrl = opts.trailerUrl || '';
     const countdownIso = opts.countdownIso || '';
     const announcedOnly = !!opts.announcedOnly || isJikanAnnouncedAnime(anime);
@@ -2756,6 +2790,11 @@ if (typeof window !== 'undefined' && !window.__reminkoWatchHistoryFlushBound) {
 }
 
 async function applyKodikIframeSrc(anime, episode) {
+    if (isDmcaBlockedTitle(anime)) {
+        const iframe = document.getElementById('animeKodikIframe');
+        if (iframe) iframe.src = 'about:blank';
+        return;
+    }
     const ep = Math.max(1, parseInt(episode, 10) || 1);
     const section = document.getElementById('animeInlinePlayerSection');
     const iso = section?.dataset?.countdownIso || '';
@@ -2853,6 +2892,11 @@ async function applyKodikIframeSrc(anime, episode) {
 }
 
 async function applyAllohaIframeSrc(anime, episode) {
+    if (isDmcaBlockedTitle(anime)) {
+        const blockedIframe = document.getElementById('animeAllohaIframe');
+        if (blockedIframe) blockedIframe.src = 'about:blank';
+        return;
+    }
     const ep = Math.max(1, parseInt(episode, 10) || 1);
     const section = document.getElementById('animeInlinePlayerSection');
     const iso = section?.dataset?.countdownIso || '';
@@ -2983,6 +3027,17 @@ function initAnnouncedJikanPlayer(anime) {
 
 function initCatalogAnimeInlineKodik(anime) {
     if (!anime) return;
+    if (isDmcaBlockedTitle(anime)) {
+        currentPlayerAnime = anime;
+        clearWatchHistoryTimer();
+        const iframeK = document.getElementById('animeKodikIframe');
+        const iframeA = document.getElementById('animeAllohaIframe');
+        const iframeT = document.getElementById('animeTrailerIframe');
+        if (iframeK) iframeK.src = 'about:blank';
+        if (iframeA) iframeA.src = 'about:blank';
+        if (iframeT) iframeT.src = 'about:blank';
+        return;
+    }
     if (isAnnouncedCatalogAnime(anime)) {
         initAnnouncedJikanPlayer(anime);
         return;

@@ -6,6 +6,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '../..');
 const OUTPUT = path.join(ROOT, 'public-build');
+const ReminkoDmca = require('../dmca-blocked.js');
 const PUBLIC_DATA_FILES = [
     // Lite catalog for runtime (no descriptions/_automation); full JSON stays in repo for prerender/build.
     'kodik-anime-catalog-lite.json',
@@ -259,6 +260,13 @@ function writeLiteCatalog() {
             for (const kk of ['link', 'isSerial', 'lastSeason', 'lastEpisode']) {
                 if (k[kk] != null) row._kodik[kk] = k[kk];
             }
+        }
+        if (
+            ReminkoDmca &&
+            typeof ReminkoDmca.isBlocked === 'function' &&
+            ReminkoDmca.isBlocked(row, { type: 'anime', includeLocation: false })
+        ) {
+            return ReminkoDmca.stripPlaybackSources(row);
         }
         // Keep original posterUrl (preview/* 404s on many mal_id and poisons console/BP).
         return row;
