@@ -1,31 +1,31 @@
 {
-  "builtAt": "2026-12-21T00:33:45.326Z",
+  "builtAt": "2026-12-21T10:55:38.691Z",
   "source": "anime-automation",
   "files": {
     "kodik-anime-catalog.json": {
-      "bytes": 18670125,
-      "mtime": "2026-12-21T00:33:41.796Z",
-      "builtAt": "2026-12-21T00:33:23.708Z"
+      "bytes": 18670205,
+      "mtime": "2026-12-21T10:55:35.286Z",
+      "builtAt": "2026-12-21T10:55:13.050Z"
     },
     "kodik-calendar.json": {
-      "bytes": 55093,
-      "mtime": "2026-12-21T00:33:23.879Z",
-      "builtAt": "2026-12-21T00:33:23.879Z"
+      "bytes": 54717,
+      "mtime": "2026-12-21T10:55:13.206Z",
+      "builtAt": "2026-12-21T10:55:13.205Z"
     },
     "kodik-announced.json": {
       "bytes": 32581,
-      "mtime": "2026-12-21T00:33:23.892Z",
-      "builtAt": "2026-12-21T00:33:23.884Z"
+      "mtime": "2026-12-21T10:55:13.220Z",
+      "builtAt": "2026-12-21T10:55:13.220Z"
     },
     "kodik-home-strips.json": {
-      "bytes": 68090,
-      "mtime": "2026-12-21T00:33:42.111Z",
-      "builtAt": "2026-12-21T00:33:42.103Z"
+      "bytes": 69056,
+      "mtime": "2026-12-21T10:55:35.623Z",
+      "builtAt": "2026-12-21T10:55:35.614Z"
     },
     "anime-automation-report.json": {
       "bytes": 394,
-      "mtime": "2026-12-21T00:33:41.838Z",
-      "builtAt": "2026-12-21T00:33:41.839Z"
+      "mtime": "2026-12-21T10:55:35.295Z",
+      "builtAt": "2026-12-21T10:55:35.293Z"
     }
   }
 }

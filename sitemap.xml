@@ -43,12 +43,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-%D0%B2-%D0%B0%D0%BB%D1%8C%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE%D0%BC-%D0%BC%D0%B8%D1%80%D0%B5-%D1%81-%D0%BD%D1%83%D0%BB%D1%8F-%D1%82%D0%B2-4-20061316/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D1%81%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9-%D0%B0%D0%BB%D1%85%D0%B8%D0%BC%D0%B8%D0%BA-%D1%82%D0%B2-2-20005114/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -86,6 +80,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B4%D0%B6%D0%BE%D0%B4%D0%B6%D0%BE-%D0%B3%D0%BE%D0%BD%D0%BA%D0%B0-%D1%81%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE-%D1%88%D0%B0%D1%80%D0%B0-20061469/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-%D0%B2-%D0%B0%D0%BB%D1%8C%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE%D0%BC-%D0%BC%D0%B8%D1%80%D0%B5-%D1%81-%D0%BD%D1%83%D0%BB%D1%8F-%D1%82%D0%B2-4-20061316/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -535,12 +535,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D1%80%D0%B5%D0%B8%D0%BD%D0%BA%D0%B0%D1%80%D0%BD%D0%B0%D1%86%D0%B8%D1%8F-%D0%B1%D0%B5%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BD%D0%BE%D0%B3%D0%BE-%D1%82%D0%B2-3-20059193/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D1%80%D0%BE%D0%BA-%D1%82%D0%B8%D1%85%D0%BE%D0%BD%D1%8F-20047917/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -590,6 +584,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B0%D1%82%D0%B0%D0%BA%D0%B0-%D1%82%D0%B8%D1%82%D0%B0%D0%BD%D0%BE%D0%B2-%D1%82%D0%B2-1-20016498/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B0%D1%82%D0%B0%D0%BA%D0%B0-%D1%82%D0%B8%D1%82%D0%B0%D0%BD%D0%BE%D0%B2-%D1%82%D0%B2-2-20025777/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -805,6 +805,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D1%80%D0%B5%D0%B8%D0%BD%D0%BA%D0%B0%D1%80%D0%BD%D0%B0%D1%86%D0%B8%D1%8F-%D0%B1%D0%B5%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BD%D0%BE%D0%B3%D0%BE-%D1%82%D0%B2-3-20059193/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D1%81%D0%BA%D0%B0%D0%B7-%D0%BE-%D1%87%D0%B5%D1%82%D1%8B%D1%80%D0%B5%D1%85-%D1%81-%D0%BF%D0%BE%D0%BB%D0%BE%D0%B2%D0%B8%D0%BD%D0%BE%D0%B9-%D1%82%D0%B0%D1%82%D0%B0%D0%BC%D0%B8-20007785/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -926,12 +932,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B0%D1%80%D0%B8%D1%8F-%D1%82%D1%80%D0%B5%D1%82%D0%B8%D0%B9-%D1%81%D0%B5%D0%B7%D0%BE%D0%BD-20003297/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B0%D1%82%D0%B0%D0%BA%D0%B0-%D1%82%D0%B8%D1%82%D0%B0%D0%BD%D0%BE%D0%B2-%D1%82%D0%B2-2-20025777/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1262,6 +1262,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D1%84%D0%B8%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D0%B8-20031181/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B0%D0%BE%D0%B0%D1%81%D0%B8-%D1%82%D0%B2-2-20061603/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1766,12 +1772,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B0%D0%BA%D1%82%D1%80%D0%B8%D1%81%D0%B0-%D1%82%D1%8B%D1%81%D1%8F%D1%87%D0%B5%D0%BB%D0%B5%D1%82%D0%B8%D1%8F-20501033/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B0%D0%BE%D0%B0%D1%81%D0%B8-%D1%82%D0%B2-2-20061603/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -3883,6 +3883,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BF%D0%BE%D1%89%D0%B0%D0%B4%D0%B8-%D0%BC%D0%B5%D0%BD%D1%8F-%D0%B2%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9-%D0%B3%D0%BE%D1%81%D0%BF%D0%BE%D0%B4%D0%B8%D0%BD-3-20060597/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BF%D1%80%D0%B0%D0%B7%D0%B4%D0%BD%D0%B8%D0%BA-%D0%BA%D1%83%D0%BA%D0%BE%D0%BB-20036296/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -4778,12 +4784,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BF%D0%BE%D1%80%D0%BA%D0%BE-%D1%80%D0%BE%D1%81%D1%81%D0%BE-20500416/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BF%D0%BE%D1%89%D0%B0%D0%B4%D0%B8-%D0%BC%D0%B5%D0%BD%D1%8F-%D0%B2%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9-%D0%B3%D0%BE%D1%81%D0%BF%D0%BE%D0%B4%D0%B8%D0%BD-3-20060597/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -9553,12 +9553,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D1%88%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%B9-%D0%B1%D0%BE%D1%81%D1%81-%D1%8F%D0%B2%D0%B8%D0%BB%D1%81%D1%8F-%D1%82%D0%B2-2-20063140/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D1%88%D0%BA%D0%BE%D0%BB%D0%B0-%D1%8D%D0%BB%D0%B8%D1%81-20000074/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -10160,6 +10154,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-%D0%BD%D0%B8%D0%BD%D0%B4%D0%B7%D1%8F-%D0%B8-%D1%83%D0%B1%D0%B8%D0%B9%D1%86%D1%8B-20058725/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B7%D0%B0-%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B0%D0%BC%D0%B8-%D1%8D%D1%82%D0%BE%D0%B3%D0%BE-%D0%BC%D0%B8%D1%80%D0%B0-20562497/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -11521,6 +11521,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D1%88%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%B9-%D0%B1%D0%BE%D1%81%D1%81-%D1%8F%D0%B2%D0%B8%D0%BB%D1%81%D1%8F-%D1%82%D0%B2-2-20063140/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D1%88%D0%B5%D1%81%D1%82%D0%B0%D1%8F-%D0%B7%D0%BE%D0%BD%D0%B0-20010161/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -12266,12 +12272,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-%D0%BD%D0%B5-%D0%B2-%D0%BE%D0%B4%D0%B8%D0%BD%D0%BE%D1%87%D0%BA%D1%83-20037614/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B7%D0%B0-%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B0%D0%BC%D0%B8-%D1%8D%D1%82%D0%BE%D0%B3%D0%BE-%D0%BC%D0%B8%D1%80%D0%B0-20562497/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -15391,6 +15391,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BF%D0%B5%D1%80%D0%B5%D1%80%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5-%D0%B2-%D0%B0%D1%80%D0%B8%D1%81%D1%82%D0%BE%D0%BA%D1%80%D0%B0%D1%82%D0%B0-%D1%82%D0%B2-3-20060601/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BF%D0%B5%D1%80%D0%B5%D1%80%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5-%D0%BC%D1%83%D0%B6%D1%87%D0%B8%D0%BD%D1%8B-%D1%81%D1%80%D0%B5%D0%B4%D0%BD%D0%B8%D1%85-%D0%BB%D0%B5%D1%82-%D0%B2-%D0%B4%D0%BE%D1%87%D1%8C-%D0%B4%D0%B2%D0%BE%D1%80%D1%8F%D0%BD%D0%B8%D0%BD%D0%B0-20057719/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -16688,6 +16694,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B3%D0%B0%D0%B9%D0%B2%D0%B5%D1%80-%D1%82%D0%B2-20001374/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B3%D0%B0%D0%B9%D0%BA%D0%B8%D0%BD%D0%B3-2-20001845/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -18019,12 +18031,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BF%D0%B5%D1%80%D0%B5%D1%80%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5-%D0%B2-%D0%B0%D1%80%D0%B8%D1%81%D1%82%D0%BE%D0%BA%D1%80%D0%B0%D1%82%D0%B0-%D1%82%D0%B2-3-20060601/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BF%D0%B5%D1%80%D0%B5%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0-%D1%81%D0%B0%D0%BA%D1%83%D1%80%D0%B0%D0%B4%D1%8B-20034102/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -18212,6 +18218,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9-%D1%82%D0%B2-2-20030901/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%B8%D1%82%D0%B5-%D0%B7%D0%B0-%D0%BC%D0%BE%D0%B8%D1%85-%D0%B1%D1%80%D0%B0%D1%82%D1%8C%D0%B5%D0%B2-20063061/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -19561,12 +19573,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B3%D0%B0%D0%B9%D0%BA%D0%B8%D0%BD%D0%B3-2-20001845/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B3%D0%B0%D0%BB%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0-%D0%BF%D0%BE-%D1%81%D0%BE%D1%81%D0%B5%D0%B4%D1%81%D1%82%D0%B2%D1%83-20051705/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -20372,6 +20378,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BC%D0%B0%D1%85%D0%BE%D1%80%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-%D0%B5%D1%89%D0%B5-%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5-%D0%BF%D1%80%D0%B5%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%B3%D0%BE-20000277/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BC%D0%B5%D0%B4%D1%81%D0%B5%D1%81%D1%82%D1%80%D0%B0-%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB-%D1%80%D0%B8%D1%80%D0%B8%D0%BA%D0%B0-sos-20000616/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -23197,12 +23209,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BC%D0%B5%D0%B4%D1%81%D0%B5%D1%81%D1%82%D1%80%D0%B0-%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB-%D1%80%D0%B8%D1%80%D0%B8%D0%BA%D0%B0-sos-20000616/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BC%D0%B5%D1%82%D0%BE%D0%B4-%D0%BD%D0%B5%D0%B1%D0%B5%D1%81-%D0%B4%D0%BE%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%8D%D0%BF%D0%B8%D0%B7%D0%BE%D0%B4-20038891/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -23354,12 +23360,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BD%D0%B5%D0%BF%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B0%D1%8F-%D0%BC%D0%B0%D1%80%D0%B8%D1%8F-20026441/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BD%D0%B5%D0%BF%D1%80%D0%B5%D0%B2%D0%B7%D0%BE%D0%B9%D0%B4%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9-%D0%BD%D0%B0-%D0%BF%D1%83%D1%82%D0%B8-%D0%B0%D0%BB%D1%85%D0%B8%D0%BC%D0%B8%D0%B8-20057594/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -23761,12 +23761,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%B8%D1%82%D0%B5-%D0%B7%D0%B0-%D0%BC%D0%BE%D0%B8%D1%85-%D0%B1%D1%80%D0%B0%D1%82%D1%8C%D0%B5%D0%B2-20063061/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BF%D1%80%D0%BE%D1%89%D0%B0%D0%B9-%D0%BC%D0%BE%D0%B9-%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%BE%D0%B9-%D0%BA%D1%80%D0%B0%D0%BC%D0%B5%D1%80-%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5-%D0%BA%D0%B0%D1%81%D0%B0%D0%BD%D0%B8%D0%B5-20542798/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -24092,12 +24086,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D1%82%D0%B0%D0%B9%D0%BD%D0%B0-%D0%BA%D1%83%D0%BD%D0%BE%D0%B8%D1%82%D0%B8-%D1%86%D1%83%D0%B1%D0%B0%D0%BA%D0%B8-20050338/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D1%82%D0%B0%D0%B9%D0%BD%D0%B0%D1%8F-%D1%81%D0%B2%D1%8F%D1%82%D0%B0%D1%8F-20061153/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -25717,6 +25705,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BD%D0%B5%D0%BF%D1%80%D0%B5%D0%B2%D0%B7%D0%BE%D0%B9%D0%B4%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9-%D0%BD%D0%B0-%D0%BF%D1%83%D1%82%D0%B8-%D0%B0%D0%BB%D1%85%D0%B8%D0%BC%D0%B8%D0%B8-20057594/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BD%D0%B5%D1%81%D0%BD%D0%BE%D1%81%D0%BD%D1%8B%D0%B5-%D0%BF%D1%80%D0%B8%D1%88%D0%B5%D0%BB%D1%8C%D1%86%D1%8B-3-%D0%BF%D0%BE%D0%BC%D0%BD%D0%B8-%D0%BC%D0%BE%D1%8E-%D0%BB%D1%8E%D0%B1%D0%BE%D0%B2%D1%8C-20501922/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -26312,6 +26306,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D1%82%D0%B0%D0%B8%D0%BD%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9-%D0%B4%D0%B6%D0%BE%D0%BA%D0%B5%D1%80-%D1%82%D0%B2-1-20024909/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D1%82%D0%B0%D0%B9%D0%BD%D0%B0%D1%8F-%D1%81%D0%B2%D1%8F%D1%82%D0%B0%D1%8F-20061153/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -27326,6 +27326,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B4%D1%80%D0%BE%D0%BF%D0%BA%D0%B8%D0%BA-%D0%B7%D0%BB%D0%BE%D0%B3%D0%BE-%D0%B4%D1%83%D1%85%D0%B0-2023-20555237/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B4%D1%83%D1%85-%D0%B7%D0%BE%D0%BD%D1%82%D0%B8%D0%BA%D0%B0-20559236/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -28819,12 +28825,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D1%84%D0%B5%D1%8F-%D1%81-%D0%B7%D0%BE%D0%BD%D1%82%D0%BE%D0%BC-20559236/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D1%84%D0%BE%D1%80%D0%BC%D1%83%D0%BB%D0%B0-20006055/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -29815,12 +29815,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B4%D1%8F%D0%B4%D1%8E%D1%88%D0%BA%D0%B0-%D0%BB%D1%8E%D0%B1%D0%B8%D1%82%D0%B5%D0%BB%D1%8C-%D0%BC%D0%B8%D0%BB%D0%BE%D1%82%D1%8B-20062907/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B5%D0%B4%D0%BE%D0%BA-98-20001599/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -29966,6 +29960,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B8%D0%BC%D0%BF%D0%B5%D1%80%D0%B8%D1%8F-%D1%82%D1%80%D1%83%D0%BF%D0%BE%D0%B2-20528625/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B8%D0%BD%D0%B0%D0%B4%D0%B7%D1%83%D0%BC%D0%B0-11-%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D0%BD%D1%8B%D0%B9-%D1%81%D1%82%D0%B0%D1%80%D1%82-20559709/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -32353,6 +32353,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B4%D1%8F%D0%B4%D1%8E%D1%88%D0%BA%D0%B0-%D0%BB%D1%8E%D0%B1%D0%B8%D1%82%D0%B5%D0%BB%D1%8C-%D0%BC%D0%B8%D0%BB%D0%BE%D1%82%D1%8B-20062907/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B5%D0%B4%D0%B8%D0%BD%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9-%D0%B2%D0%BB%D0%B0%D0%B4%D1%8B%D0%BA%D0%B0-%D0%BC%D0%B8%D1%80%D0%B0-20055014/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -32426,12 +32432,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B7%D0%BC%D0%B5%D0%B8%D0%BD%D0%BE%D0%B5-%D0%BA%D1%80%D0%B5%D0%B4%D0%BE-20005505/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B8%D0%BD%D0%B0%D0%B4%D0%B7%D1%83%D0%BC%D0%B0-11-%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D0%BD%D1%8B%D0%B9-%D1%81%D1%82%D0%B0%D1%80%D1%82-20559709/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -34495,12 +34495,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BE%D0%B3-%D0%B1%D0%BE%D0%B3%D0%B0%D1%82%D1%81%D1%82%D0%B2%D0%B0-%D1%87%D0%B6%D0%B0%D0%BD%D1%8C%D0%BB%D1%83%D0%BD-%D0%B4%D0%BE%D1%83-20061649/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BE%D0%B3%D0%B0%D1%82%D0%B5%D0%B9%D1%88%D0%B8%D0%B9-%D0%B8%D0%B3%D1%80%D0%BE%D0%BA-20061609/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -34892,12 +34886,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-%D0%BD%D0%B0-%D0%BE%D0%B4%D0%BD%D0%BE%D0%BC-%D1%82%D0%B0%D1%82%D0%B0%D0%BC%D0%B8-20062018/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-%D0%BD%D0%B5%D0%B8%D0%B7%D0%B2%D0%B5%D1%81%D1%82%D0%BD%D0%BE%D0%B3%D0%BE-20561108/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -36283,12 +36271,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D1%81%D0%B5%D0%BC%D1%8C-%D1%80%D1%8B%D1%86%D0%B0%D1%80%D0%B5%D0%B9-%D0%BC%D0%B0%D1%80%D1%80%D0%BE%D0%BD%D1%8C%D0%B5-20064326/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D1%81%D0%B5%D0%BC%D1%8C-%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%BD%D1%8B%D1%85-%D0%B3%D1%80%D0%B5%D1%85%D0%BE%D0%B2-%D1%82%D0%B2-4-20041491/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -36943,12 +36925,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D0%B5-%D0%BF%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5-%D0%BB%D1%8E%D0%B1%D0%B2%D0%B8-20560877/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D1%8B%D0%B5-%D0%BD%D0%B5%D0%B1%D0%B5%D1%81%D0%B0-%D1%82%D0%B2-2-20018247/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -36968,6 +36944,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BB%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BA%D0%B0%D0%BC%D0%BF%D0%B0%D0%BD%D0%B5%D0%BB%D0%BB%D0%B0-20509924/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BE%D0%B3-%D0%B1%D0%BE%D0%B3%D0%B0%D1%82%D1%81%D1%82%D0%B2%D0%B0-%D1%87%D0%B6%D0%B0%D0%BD%D1%8C%D0%BB%D1%83%D0%BD-%D0%B4%D0%BE%D1%83-20061649/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -37435,6 +37417,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B4%D0%B5%D0%B2%D1%83%D1%88%D0%BA%D0%B0-%D0%BA%D0%BE%D1%82%D0%BE%D1%80%D0%B0%D1%8F-%D1%83%D0%BA%D1%80%D0%B0%D0%BB%D0%B0-%D0%B2%D1%80%D0%B5%D0%BC%D1%8F-20560877/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B4%D0%B5%D0%B2%D1%83%D1%88%D0%BA%D0%B8-%D0%BD%D0%B0-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B5%D0%BC-%D0%B3%D0%BE%D0%B4%D1%83-%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D1%8F-20036468/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -37652,6 +37640,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-20023121/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C-%D0%BD%D0%B5%D0%B8%D0%B7%D0%B2%D0%B5%D1%81%D1%82%D0%BD%D0%BE%D0%B3%D0%BE-20561108/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -38851,6 +38845,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D1%81%D0%B5%D0%BC%D1%8C-%D1%80%D1%8B%D1%86%D0%B0%D1%80%D0%B5%D0%B9-%D0%BC%D0%B0%D1%80%D1%80%D0%BE%D0%BD%D1%8C%D0%B5-20064326/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D1%81%D0%B5%D0%BC%D1%8C-%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%BD%D1%8B%D1%85-%D0%B3%D1%80%D0%B5%D1%85%D0%BE%D0%B2-%D1%82%D0%B2-3-20039701/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -39764,6 +39764,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B2%D1%8B%D0%BF%D0%B8%D0%B2%D0%B0%D0%B5%D0%BC-%D0%B4%D0%BE%D0%BC%D0%B0-20036108/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B2%D1%8B%D0%BF%D1%83%D1%81%D0%BA-20002714/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -41863,12 +41869,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B2%D1%8B%D0%BF%D1%83%D1%81%D0%BA-20002714/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B2%D1%8B%D1%81%D1%88%D0%B8%D0%B9-%D0%B2%D0%BE-%D0%B2%D1%81%D0%B5%D1%85-%D0%BC%D0%B8%D1%80%D0%B0%D1%85-20053618/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -42662,6 +42662,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B1%D1%80%D0%B5%D1%87%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BB%D1%8E%D0%B1%D0%BE%D0%B2%D1%8C-1989-20501041/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B4%D0%BE%D0%BB%D0%B6%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BC%D0%B0%D0%B3%D0%B8%D1%8F-20062922/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -44348,12 +44354,6 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B1%D1%89%D0%B5%D0%B6%D0%B8%D1%82%D0%B8%D0%B5-%D0%B2%D0%B0%D0%BC%D0%BF%D0%B8%D1%80%D0%BE%D0%B2-20057031/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B4%D0%BE%D0%BB%D0%B6%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BC%D0%B0%D0%B3%D0%B8%D1%8F-20062922/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -46819,6 +46819,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B7%D0%B0%D1%89%D0%B8%D1%82%D0%BD%D0%B8%D0%BA%D0%B8-%D1%81%D0%B5%D1%80%D0%B4%D0%B5%D1%86-ova-2-20003157/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B7%D0%B2%D0%B5%D0%B7%D0%B4%D0%BD%D0%B0%D1%8F-%D0%BA%D0%B0%D1%80%D1%82%D0%B0-20001620/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -47983,12 +47989,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B7%D0%B0%D1%89%D0%B8%D1%82%D0%BD%D0%B8%D0%BA%D0%B8-%D1%81%D0%B5%D1%80%D0%B4%D0%B5%D1%86-ova-2-20003157/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B7%D0%B5%D0%BD%D0%BE%D0%BD%D0%B7%D0%B0%D1%80%D0%B4-20040940/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -49117,12 +49117,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BC%D0%BE%D1%8F-%D1%81%D0%B5%D1%81%D1%82%D1%80%D1%91%D0%BD%D0%BA%D0%B0-%D0%B8%D0%B7-%D0%BE%D1%81%D0%B0%D0%BA%D0%B8-20016405/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BC%D1%81%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D0%B8-%D0%B4%D0%B8%D1%81%D0%BA%D0%BE%D0%B2%D1%8B%D0%B5-%D0%B2%D0%BE%D0%B9%D0%BD%D1%8B-20021013/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -50006,6 +50000,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BC%D0%BE%D1%8F-%D0%BC%D0%B0%D0%B9-20003095/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BC%D0%BE%D1%8F-%D1%81%D0%B5%D1%81%D1%82%D1%80%D1%91%D0%BD%D0%BA%D0%B0-%D0%B8%D0%B7-%D0%BE%D1%81%D0%B0%D0%BA%D0%B8-20016405/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -51295,12 +51295,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B3%D0%BD%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BF%D1%82%D0%B8%D1%86%D0%B0-20061084/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B7%D0%BC%D0%B0%D1%84%D0%B8%D1%8F-20032697/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -51764,6 +51758,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B3%D0%BD%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%B1%D1%83%D1%80%D1%8F-20002382/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%BE%D0%B3%D0%BD%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BF%D1%82%D0%B8%D1%86%D0%B0-20061084/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -52351,6 +52351,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB-%D1%80%D0%B0%D0%B1%D0%B8-20500681/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B0%D0%BD%D0%B8%D0%BC%D0%B5-%D1%82%D1%80%D0%B5%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B8-%D0%B0%D0%B4%D1%81%D0%BA%D0%B8%D0%B9-%D0%BD%D0%B0%D0%BF%D0%BE%D1%80-20032886/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -52603,12 +52609,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB-%D1%80%D0%B0%D0%B1%D0%B8-20500681/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BE%D0%B5%D0%B2%D1%8B%D0%B5-%D0%B0%D1%82%D0%BB%D0%B5%D1%82%D1%8B-%D0%BF%D0%BE%D0%B1%D0%B5%D0%B4%D0%B0-20042321/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -52813,12 +52813,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BB%D0%B8%D0%B7%D0%BD%D0%B5%D1%86%D1%8B-%D1%85%D0%B8%D0%BD%D0%B0%D1%85%D0%B8%D0%BC%D0%B0-20560521/</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BE%D0%B5%D0%B2%D0%BE%D0%B5-%D0%B8%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%BE-20501009/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -52958,6 +52952,12 @@
   </url>
   <url>
     <loc>https://re-minko-anime.com/anime/%D0%B0%D0%BF%D0%BE%D0%BA%D0%B0%D0%BB%D0%B8%D0%BF%D1%81%D0%B8%D1%81-%D0%B7%D0%B5%D1%80%D0%BE-20001647/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://re-minko-anime.com/anime/%D0%B1%D0%BB%D0%B8%D0%B7%D0%BD%D0%B5%D1%86%D1%8B-%D1%85%D0%B8%D0%BD%D0%B0%D1%85%D0%B8%D0%BC%D0%B0-20560521/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
