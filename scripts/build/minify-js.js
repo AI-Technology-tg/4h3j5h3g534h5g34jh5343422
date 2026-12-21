@@ -23,6 +23,7 @@ const filesToMinify = [
     'utils.js',
     'api.js',
     'mature-content.js',
+    'dmca-blocked.js',
     'data.js',
     'main.js',
     'navigation.js',

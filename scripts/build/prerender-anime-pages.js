@@ -13,6 +13,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const OUTPUT_DIR = path.join(ROOT, 'anime');
 const CATALOG_PATH = path.join(ROOT, 'data/kodik-anime-catalog.json');
 const VIEW_TEMPLATE = path.join(ROOT, 'anime/view.html');
+const ReminkoDmca = require('../dmca-blocked.js');
 
 /** Создать slug из названия и ID для уникальности */
 function createSlug(title, id) {
@@ -140,6 +141,44 @@ function generateAnimePage(anime, template) {
         </section>
     `;
 
+    const dmcaBlocked =
+        ReminkoDmca &&
+        typeof ReminkoDmca.isBlocked === 'function' &&
+        ReminkoDmca.isBlocked(
+            { id: anime.id, slug, mal_id: anime.mal_id, _kodik: anime._kodik, type: 'anime' },
+            { type: 'anime', includeLocation: false }
+        );
+    const prerenderAnime = {
+        id: anime.id,
+        title: anime.title || null,
+        titleAlt: anime.titleAlt || null,
+        posterUrl: anime.posterUrl || null,
+        year: anime.year || null,
+        status: anime.status || null,
+        type: anime.type || null,
+        rating: anime.rating || null,
+        episodes: anime.episodes || null,
+        totalEpisodes: anime.totalEpisodes || null,
+        duration: anime.duration || null,
+        genres: Array.isArray(anime.genres) ? anime.genres : [],
+        mal_id: anime.mal_id || null,
+        studio: anime.studio || null,
+        description: anime.description ? String(anime.description).slice(0, 1200) : null,
+        isKodikCatalog: true,
+        _kodik: anime._kodik
+            ? {
+                  link: dmcaBlocked ? null : anime._kodik.link || null,
+                  kodikId: anime._kodik.kodikId || null,
+                  isSerial: anime._kodik.isSerial,
+                  lastSeason: anime._kodik.lastSeason,
+                  lastEpisode: anime._kodik.lastEpisode
+              }
+            : null
+    };
+    if (dmcaBlocked && typeof ReminkoDmca.stripPlaybackSources === 'function') {
+        Object.assign(prerenderAnime, ReminkoDmca.stripPlaybackSources(prerenderAnime));
+    }
+
     // Заменяем базовые мета-теги и добавляем Open Graph, canonical, JSON-LD
     let html = fixedTemplate
         .replace(
@@ -174,33 +213,7 @@ ${JSON.stringify(jsonLd, null, 2)}
         // Pre-rendered данные для гидрации (без ожидания 5MB catalog JSON)
         window.__PRERENDERED_ANIME_ID__ = ${JSON.stringify(String(id))};
         window.__PRERENDERED_ANIME_SLUG__ = ${JSON.stringify(slug)};
-        window.__PRERENDERED_ANIME__ = ${JSON.stringify({
-            id: anime.id,
-            title: anime.title || null,
-            titleAlt: anime.titleAlt || null,
-            posterUrl: anime.posterUrl || null,
-            year: anime.year || null,
-            status: anime.status || null,
-            type: anime.type || null,
-            rating: anime.rating || null,
-            episodes: anime.episodes || null,
-            totalEpisodes: anime.totalEpisodes || null,
-            duration: anime.duration || null,
-            genres: Array.isArray(anime.genres) ? anime.genres : [],
-            mal_id: anime.mal_id || null,
-            studio: anime.studio || null,
-            description: anime.description ? String(anime.description).slice(0, 1200) : null,
-            isKodikCatalog: true,
-            _kodik: anime._kodik
-                ? {
-                      link: anime._kodik.link || null,
-                      kodikId: anime._kodik.kodikId || null,
-                      isSerial: anime._kodik.isSerial,
-                      lastSeason: anime._kodik.lastSeason,
-                      lastEpisode: anime._kodik.lastEpisode
-                  }
-                : null
-        })};
+        window.__PRERENDERED_ANIME__ = ${JSON.stringify(prerenderAnime)};
     </script>`;
 
     html = html.replace('</head>', `${headInsert}\n</head>`);

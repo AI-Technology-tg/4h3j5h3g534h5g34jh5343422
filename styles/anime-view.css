@@ -526,6 +526,34 @@
     margin-bottom: 0.75rem;
 }
 
+/* DMCA: вместо плеера/читалки */
+.anime-dmca-blocked {
+    margin-top: 1rem;
+}
+
+.anime-dmca-notice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    padding: 1.5rem 1.25rem;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(18, 18, 28, 0.96) 0%, #0a0a12 100%);
+    border: 1px solid rgba(168, 85, 247, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.anime-dmca-notice__text {
+    margin: 0;
+    max-width: 28rem;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #e5e7eb;
+    letter-spacing: 0.01em;
+}
+
 .anime-watch-unavailable-msg {
     margin: 0 0 0.75rem;
     font-size: 0.95rem;
@@ -1304,6 +1332,16 @@ a.anime-franchise-card--current .anime-franchise-card__go-btn {
 
 /* Anime view + player: единый mobile-контракт до 900px. */
 @media (max-width: 900px) {
+    .anime-dmca-notice {
+        min-height: 140px;
+        padding: 1.25rem 1rem;
+        border-radius: 14px;
+    }
+
+    .anime-dmca-notice__text {
+        font-size: 0.95rem;
+    }
+
     .anime-view-container {
         width: 100%;
         max-width: 100%;
