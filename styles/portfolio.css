@@ -760,13 +760,14 @@ html.reminko-pc-download-locked #pcDownloadPhoneNote {
 
 @media (max-width: 900px) {
     .pc-launch-banner {
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.7rem;
+        padding: 0.8rem 0.75rem 0.85rem;
     }
 
     .pc-release {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 0.75rem;
+        gap: 0.65rem;
     }
 
     .pc-download {
@@ -776,8 +777,20 @@ html.reminko-pc-download-locked #pcDownloadPhoneNote {
 
     html.reminko-pc-download-locked .pc-download {
         width: 100%;
-        min-height: 104px;
-        padding: 1.1rem 1rem 1.15rem;
+        min-height: 96px;
+        padding: 0.95rem 0.9rem 1rem;
+    }
+
+    html.reminko-pc-download-locked .pc-download-label {
+        font-size: clamp(1.2rem, 5vw, 1.55rem);
+        font-weight: 900;
+    }
+
+    html.reminko-pc-download-locked .pc-download-when {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #fff;
+        opacity: 0.95;
     }
 
     .pc-download-phone-note,

@@ -2037,17 +2037,26 @@ html {
 
     .anime-detail-header,
     .anime-detail-main {
-        flex-direction: column;
-        gap: 1rem;
+        display: grid;
+        grid-template-columns: minmax(128px, 36vw) minmax(0, 1fr);
+        column-gap: 1rem;
+        row-gap: 0.65rem;
+        align-items: start;
     }
 
     .anime-detail-poster {
-        width: min(72vw, 260px);
-        margin: 0 auto;
+        width: 100%;
+        max-width: none;
+        min-width: 128px;
+        margin: 0;
+        grid-column: 1;
+        grid-row: 1 / span 5;
     }
 
     .anime-detail-info {
+        display: contents;
         text-align: left;
+        min-width: 0;
     }
 
     .anime-detail-meta,
@@ -2055,14 +2064,14 @@ html {
     .anime-detail-genres,
     .anime-detail-actions {
         justify-content: flex-start;
-        overflow-x: auto;
-        flex-wrap: nowrap;
+        overflow-x: visible;
+        flex-wrap: wrap;
         padding-bottom: 0.2rem;
     }
 
     .anime-detail-actions .btn {
         min-height: 44px;
-        flex: 1 0 auto;
+        flex: 1 1 auto;
     }
 
     .anime-kodik-player-wrap,
@@ -2354,23 +2363,49 @@ html {
 
     .anime-detail-header,
     .anime-detail-main {
-        align-items: stretch !important;
+        display: grid !important;
+        grid-template-columns: minmax(128px, 36vw) minmax(0, 1fr) !important;
+        align-items: start !important;
         text-align: left !important;
+        column-gap: 1rem !important;
+        row-gap: 0.65rem !important;
     }
 
     .anime-detail-poster {
-        width: min(62vw, 230px) !important;
-        max-width: 230px !important;
-        align-self: center;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 128px !important;
+        margin: 0 !important;
+        align-self: start;
+        grid-column: 1;
+        grid-row: 1 / span 5;
     }
 
     .anime-detail-info {
+        display: contents !important;
         text-align: left !important;
-        width: 100%;
+        width: auto;
+        min-width: 0;
+    }
+
+    .anime-detail-title,
+    .anime-detail-alt-title,
+    .anime-detail-meta,
+    .anime-detail-statrow,
+    .anime-detail-studio {
+        grid-column: 2;
+    }
+
+    .anime-detail-description,
+    .anime-detail-genres,
+    .anime-franchise-strip,
+    .anime-detail-actions,
+    [id='animeFranchiseStrip'] {
+        grid-column: 1 / -1;
     }
 
     .anime-detail-description {
-        max-height: 10.5rem;
+        max-height: 8.5rem;
         overflow-y: auto;
         padding-right: 0.25rem;
     }
@@ -2378,7 +2413,12 @@ html {
     .anime-detail-meta,
     .anime-detail-statrow,
     .anime-detail-genres,
-    .anime-detail-actions,
+    .anime-detail-actions {
+        overflow-x: visible;
+        flex-wrap: wrap !important;
+        scrollbar-width: none;
+    }
+
     .anime-franchise-strip__scroll {
         overflow-x: auto;
         scrollbar-width: none;
@@ -2394,12 +2434,13 @@ html {
 
     .anime-detail-actions {
         display: flex;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
+        gap: 0.45rem;
     }
 
     .anime-detail-actions .btn {
-        flex: 0 0 auto !important;
-        min-width: 9rem;
+        flex: 1 1 auto !important;
+        min-width: min(100%, 9rem);
     }
 
     .anime-franchise-card {
@@ -2418,7 +2459,8 @@ html {
 
 @media (max-width: 380px) {
     html {
-        --reminko-mobile-page-x: 0.65rem;
+        /* Не сжимать поля — воздух важнее пары пикселей сетки */
+        --reminko-mobile-page-x: clamp(0.95rem, 4vw, 1.2rem);
     }
 
     .anime-grid {
@@ -3618,7 +3660,7 @@ img.reminko-avatar-img {
 
 @media (max-width: 360px) {
     html {
-        --reminko-mobile-page-x: 0.62rem;
+        --reminko-mobile-page-x: clamp(0.9rem, 3.8vw, 1.1rem);
     }
 
     .top-nav-container {
@@ -3953,5 +3995,143 @@ iframe {
     .sidebar-link {
         max-width: 120px !important;
         flex: 1 1 0;
+    }
+}
+
+/* Mobile polish 2026-12: воздух + видимый постер + таймер на всю ширину */
+@media (max-width: 900px) {
+    html {
+        --reminko-mobile-page-x: clamp(1rem, 4.2vw, 1.35rem);
+    }
+
+    .anime-detail-poster,
+    .anime-detail-poster__img {
+        min-width: 132px !important;
+    }
+
+    .anime-detail-header,
+    .anime-detail-main {
+        grid-template-columns: minmax(132px, 38vw) minmax(0, 1fr) !important;
+        column-gap: 1.1rem !important;
+        row-gap: 0.85rem !important;
+    }
+
+    .anime-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.9rem 0.8rem !important;
+    }
+
+    .anime-card,
+    .jikan-card {
+        border-radius: 16px;
+    }
+
+    .anime-card-title,
+    .jikan-card-title,
+    .anime-title {
+        font-size: 0.86rem !important;
+        line-height: 1.3 !important;
+        min-height: 0 !important;
+        max-height: 2.7em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        margin-top: 0.45rem;
+        padding-inline: 0.15rem;
+    }
+
+    .catalog-title,
+    .folio-mast h1 {
+        font-size: clamp(1.45rem, 6.8vw, 2rem) !important;
+        margin-bottom: 0.65rem;
+        line-height: 1.15;
+    }
+
+    .folio-lead {
+        font-size: 0.98rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+    }
+
+    .page-container,
+    .catalog-main,
+    .anime-detail-shell {
+        padding-top: 0.9rem !important;
+        padding-bottom: 1.15rem !important;
+        padding-left: var(--reminko-mobile-page-x) !important;
+        padding-right: var(--reminko-mobile-page-x) !important;
+    }
+
+    .catalog-filter-bar,
+    .catalog-filter-bar.catalog-filter-bar--anime {
+        padding: 0.85rem 0.95rem !important;
+        margin-bottom: 0.9rem;
+        border-radius: 18px;
+    }
+
+    .back-button {
+        min-height: 44px;
+        margin-bottom: 1rem;
+        padding: 0.55rem 0.8rem;
+    }
+
+    .anime-next-ep-countdown-bar,
+    .anime-release-countdown,
+    .countdown__wrp,
+    .countdown__wrp.fx-col,
+    .countdown__wrp.fx-col.fx-center,
+    .countdown__line {
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box;
+        align-self: stretch !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .countdown__wrp,
+    .countdown__wrp.fx-col.fx-center {
+        align-items: stretch !important;
+    }
+
+    .countdown__line {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 0.6rem !important;
+    }
+
+    .countdown__cell {
+        width: 100%;
+        min-height: 5.1rem;
+    }
+
+    .countdown__num {
+        font-size: clamp(1.55rem, 7.6vw, 2.05rem) !important;
+    }
+
+    .countdown__unit {
+        font-size: 0.76rem !important;
+        color: rgba(255, 255, 255, 0.62) !important;
+    }
+
+    .anime-detail-section,
+    .anime-inline-kodik {
+        margin-top: 1.35rem;
+    }
+
+    .anime-detail-genres {
+        margin-top: 0.7rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .home-horizontal-scroll {
+        gap: 0.9rem !important;
+        padding-bottom: 0.95rem !important;
+    }
+
+    .section-title {
+        font-size: clamp(1.15rem, 5vw, 1.4rem);
+        margin-bottom: 0.75rem;
     }
 }

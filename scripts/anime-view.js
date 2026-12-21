@@ -342,6 +342,79 @@ function escapeHtmlText(s) {
         .replace(/"/g, '&quot;');
 }
 
+const ANIME_POSTER_FALLBACK_GRADIENT = 'linear-gradient(135deg,#6c5ce7,#a29bfe)';
+
+/** HTML постера: img + градиент подложка (если сеть/wsrv падает — блок не чёрный). */
+function buildAnimeDetailPosterHtml(opts) {
+    const options = opts || {};
+    const url = options.url ? String(options.url).trim() : '';
+    const cssUrl = options.cssUrl
+        ? String(options.cssUrl).trim()
+        : url && typeof reminkoSafeCssUrl === 'function'
+          ? reminkoSafeCssUrl(url)
+          : '';
+    const originalUrl = options.originalUrl ? String(options.originalUrl).trim() : '';
+    const alt = escapeHtmlText(options.alt || 'Постер аниме');
+    const statusHtml = options.statusHtml || '';
+    const fallback = options.fallbackGradient || ANIME_POSTER_FALLBACK_GRADIENT;
+    const style = cssUrl
+        ? `background-color:#1a1528;background-image:url('${cssUrl}'),${fallback};background-size:cover,cover;background-position:center,center;`
+        : `background:${fallback};background-color:#1a1528;`;
+    const dataOriginal = originalUrl
+        ? ` data-poster-original="${escapeHtmlText(originalUrl)}"`
+        : '';
+    const img = url
+        ? `<img class="anime-detail-poster__img" src="${escapeHtmlText(url)}" alt="${alt}" width="260" height="390" decoding="async" fetchpriority="high"${dataOriginal} />`
+        : '';
+    return `<div class="anime-detail-poster" style="${style}">${statusHtml}${img}</div>`;
+}
+
+function applyAnimeDetailPosterUrl(posterEl, url, originalUrl) {
+    if (!posterEl || !url) return;
+    const safeUrl = typeof reminkoSafeImageUrl === 'function' ? reminkoSafeImageUrl(url, '') : url;
+    if (!safeUrl || safeUrl.startsWith('data:image')) return;
+    const cssUrl =
+        typeof reminkoSafeCssUrl === 'function' ? reminkoSafeCssUrl(safeUrl) : safeUrl;
+    const fallback = ANIME_POSTER_FALLBACK_GRADIENT;
+    posterEl.style.backgroundColor = '#1a1528';
+    posterEl.style.backgroundImage = `url('${cssUrl}'),${fallback}`;
+    posterEl.style.backgroundSize = 'cover, cover';
+    posterEl.style.backgroundPosition = 'center, center';
+    let img = posterEl.querySelector('.anime-detail-poster__img');
+    if (!img) {
+        img = document.createElement('img');
+        img.className = 'anime-detail-poster__img';
+        img.alt = 'Постер аниме';
+        img.width = 260;
+        img.height = 390;
+        img.decoding = 'async';
+        posterEl.appendChild(img);
+        bindAnimeDetailPosterImgFallback(img);
+    }
+    if (originalUrl) img.setAttribute('data-poster-original', originalUrl);
+    if (img.getAttribute('src') !== safeUrl) img.setAttribute('src', safeUrl);
+}
+
+function bindAnimeDetailPosterImgFallback(img) {
+    if (!img || img.dataset.posterFallbackBound === '1') return;
+    img.dataset.posterFallbackBound = '1';
+    img.addEventListener('error', function onPosterError() {
+        const original = (img.getAttribute('data-poster-original') || '').trim();
+        const current = img.getAttribute('src') || '';
+        if (original && current !== original && !current.includes(original)) {
+            img.setAttribute('src', original);
+            return;
+        }
+        img.removeEventListener('error', onPosterError);
+        img.remove();
+    });
+}
+
+function wireAnimeDetailPosterFallbacks(root) {
+    const scope = root || document;
+    scope.querySelectorAll('.anime-detail-poster__img').forEach(bindAnimeDetailPosterImgFallback);
+}
+
 function reminkoReadSessionJikanData(mal, opts) {
     try {
         const stored = sessionStorage.getItem('jikanAnimeData');
@@ -482,14 +555,14 @@ function hydrateJikanDetailPoster(data) {
     if (!data?.mal_id || typeof fetchPosterUrlForMal !== 'function') return;
     const el = document.querySelector('.anime-detail-poster');
     if (!el) return;
+    const hasImg = !!el.querySelector('.anime-detail-poster__img[src]');
     const bg = el.style.backgroundImage || '';
-    if (bg && !/linear-gradient/i.test(bg)) return;
+    if (hasImg || (bg.includes('url(') && !/linear-gradient/i.test((bg.split(',')[0] || '')))) {
+        return;
+    }
     void fetchPosterUrlForMal(data.mal_id, data).then((url) => {
-        const safeUrl = reminkoSafeImageUrl(url, '');
-        if (!safeUrl || !el.isConnected) return;
-        el.style.backgroundImage = `url('${reminkoSafeCssUrl(safeUrl)}')`;
-        el.style.backgroundSize = 'cover';
-        el.style.backgroundPosition = 'center';
+        if (!el.isConnected) return;
+        applyAnimeDetailPosterUrl(el, url, url);
     });
 }
 
@@ -1638,9 +1711,19 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
         </a>
         <div class="anime-detail anime-detail-shell">
         <div class="anime-detail-main">
-            <div class="anime-detail-poster" style="${posterCssUrl ? `background-image:url('${posterCssUrl}');background-size:cover;background-position:center;` : 'background:linear-gradient(135deg,#6c5ce7,#a29bfe);'}">
-                ${status ? `<div class="anime-status anime-status--poster-pill" title="">${escapeHtmlText(status)}</div>` : ''}
-            </div>
+            ${buildAnimeDetailPosterHtml({
+                url: posterUrl,
+                cssUrl: posterCssUrl,
+                originalUrl:
+                    data.images?.jpg?.large_image_url ||
+                    data.images?.jpg?.image_url ||
+                    posterUrl ||
+                    '',
+                alt: titleRu,
+                statusHtml: status
+                    ? `<div class="anime-status anime-status--poster-pill" title="">${escapeHtmlText(status)}</div>`
+                    : ''
+            })}
             <div class="anime-detail-info">
                 <h1 class="anime-detail-title">${escapeHtmlText(titleRu)}</h1>
                 ${titleEn && titleEn !== titleRu ? `<div class="anime-detail-alt-title" style="opacity:0.85">${escapeHtmlText(titleEn)}</div>` : ''}
@@ -1659,10 +1742,10 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
                 <div class="anime-detail-studio">${escapeHtmlText(studios)}</div>
                 ${genres.length > 0 ? `<div class="anime-detail-genres">${genres.map((g) => `<span class="genre-tag">${escapeHtmlText(g)}</span>`).join('')}</div>` : ''}
                 <p class="anime-detail-description">${escapeHtmlText(synopsis)}</p>
-                ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
-                <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
             </div>
         </div>
+        ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
+        <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
         ${generateInlineKodikSection(virtualAnime, { trailerUrl: trailerRaw, countdownIso, announcedOnly: isAnnounced })}
         </div>
         <div class="anime-detail-section anime-similar-section" id="animeSimilarSection">
@@ -1677,6 +1760,7 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
 
     window.__jikanVirtualPlayerAnime = virtualAnime;
     bindAnimeBackButtons(container);
+    wireAnimeDetailPosterFallbacks(container);
     wireAnimePlayerTabs();
     refreshAnimeViewCountdown(virtualAnime, data, shiki);
     void hydrateAnimeViewCountdownSchedule(virtualAnime);
@@ -1739,17 +1823,15 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
                 refreshAnimeViewCountdown(window.__jikanVirtualPlayerAnime, data, shLate);
                 const posterEl = document.querySelector('.anime-detail-poster');
                 if (posterEl && shLate?.image?.original) {
+                    const hasImg = !!posterEl.querySelector('.anime-detail-poster__img[src]');
                     const bg = posterEl.style.backgroundImage || '';
-                    if (!bg || /linear-gradient/i.test(bg)) {
+                    if (!hasImg && (!bg || /linear-gradient/i.test(bg.split(',')[0] || ''))) {
                         const latePoster =
                             typeof shikimoriPosterUrlFromPath === 'function'
                                 ? shikimoriPosterUrlFromPath(shLate.image.original)
                                 : '';
-                        const safeLatePoster = reminkoSafeImageUrl(latePoster, '');
-                        if (safeLatePoster) {
-                            posterEl.style.backgroundImage = `url('${reminkoSafeCssUrl(safeLatePoster)}')`;
-                            posterEl.style.backgroundSize = 'cover';
-                            posterEl.style.backgroundPosition = 'center';
+                        if (latePoster) {
+                            applyAnimeDetailPosterUrl(posterEl, latePoster, latePoster);
                         }
                     }
                 }
@@ -1788,9 +1870,6 @@ async function renderAnimeDetail(anime) {
             : rawPoster;
     const initialPoster = reminkoSafeImageUrl(optimizedPoster || rawPoster, '');
     const initialPosterCss = initialPoster ? reminkoSafeCssUrl(initialPoster) : '';
-    const posterStyle = initialPoster
-        ? `background-image: url('${initialPosterCss}'); background-size: cover; background-position: center;`
-        : `background: ${gradient};`;
     
     // Загружаем данные параллельно в фоне и обновляем страницу после загрузки
     // НЕ блокируем рендеринг - показываем страницу сразу с базовыми данными
@@ -1807,14 +1886,9 @@ async function renderAnimeDetail(anime) {
                         typeof reminkoCardPosterThumbUrl === 'function'
                             ? reminkoCardPosterThumbUrl(url, anime, 480)
                             : url;
-                    const safeUrl = reminkoSafeImageUrl(thumb || url, '');
-                    if (safeUrl && !safeUrl.startsWith('data:image')) {
-                        const posterElement = container.querySelector('.anime-detail-poster');
-                        if (posterElement) {
-                            posterElement.style.backgroundImage = `url('${reminkoSafeCssUrl(safeUrl)}')`;
-                            posterElement.style.backgroundSize = 'cover';
-                            posterElement.style.backgroundPosition = 'center';
-                        }
+                    const posterElement = container.querySelector('.anime-detail-poster');
+                    if (posterElement) {
+                        applyAnimeDetailPosterUrl(posterElement, thumb || url, url);
                     }
                 } catch (e) {
                     // Игнорируем ошибки загрузки постера
@@ -1833,13 +1907,16 @@ async function renderAnimeDetail(anime) {
                         // Обновляем постер, если он еще не загружен
                         if (jikanData.poster) {
                             const posterElement = container.querySelector('.anime-detail-poster');
-                            const safePoster = reminkoSafeImageUrl(jikanData.poster, '');
-                            if (posterElement && !posterElement.style.backgroundImage) {
-                                posterElement.style.backgroundImage = safePoster
-                                    ? `url('${reminkoSafeCssUrl(safePoster)}')`
-                                    : '';
-                                posterElement.style.backgroundSize = 'cover';
-                                posterElement.style.backgroundPosition = 'center';
+                            const hasPoster =
+                                posterElement &&
+                                (posterElement.querySelector('.anime-detail-poster__img[src]') ||
+                                    (posterElement.style.backgroundImage || '').includes('url('));
+                            if (posterElement && !hasPoster) {
+                                applyAnimeDetailPosterUrl(
+                                    posterElement,
+                                    jikanData.poster,
+                                    jikanData.poster
+                                );
                             }
                         }
                         
@@ -1918,7 +1995,13 @@ async function renderAnimeDetail(anime) {
         
         <div class="anime-detail anime-detail-shell">
             <div class="anime-detail-header">
-                <div class="anime-detail-poster" style="${escapeHtmlText(posterStyle)}"></div>
+                ${buildAnimeDetailPosterHtml({
+                    url: initialPoster,
+                    cssUrl: initialPosterCss,
+                    originalUrl: rawPoster || initialPoster || '',
+                    alt: anime.title,
+                    fallbackGradient: gradient
+                })}
                 <div class="anime-detail-info">
                     <h1 class="anime-detail-title">${escapeHtmlText(anime.title)}</h1>
                     <div class="anime-detail-meta">
@@ -1947,11 +2030,11 @@ async function renderAnimeDetail(anime) {
                             <a class="genre-tag" href="../catalog/anime.html?genre=${encodeURIComponent(String(genre))}">${escapeHtmlText(genre)}</a>
                         `).join('')}
                     </div>
-
-                    ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
-                    <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
                 </div>
             </div>
+
+            ${isAnnounced ? '' : animeNextEpisodeCountdownBarHtml()}
+            <div class="anime-franchise-strip anime-franchise-strip--empty" id="animeFranchiseStrip" aria-label="Сезоны"></div>
             
             ${generateInlineKodikSection(anime, { ...catalogAnimeTrailerOpts(anime), announcedOnly: isAnnounced })}
         </div>
@@ -1962,6 +2045,7 @@ async function renderAnimeDetail(anime) {
         </div>
     `;
     bindAnimeBackButtons(container);
+    wireAnimeDetailPosterFallbacks(container);
     wireAnimePlayerTabs();
     refreshAnimeViewCountdown(anime, anime._jikanRaw || null, null);
     void hydrateAnimeViewCountdownSchedule(anime);

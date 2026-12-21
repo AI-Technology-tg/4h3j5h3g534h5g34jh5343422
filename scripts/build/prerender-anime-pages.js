@@ -99,9 +99,16 @@ function generateAnimePage(anime, template) {
             ? ` Жанры: ${anime.genres.map((g) => escapeHtml(g)).join(', ')}.`
             : '';
 
-    // Генерируем блок с информацией об аниме для SSR
+    // Генерируем блок с информацией об аниме для SSR (постер виден до гидрации JS)
     const infoBlockHtml = `
         <div class="anime-seo-info">
+            <div class="anime-seo-info__header">
+                ${
+                    posterUrl
+                        ? `<div class="anime-seo-info__poster-wrap"><img class="anime-seo-info__poster" src="${escapeAttr(posterUrl)}" alt="${escapeAttr(title)}" width="160" height="240" decoding="async" fetchpriority="high" /></div>`
+                        : ''
+                }
+                <div class="anime-seo-info__body">
             <h1>${escapeHtml(title)}</h1>
             <div class="anime-meta">
                 ${anime.year ? `<span class="anime-year">${escapeHtml(anime.year)}</span>` : ''}
@@ -117,6 +124,8 @@ function generateAnimePage(anime, template) {
             ${anime.episodes ? `<div class="anime-episodes">Эпизоды: ${escapeHtml(anime.episodes)}</div>` : ''}
             ${!anime.episodes && anime.totalEpisodes ? `<div class="anime-episodes">Серий: ${escapeHtml(anime.totalEpisodes)}</div>` : ''}
             ${anime.studio ? `<div class="anime-studio">Студия: ${escapeHtml(anime.studio)}</div>` : ''}
+                </div>
+            </div>
             ${description ? `
             <div class="anime-description">
                 <p>${escapeHtml(description)}</p>
