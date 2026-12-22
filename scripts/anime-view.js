@@ -189,14 +189,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 typeof reminkoNormalizeMalId === 'function' ? reminkoNormalizeMalId(malId) : parseInt(malId, 10);
             let jikanData = null;
             if (Number.isFinite(malNorm) && malNorm > 0) {
-                jikanData = await fetchJikanAnimeByMalId(malNorm);
-                if (!jikanData) {
-                    const calRow =
-                        typeof reminkoShikimoriCalendarRowForMal === 'function'
-                            ? reminkoShikimoriCalendarRowForMal(malNorm)
-                            : null;
-                    jikanData = buildMinimalJikanStubFromMal(malNorm, calRow);
-                }
+                const calPromise = reminkoEnsureCalendarRowForMal(malNorm);
+                const jikanPromise = fetchJikanAnimeByMalId(malNorm, { timeoutMs: 2500 });
+                const calRow = await calPromise;
+                const calUseful = !!(
+                    calRow &&
+                    ((calRow.title_ru && String(calRow.title_ru).trim()) ||
+                        (calRow.posterUrl && String(calRow.posterUrl).trim()))
+                );
+                const fetched = calUseful
+                    ? await Promise.race([
+                          jikanPromise,
+                          new Promise((resolve) => setTimeout(() => resolve(null), 800))
+                      ])
+                    : await jikanPromise;
+                jikanData = fetched || buildMinimalJikanStubFromMal(malNorm, calRow);
             }
             if (jikanData) {
                 clearTimeout(loadingTimeout);
@@ -278,7 +285,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 /* ignore */
             }
         } else if (Number.isFinite(mal) && mal > 0) {
-            const jikanData = await fetchJikanAnimeByMalId(mal, { ignoreStaleAnnounced: true });
+            const jikanData = await fetchJikanAnimeByMalId(mal, {
+                ignoreStaleAnnounced: true,
+                timeoutMs: 2500
+            });
             const jStatus = jikanData && String(jikanData.status || '');
             // Jikan/Shiki говорят, что уже выходит или вышло — показываем каталог + плеер
             if (jikanData && jStatus && jStatus !== 'Not yet aired') {
@@ -459,7 +469,25 @@ async function resolveVirtualJikanView(animeId, malIdParam) {
         };
     }
 
-    const jikanData = await fetchJikanAnimeByMalId(mal, { ignoreStaleAnnounced: true });
+    // Календарь (kodik-calendar.json) быстро; Jikan — короткий бюджет, не 2×14с.
+    const calPromise = reminkoEnsureCalendarRowForMal(mal);
+    const jikanPromise = fetchJikanAnimeByMalId(mal, {
+        ignoreStaleAnnounced: true,
+        timeoutMs: 2500
+    });
+    const calRow = await calPromise;
+    const calUseful = !!(
+        calRow &&
+        ((calRow.title_ru && String(calRow.title_ru).trim()) ||
+            (calRow.posterUrl && String(calRow.posterUrl).trim()))
+    );
+    // Если календарь уже дал title/poster — не ждём Jikan дольше ~0.8с.
+    let jikanData = calUseful
+        ? await Promise.race([
+              jikanPromise,
+              new Promise((resolve) => setTimeout(() => resolve(null), 800))
+          ])
+        : await jikanPromise;
     if (jikanData) {
         if (typeof registerJikanHomeList === 'function') registerJikanHomeList([jikanData]);
         virtualAnime = getAnimeById(animeId);
@@ -483,10 +511,6 @@ async function resolveVirtualJikanView(animeId, malIdParam) {
         }
     }
 
-    const calRow =
-        typeof reminkoShikimoriCalendarRowForMal === 'function'
-            ? reminkoShikimoriCalendarRowForMal(mal)
-            : null;
     const stub = buildMinimalJikanStubFromMal(mal, calRow);
     if (stub) {
         if (typeof registerJikanHomeList === 'function') registerJikanHomeList([stub]);
@@ -500,31 +524,90 @@ async function resolveVirtualJikanView(animeId, malIdParam) {
     return null;
 }
 
+/** Заглушка вида «Аниме #60348» — кириллица есть, но это не реальное название. */
+function isStubAnimeTitle(s) {
+    return /^аниме\s*#\s*\d+\s*$/i.test(String(s || '').trim());
+}
+
+/**
+ * poster path → URL. jikan-announced.js экспортирует shikimoriPosterUrlFromPath,
+ * но view.html его не грузит — нужен локальный fallback.
+ */
+function reminkoResolveShikimoriPosterUrl(path) {
+    if (typeof shikimoriPosterUrlFromPath === 'function') {
+        try {
+            const via = shikimoriPosterUrlFromPath(path);
+            if (via) return via;
+        } catch (_) {
+            /* fall through */
+        }
+    }
+    const p = String(path || '').trim();
+    if (!p) return '';
+    const low = p.toLowerCase();
+    if (low.includes('missing_') || low.includes('/assets/globals/missing')) return '';
+    if (/^https?:\/\//i.test(p)) return p;
+    return `https://shikimori.one${p.startsWith('/') ? p : `/${p}`}`;
+}
+
+/** kodik-calendar.json (+ shiki calendar merge), без ожидания медленного Jikan. */
+async function reminkoEnsureCalendarRowForMal(malId) {
+    const mal = parseInt(malId, 10);
+    if (!Number.isFinite(mal) || mal <= 0) return null;
+    if (typeof reminkoLoadCalendarData === 'function') {
+        await Promise.race([
+            reminkoLoadCalendarData(),
+            new Promise((resolve) => setTimeout(resolve, 2500))
+        ]).catch(() => null);
+    }
+    if (typeof reminkoCalendarRowForMal === 'function') {
+        const merged = reminkoCalendarRowForMal(mal);
+        if (merged) return merged;
+    }
+    if (typeof reminkoShikimoriCalendarRowForMal === 'function') {
+        return reminkoShikimoriCalendarRowForMal(mal) || null;
+    }
+    return null;
+}
+
 function buildMinimalJikanStubFromMal(mal, calRow) {
     const malNum = parseInt(mal, 10);
     if (!Number.isFinite(malNum) || malNum <= 0) return null;
     let catalogTitle = '';
+    let catalogPoster = '';
     if (typeof window.KodikCatalogStore?.getAll === 'function') {
         const hit = window.KodikCatalogStore.getAll().find(
             (a) => a && parseInt(a.mal_id, 10) === malNum
         );
         if (hit?.title && String(hit.title).trim()) catalogTitle = String(hit.title).trim();
+        if (hit?.posterUrl && String(hit.posterUrl).trim()) {
+            catalogPoster = String(hit.posterUrl).trim();
+        } else if (hit?.poster && String(hit.poster).trim()) {
+            catalogPoster = String(hit.poster).trim();
+        }
     }
     const title =
         (calRow && calRow.title_ru && String(calRow.title_ru).trim()) ||
+        (calRow && calRow.title_en && String(calRow.title_en).trim()) ||
         catalogTitle ||
         `Аниме #${malNum}`;
     const poster =
         (calRow && calRow.posterUrl && String(calRow.posterUrl).trim()) ||
+        catalogPoster ||
         (typeof readMalPosterCache === 'function' ? readMalPosterCache(malNum) : '') ||
         '';
     const stub = {
         mal_id: malNum,
         title,
-        title_english: title,
+        title_english:
+            (calRow && calRow.title_en && String(calRow.title_en).trim()) || title,
         status: 'Not yet aired',
-        type: 'TV',
-        synopsis: 'Описание появится позже.'
+        type: (calRow && calRow.kind && String(calRow.kind).toUpperCase()) || 'TV',
+        synopsis: 'Описание появится позже.',
+        episodes:
+            calRow && calRow.episodes != null && Number(calRow.episodes) > 0
+                ? Number(calRow.episodes)
+                : null
     };
     if (poster) {
         stub.images = { jpg: { image_url: poster, large_image_url: poster } };
@@ -540,8 +623,8 @@ function resolveJikanDetailPosterUrl(data, shiki) {
     const cached =
         typeof readMalPosterCache === 'function' ? readMalPosterCache(data.mal_id) : '';
     if (cached) return cached;
-    if (shiki?.image?.original && typeof shikimoriPosterUrlFromPath === 'function') {
-        const shikiPoster = shikimoriPosterUrlFromPath(shiki.image.original);
+    if (shiki?.image?.original) {
+        const shikiPoster = reminkoResolveShikimoriPosterUrl(shiki.image.original);
         if (shikiPoster) return shikiPoster;
     }
     if (typeof pickKnownPosterUrl === 'function') {
@@ -792,6 +875,12 @@ async function jikanFetchAnimeRelations(malId) {
         return [];
     }
 
+    const withTimeout = (p, ms) =>
+        Promise.race([
+            p,
+            new Promise((resolve) => setTimeout(() => resolve(null), ms))
+        ]).catch(() => null);
+
     const fetchJson = async (url) => {
         if (typeof reminkoJikanFetch === 'function') return reminkoJikanFetch(url);
         const res = await fetch(url);
@@ -799,14 +888,20 @@ async function jikanFetchAnimeRelations(malId) {
     };
 
     try {
-        const json = await fetchJson(`https://api.jikan.moe/v4/anime/${mal}/relations`);
+        const json = await withTimeout(
+            fetchJson(`https://api.jikan.moe/v4/anime/${mal}/relations`),
+            4000
+        );
         if (Array.isArray(json?.data) && json.data.length) return json.data;
     } catch (_) {
         /* ignore */
     }
 
     try {
-        const full = await fetchJson(`https://api.jikan.moe/v4/anime/${mal}/full`);
+        const full = await withTimeout(
+            fetchJson(`https://api.jikan.moe/v4/anime/${mal}/full`),
+            4000
+        );
         const rel = full?.data?.relations;
         if (Array.isArray(rel) && rel.length) return rel;
     } catch (_) {
@@ -1316,98 +1411,141 @@ async function hydrateFranchiseSeasonsStrip(currentId, titleRu, titleEn, titleJp
     strip.classList.remove('anime-franchise-strip--empty');
     strip.innerHTML =
         '<div class="anime-franchise-strip__inner"><span class="anime-franchise-strip__label">Франшиза</span><span class="anime-franchise-strip__loading">Загрузка…</span></div>';
-    // Полный каталог — только когда полоса франшизы реально видна (не на первом экране LH).
-    if (typeof window.KodikCatalogStore?.load === 'function') {
-        await new Promise((resolve) => {
-            const run = () =>
-                window.KodikCatalogStore
-                    .load()
-                    .catch(() => null)
-                    .finally(resolve);
-            const start = () => {
-                if ('IntersectionObserver' in window) {
-                    let armed = false;
-                    // Не стартуем сразу: LH часто видит нижеfold блок как intersecting.
-                    setTimeout(() => {
-                        armed = true;
-                    }, 8000);
-                    const io = new IntersectionObserver(
-                        (entries) => {
-                            if (!armed) return;
-                            if (entries.some((e) => e.isIntersecting)) {
-                                io.disconnect();
-                                run();
-                            }
-                        },
-                        { root: null, rootMargin: '0px', threshold: 0.2 }
-                    );
-                    io.observe(strip);
-                } else {
-                    setTimeout(run, 45000);
+
+    const finishEmpty = () => {
+        if (!strip.isConnected) return;
+        renderFranchiseSeasonsIntoStrip(strip, [], currentId, NaN);
+    };
+
+    try {
+        // Полный каталог — только когда полоса франшизы реально видна (не на первом экране LH).
+        if (typeof window.KodikCatalogStore?.load === 'function') {
+            await new Promise((resolve) => {
+                let settled = false;
+                const settle = () => {
+                    if (settled) return;
+                    settled = true;
+                    resolve();
+                };
+                const run = () =>
+                    window.KodikCatalogStore
+                        .load()
+                        .catch(() => null)
+                        .finally(settle);
+                if (!('IntersectionObserver' in window)) {
+                    setTimeout(run, 8000);
+                    setTimeout(settle, 20000);
+                    return;
                 }
-            };
-            start();
-        });
-    }
-    let items = [];
-    let edges = [];
-    const mal =
-        malId != null
-            ? typeof reminkoNormalizeMalId === 'function'
-                ? reminkoNormalizeMalId(malId)
-                : parseInt(malId, 10)
-            : NaN;
-    let relationMalSet = new Set();
+                let armed = false;
+                let kicked = false;
+                const io = new IntersectionObserver(
+                    (entries) => {
+                        if (!armed || kicked) return;
+                        if (entries.some((e) => e.isIntersecting)) {
+                            kicked = true;
+                            io.disconnect();
+                            run();
+                        }
+                    },
+                    { root: null, rootMargin: '80px', threshold: 0.05 }
+                );
+                const kickIfVisible = () => {
+                    if (kicked || !strip.isConnected) return;
+                    const rect = strip.getBoundingClientRect();
+                    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+                    if (rect.top < vh + 80 && rect.bottom > -80) {
+                        kicked = true;
+                        io.disconnect();
+                        run();
+                    }
+                };
+                // Не стартуем сразу: LH часто видит нижеfold блок как intersecting.
+                // После arm обязательно перепроверяем видимость — IO мог уже сработать при !armed.
+                setTimeout(() => {
+                    armed = true;
+                    kickIfVisible();
+                }, 8000);
+                io.observe(strip);
+                // Страховка: никогда не зависаем на «Загрузка…» навечно.
+                setTimeout(() => {
+                    if (kicked) return;
+                    kicked = true;
+                    io.disconnect();
+                    run();
+                }, 20000);
+            });
+        }
 
-    if (Number.isFinite(mal) && mal > 0) {
-        const built = await buildFranchiseSeasonsFromJikanRelations(mal);
-        items = built.items || [];
-        edges = built.edges || [];
-        relationMalSet = built.relationMalSet || new Set();
+        let items = [];
+        let edges = [];
+        const mal =
+            malId != null
+                ? typeof reminkoNormalizeMalId === 'function'
+                    ? reminkoNormalizeMalId(malId)
+                    : parseInt(malId, 10)
+                : NaN;
+        let relationMalSet = new Set();
 
-        if (relationMalSet.size) {
-            const byMalKey = new Map();
-            for (const a of items) {
-                const m = parseInt(a.mal_id, 10);
-                if (Number.isFinite(m) && m > 0) byMalKey.set(m, a);
+        if (Number.isFinite(mal) && mal > 0) {
+            const built = await Promise.race([
+                buildFranchiseSeasonsFromJikanRelations(mal),
+                new Promise((resolve) =>
+                    setTimeout(() => resolve({ items: [], edges: [], relationMalSet: new Set() }), 8000)
+                )
+            ]);
+            items = built.items || [];
+            edges = built.edges || [];
+            relationMalSet = built.relationMalSet || new Set();
+
+            if (relationMalSet.size) {
+                const byMalKey = new Map();
+                for (const a of items) {
+                    const m = parseInt(a.mal_id, 10);
+                    if (Number.isFinite(m) && m > 0) byMalKey.set(m, a);
+                }
+                for (const hit of findCatalogAnimeByMalIds([...relationMalSet])) {
+                    const m = parseInt(hit.mal_id, 10);
+                    if (Number.isFinite(m) && m > 0) byMalKey.set(m, hit);
+                }
+                items = [...byMalKey.values()];
             }
-            for (const hit of findCatalogAnimeByMalIds([...relationMalSet])) {
-                const m = parseInt(hit.mal_id, 10);
-                if (Number.isFinite(m) && m > 0) byMalKey.set(m, hit);
+        }
+
+        if (items.length < 2) {
+            const { items: catalogItems } = findFranchiseSeasonsInCatalog(titleRu, titleEn, titleJp);
+            const filtered = filterFranchiseSeasonItems(catalogItems, titleRu, titleEn, titleJp, mal);
+            if (filtered.length > items.length) {
+                items = filtered;
+                edges = [];
             }
-            items = [...byMalKey.values()];
         }
-    }
 
-    if (items.length < 2) {
-        const { items: catalogItems } = findFranchiseSeasonsInCatalog(titleRu, titleEn, titleJp);
-        const filtered = filterFranchiseSeasonItems(catalogItems, titleRu, titleEn, titleJp, mal);
-        if (filtered.length > items.length) {
-            items = filtered;
-            edges = [];
+        if (items.length < 2 && Number.isFinite(mal) && mal > 0) {
+            const currentMeta = catalogAnimeForMalId(mal, { name: titleRu || titleEn });
+            if (currentMeta && franchiseStripEligibleItem(currentMeta)) {
+                const hasCurrent = items.some((a) => parseInt(a.mal_id, 10) === mal);
+                if (!hasCurrent) items = [currentMeta, ...items];
+            }
         }
-    }
 
-    if (items.length < 2 && Number.isFinite(mal) && mal > 0) {
-        const currentMeta = catalogAnimeForMalId(mal, { name: titleRu || titleEn });
-        if (currentMeta && franchiseStripEligibleItem(currentMeta)) {
-            const hasCurrent = items.some((a) => parseInt(a.mal_id, 10) === mal);
-            if (!hasCurrent) items = [currentMeta, ...items];
-        }
+        items = sortFranchiseSeasonsChronologically(
+            items.filter(franchiseStripEligibleItem),
+            edges
+        );
+        const currentMal =
+            Number.isFinite(mal) && mal > 0
+                ? mal
+                : (() => {
+                      const cur = items.find((a) => String(a.id) === String(currentId));
+                      return cur?.mal_id != null ? parseInt(cur.mal_id, 10) : NaN;
+                  })();
+        if (!strip.isConnected) return;
+        renderFranchiseSeasonsIntoStrip(strip, items, currentId, currentMal);
+    } catch (e) {
+        console.warn('[franchise] hydrate failed:', e);
+        finishEmpty();
     }
-
-    items = sortFranchiseSeasonsChronologically(
-        items.filter(franchiseStripEligibleItem),
-        edges
-    );
-    const currentMal =
-        Number.isFinite(mal) && mal > 0
-            ? mal
-            : (() => {
-                  const cur = items.find((a) => String(a.id) === String(currentId));
-                  return cur?.mal_id != null ? parseInt(cur.mal_id, 10) : NaN;
-              })();
-    renderFranchiseSeasonsIntoStrip(strip, items, currentId, currentMal);
 }
 
 function hydrateJikanFranchiseAndSimilar(jikanData, virtualAnime, mergedCard) {
@@ -1598,7 +1736,9 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
     }
     if (shiki?.russian) {
         const cur = String(titleRu || '').trim();
-        if (!hasMergedTitle || cur === '—' || !looksRussian(cur)) titleRu = shiki.russian;
+        if (!hasMergedTitle || cur === '—' || !looksRussian(cur) || isStubAnimeTitle(cur)) {
+            titleRu = shiki.russian;
+        }
     }
 
     let ruDescFromShiki = '';
@@ -1786,7 +1926,9 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
                     const h1 = document.querySelector('.anime-detail-title');
                     const curTitle = h1 && h1.textContent ? h1.textContent.trim() : '';
                     const shouldPatchTitle =
-                        !looksRussian(curTitle) || curTitle === '—';
+                        !looksRussian(curTitle) ||
+                        curTitle === '—' ||
+                        isStubAnimeTitle(curTitle);
                     if (h1 && shouldPatchTitle) {
                         h1.textContent = shLate.russian;
                         document.title = `${shLate.russian} — Re-Minko`;
@@ -1826,10 +1968,9 @@ async function renderJikanAnimeDetail(data, mergedCard = null) {
                     const hasImg = !!posterEl.querySelector('.anime-detail-poster__img[src]');
                     const bg = posterEl.style.backgroundImage || '';
                     if (!hasImg && (!bg || /linear-gradient/i.test(bg.split(',')[0] || ''))) {
-                        const latePoster =
-                            typeof shikimoriPosterUrlFromPath === 'function'
-                                ? shikimoriPosterUrlFromPath(shLate.image.original)
-                                : '';
+                        const latePoster = reminkoResolveShikimoriPosterUrl(
+                            shLate.image.original
+                        );
                         if (latePoster) {
                             applyAnimeDetailPosterUrl(posterEl, latePoster, latePoster);
                         }
@@ -2521,28 +2662,39 @@ async function fetchJikanAnimeByMalId(malId, opts) {
     const cached = reminkoReadSessionJikanData(mal, opts);
     if (cached) return cached;
 
-    const withTimeout = (p, ms) =>
-        Promise.race([
+    // timeoutMs — общий бюджет на оба запроса (full + basic), не на каждый.
+    const totalBudgetMs = Math.max(
+        800,
+        Math.min(28000, (opts && opts.timeoutMs) || 14000)
+    );
+    const startedAt = Date.now();
+    const remainingMs = () => Math.max(0, totalBudgetMs - (Date.now() - startedAt));
+    const withTimeout = (p, ms) => {
+        if (ms <= 0) return Promise.resolve(null);
+        return Promise.race([
             p,
             new Promise((resolve) => setTimeout(() => resolve(null), ms))
         ]).catch(() => null);
+    };
 
     if (typeof jikanFetchAnimeFullByMalId === 'function') {
-        const full = await withTimeout(jikanFetchAnimeFullByMalId(mal), 14000);
+        const full = await withTimeout(jikanFetchAnimeFullByMalId(mal), remainingMs());
         if (full) return full;
     }
-    try {
-        const url = `https://api.jikan.moe/v4/anime/${mal}`;
-        const json =
-            typeof reminkoJikanFetch === 'function'
-                ? await withTimeout(reminkoJikanFetch(url), 14000)
-                : await withTimeout(
-                      reminkoFetchWithTimeout(url).then((r) => (r.ok ? r.json() : null)),
-                      14000
-                  );
-        if (json && json.data) return json.data;
-    } catch (_) {
-        /* fallback ниже */
+    if (remainingMs() > 200) {
+        try {
+            const url = `https://api.jikan.moe/v4/anime/${mal}`;
+            const json =
+                typeof reminkoJikanFetch === 'function'
+                    ? await withTimeout(reminkoJikanFetch(url), remainingMs())
+                    : await withTimeout(
+                          reminkoFetchWithTimeout(url).then((r) => (r.ok ? r.json() : null)),
+                          remainingMs()
+                      );
+            if (json && json.data) return json.data;
+        } catch (_) {
+            /* fallback ниже */
+        }
     }
 
     if (typeof getJikanAnnouncedCachedSync === 'function') {
