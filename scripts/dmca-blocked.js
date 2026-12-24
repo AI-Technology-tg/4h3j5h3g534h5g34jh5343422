@@ -22,6 +22,42 @@
             kodikIds: ['serial-78727'],
             title: 'Безжалостная леди Ния Листон',
             note: 'DMCA F6 / Google Search Console 2026-12'
+        },
+        {
+            type: 'anime',
+            ids: [20065196],
+            slugs: ['безжалостная-леди-ния-листон-мини-аниме-20065196'],
+            malIds: [65196],
+            kodikIds: ['serial-79195'],
+            title: 'Безжалостная леди Ния Листон: Мини-аниме',
+            note: 'DMCA F6 / Google Search Console 2026-12-24'
+        },
+        {
+            type: 'anime',
+            ids: [20062696],
+            slugs: ['полицейский-экстрасенс-тёдзё-20062696'],
+            malIds: [62696],
+            kodikIds: ['serial-78643'],
+            title: 'Полицейский-экстрасенс Тёдзё!',
+            note: 'DMCA F6 / Google Search Console 2026-12-24'
+        },
+        {
+            type: 'anime',
+            ids: [20064084],
+            slugs: ['сильнейшая-ведьма-в-мире-стартовала-20064084'],
+            malIds: [64084],
+            kodikIds: ['serial-78681'],
+            title: 'Сильнейшая ведьма в мире стартовала',
+            note: 'DMCA F6 / Google Search Console 2026-12-24'
+        },
+        {
+            type: 'anime',
+            ids: [20046569],
+            slugs: ['адский-рай-тв-1-20046569'],
+            malIds: [46569],
+            kodikIds: ['serial-49785'],
+            title: 'Адский рай [ТВ-1]',
+            note: 'DMCA F6 / Google Search Console 2026-12-24'
         }
     ];
 

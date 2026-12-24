@@ -2712,6 +2712,22 @@ function isDmcaBlockedTitle(anime) {
         return !!window.ReminkoDmca.isBlocked(anime, { type: 'anime' });
     }
     // Fallback на старых prerender-страницах без dmca-blocked.js (до следующего prerender).
+    // Держать в синхроне с scripts/dmca-blocked.js → BLOCKED.
+    const FALLBACK_IDS = new Set([
+        '20063382',
+        '20065196',
+        '20062696',
+        '20064084',
+        '20046569'
+    ]);
+    const FALLBACK_MALS = new Set(['63382', '65196', '62696', '64084', '46569']);
+    const FALLBACK_SLUGS = new Set([
+        'безжалостная-леди-ния-листон-20063382',
+        'безжалостная-леди-ния-листон-мини-аниме-20065196',
+        'полицейский-экстрасенс-тёдзё-20062696',
+        'сильнейшая-ведьма-в-мире-стартовала-20064084',
+        'адский-рай-тв-1-20046569'
+    ]);
     const id = String(
         (anime && anime.id) ||
             (typeof window !== 'undefined' && window.__PRERENDERED_ANIME_ID__) ||
@@ -2723,12 +2739,11 @@ function isDmcaBlockedTitle(anime) {
             ''
     ).toLowerCase();
     const mal = String((anime && (anime.mal_id || anime.malId)) || '');
-    return (
-        id === '20063382' ||
-        mal === '63382' ||
-        slug === 'безжалостная-леди-ния-листон-20063382' ||
-        /безжалостная-леди-ния-листон-20063382/i.test(slug)
-    );
+    if (FALLBACK_IDS.has(id) || FALLBACK_MALS.has(mal) || FALLBACK_SLUGS.has(slug)) {
+        return true;
+    }
+    const slugId = (slug.match(/-(\d+)$/) || [])[1] || '';
+    return FALLBACK_IDS.has(slugId);
 }
 
 function generateInlineKodikSection(anime, opts = {}) {
